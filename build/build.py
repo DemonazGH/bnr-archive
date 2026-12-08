@@ -51,7 +51,7 @@ data={'src':src,'chron':chron,'resume':part1,'disp':disp,'persons':rows}
 json.dump(data,open('/home/user/site/data.json','w',encoding='utf-8'),ensure_ascii=False)
 from collections import Counter
 print(len(src),len(chron),Counter(x['c'] for x in chron),len(bios),len(cards),sum('bio' in r or 'card' in r for r in rows))
-cats="pol pol pol pol war pol dip pol pol pol dip dip dip pol pol dip pol dip pol dip dip dip war dip dip dip dip war dip war dip war pol dip dip pol dip dip dip war pol war dip dip dip war war war war dip dip emi emi dip pol pol emi emi dip pol dip pol emi pol pol pol pol dip pol emi rep rep emi rep rep dip dip rep rep rep dip rep rep emi emi pol war pol emi emi emi emi emi emi emi".split()
+cats="pol pol pol pol war pol dip pol pol pol dip dip dip pol pol dip pol dip pol dip dip dip war dip dip dip dip dip war dip dip war dip war dip pol dip dip pol dip dip dip dip war pol war dip dip dip dip war war war war dip dip emi emi dip pol pol emi emi dip pol dip pol emi pol pol pol pol dip pol emi rep rep emi rep rep dip dip rep rep rep dip rep rep emi emi pol war pol emi emi emi emi emi emi emi".split()
 assert len(cats)==len(chron),(len(cats),len(chron))
 for x,c in zip(chron,cats): x['c']=c
 for i,x in enumerate(chron):
