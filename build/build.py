@@ -51,9 +51,22 @@ data={'src':src,'chron':chron,'resume':part1,'disp':disp,'persons':rows}
 json.dump(data,open('/home/user/site/data.json','w',encoding='utf-8'),ensure_ascii=False)
 from collections import Counter
 print(len(src),len(chron),Counter(x['c'] for x in chron),len(bios),len(cards),sum('bio' in r or 'card' in r for r in rows))
-cats="pol pol pol pol war pol dip pol pol pol dip dip dip pol pol dip pol dip pol dip dip dip war dip dip dip dip dip war dip dip war dip war dip pol dip dip pol dip dip dip dip war pol war dip dip dip dip war war war war dip dip emi emi dip pol pol emi emi dip pol dip pol emi pol pol pol pol dip pol emi rep rep emi rep rep dip dip rep rep rep dip rep rep emi emi pol war pol emi emi emi emi emi emi emi".split()
-assert len(cats)==len(chron),(len(cats),len(chron))
-for x,c in zip(chron,cats): x['c']=c
+# катэгорыі і пераклады — па тэксце падзеі (be_chron_map.json — зборка да 08.12; be_new.py — новыя радкі)
+sys.path.insert(0,'/home/user/site')
+import be_new
+OLD={x['e']:x for x in json.load(open('/home/user/site/be_chron_map.json',encoding='utf-8'))}
+miss=[]
+for x in chron:
+    o=OLD.get(x['e'])
+    if o:
+        x['c']=o['c']; x['dB']=o.get('dB'); x['eB']=o.get('eB')
+        if o.get('rB'): x['rB']=o['rB']
+    else:
+        n=next((v for k,v in be_new.NEW.items() if x['e'].startswith(k)),None)
+        if not n: miss.append(x['e'][:60]); continue
+        x['c'],x['dB'],x['eB'],rb=n
+        if rb: x['rB']=rb
+assert not miss, miss
 for i,x in enumerate(chron):
     m=re.search(r'(19\d\d)',x['d']) or re.search(r'(19\d\d)',x['p'])
     x['y']=int(m.group(1)) if m else None
@@ -63,9 +76,6 @@ t=open('/home/user/site/tmpl.html',encoding='utf-8').read()
 js=json.dumps(data,ensure_ascii=False).replace('</','<\\/')
 open('/home/user/site/index.html','w',encoding='utf-8').write(t.replace('/*DATA*/',js))
 sys.path.insert(0,'/home/user/site')
-import be_data
-for x,(d,e) in zip(chron,be_data.CHRON): x['dB']=d; x['eB']=e
-for i,r in be_data.REL.items(): chron[i]['rB']=r
 data['resumeB']=open('/home/user/site/be_resume.md',encoding='utf-8').read()
 data['dispB']=open('/home/user/site/be_disp.md',encoding='utf-8').read()
 js=json.dumps(data,ensure_ascii=False).replace('</','<\\/')
