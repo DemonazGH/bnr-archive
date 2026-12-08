@@ -1,0 +1,72 @@
+import csv, json, re, html, sys
+B='/mnt/project-files/bnr/'
+def rd(f): return open(B+f,encoding='utf-8').read()
+t1=rd('tom1-rezyume-i-hronologiya.md'); t2=rd('tom2-biografii.md'); t6=rd('tom6-kartochki-ukazateli-epilog.md')
+alltext=''.join(rd(f) for f in ['tom1-rezyume-i-hronologiya.md','tom2-biografii.md','tom3-politika-finansy-pasporta.md','tom4-diplomatiya-diaspora-specsluzhby.md','tom5-voennye-syuzhety.md','tom6-kartochki-ukazateli-epilog.md','tom7-bibliografiya-arhivy-voprosy.md'])
+# sources
+src={}
+for line in alltext.splitlines():
+    m=re.match(r'^\|\s*(S\d+[a-z]?)\s*\|(.*)$',line)
+    if m and m.group(1) not in src:
+        cells=[c.strip() for c in m.group(2).split('|')]
+        src[m.group(1)]={'t':cells[0],'l':cells[1] if len(cells)>1 else ''}
+# chronology
+chron=[]; per=None
+part2=t1.split('## Часть 2')[1].split('## Часть 3')[0]
+for line in part2.splitlines():
+    if line.startswith('### '): per=line[4:].strip(); continue
+    if line.startswith('|') and not line.startswith('| Дата') and not line.startswith('|---'):
+        c=[x.strip() for x in line.strip().strip('|').split('|')]
+        if len(c)>=4: chron.append({'p':per,'d':c[0],'e':c[1],'r':c[2],'s':c[3]})
+def cat(e):
+    s=e.lower()
+    if re.search(r'арест|расстрел|смерть|погиб|свб|осужд|репресс|нквд|приговор|ссылк|лагер',s): return 'rep'
+    if re.search(r'арми|военн|бригад|бои |бой|отряд|войск|поход|оборон|полк|мобилиз|слуцк|балахович|бкo|бко|разгром|выступлен',s): return 'war'
+    if re.search(r'эмигра|остерхофен|торонто|dp|перемещ|пер-лашез|париж|нью-йорк|канад|сша',s) : return 'emi'
+    if re.search(r'миссия|признан|договор|нот[аы] |посланник|делегац|мид|консул|меморандум|аккредит|дипломат|мирн|визу|виз[еы]|правительств[ауо]м? (латвии|литвы|эстонии|финлянд)',s): return 'dip'
+    return 'pol'
+for x in chron: x['c']=cat(x['e'])
+# resume
+part1=t1.split('## Часть 1. Краткое резюме')[1].split('---')[0].strip()
+disp=t1.split('## Часть 3. Спорные узлы, выявленные в томе 1')[1].split('---')[0].split('## Часть 4')[0].strip()
+# persons
+rows=list(csv.DictReader(open(B+'personalii-v2.csv',encoding='utf-8-sig'),delimiter=';'))
+bios={}
+secs=re.split(r'^### (\d+)\. ',t2.split('## Г.')[0],flags=re.M)
+for i in range(1,len(secs),2):
+    n=int(secs[i]); body=secs[i+1]
+    head,_,rest=body.partition('\n')
+    rest=re.split(r'^## ',rest,flags=re.M)[0]
+    bios['P%03d'%n]={'h':head.strip(),'b':rest.strip()}
+cards={}
+for line in t6.splitlines():
+    m=re.match(r'^\|\s*(P\d{3})\s*\|(.*)$',line)
+    if m and m.group(1) not in cards:
+        c=[x.strip() for x in m.group(2).strip().strip('|').split('|')]
+        cards[m.group(1)]=c
+for r in rows:
+    if r['id'] in bios: r['bio']=bios[r['id']]
+    if r['id'] in cards: r['card']=cards[r['id']]
+data={'src':src,'chron':chron,'resume':part1,'disp':disp,'persons':rows}
+json.dump(data,open('/home/user/site/data.json','w',encoding='utf-8'),ensure_ascii=False)
+from collections import Counter
+print(len(src),len(chron),Counter(x['c'] for x in chron),len(bios),len(cards),sum('bio' in r or 'card' in r for r in rows))
+cats="pol pol pol pol war pol dip pol pol pol dip dip dip pol pol dip pol dip pol dip dip dip war dip dip dip dip war dip war dip war pol dip dip pol dip dip dip war pol war dip dip dip war war war war dip dip emi emi dip pol pol emi emi dip pol dip pol emi pol pol pol pol dip pol emi rep rep emi rep rep dip dip rep rep rep dip rep rep emi emi pol war pol emi emi emi emi emi emi emi".split()
+assert len(cats)==len(chron),(len(cats),len(chron))
+for x,c in zip(chron,cats): x['c']=c
+for i,x in enumerate(chron):
+    m=re.search(r'(19\d\d)',x['d']) or re.search(r'(19\d\d)',x['p'])
+    x['y']=int(m.group(1)) if m else None
+json.dump(data,open('/home/user/site/data.json','w',encoding='utf-8'),ensure_ascii=False)
+print([ (x['y'],x['d']) for x in chron if x['y'] is None or x['p'].startswith('19')][:0], sum(x['y'] is None for x in chron))
+t=open('/home/user/site/tmpl.html',encoding='utf-8').read()
+js=json.dumps(data,ensure_ascii=False).replace('</','<\\/')
+open('/home/user/site/index.html','w',encoding='utf-8').write(t.replace('/*DATA*/',js))
+sys.path.insert(0,'/home/user/site')
+import be_data
+for x,(d,e) in zip(chron,be_data.CHRON): x['dB']=d; x['eB']=e
+for i,r in be_data.REL.items(): chron[i]['rB']=r
+data['resumeB']=open('/home/user/site/be_resume.md',encoding='utf-8').read()
+data['dispB']=open('/home/user/site/be_disp.md',encoding='utf-8').read()
+js=json.dumps(data,ensure_ascii=False).replace('</','<\\/')
+open('/home/user/site/index.html','w',encoding='utf-8').write(t.replace('/*DATA*/',js))

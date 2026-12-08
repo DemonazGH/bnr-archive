@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="be">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>БНР: лічбавы архіў</title>
+<meta name="claude:search" content="Прототип сайта-энциклопедии по истории Белорусской Народной Республики 1917–1950-х годов на белорусском и русском языках. Главная с резюме и лентой времени, интерактивная хронология с фильтрами по темам и достоверности, карточки персоналий с поиском, биографиями и жизненным маршрутом. Строгий музейный вид: белый фон, красная полоса, антиква в заголовках.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE формальный, музейный: строго, много воздуха, мало цвета
+   IDEA экспозиционный зал архива: бело-красно-белая полоса как лента над витринами, этикетки с метками достоверности
+   PICTURE лента времени 1917–1970 в истинном масштабе: где заседало руководство БНР, раскол 1919 года, сужение после 1925, точки событий
+   COLOUR белый фон, тёмная тушь, красный #b3202a как полоса и акцент, серые нейтрали; ночью графит и светлый красный
+   TYPE Literata (антиква) для заголовков и дат + Inter для текста
+   LAYOUT шапка с полосой; главная: заголовок сверху, лента на всю ширину, ниже резюме с оглавлением; на телефоне всё в одну колонку */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#18181b,#ececee);--mute:light-dark(#5d5d66,#a3a3ad);--line:light-dark(#e3e3e8,#2c2c33);--soft:light-dark(#f5f5f7,#1d1d21);--red:light-dark(#b3202a,#e5555e);--redsoft:light-dark(#fbe9ea,#3a1d20);--ok:light-dark(#1f7a4a,#5cc58d);--may:light-dark(#3756a8,#8aa5f0);--dis:light-dark(#b06a00,#f0b050);--unk:light-dark(#76767f,#9a9aa3);--serif:"Literata",Georgia,"Times New Roman",serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.flag{height:12px;background:linear-gradient(var(--bg) 0 33%,var(--red) 33% 67%,var(--bg) 67%);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+.brand{font:700 20px/1.1 var(--serif);text-decoration:none;margin-right:auto}
+.brand small{display:block;font:400 13px Inter,sans-serif;color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+.lang{display:flex;gap:4px}
+.lang button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 10px;min-height:44px;cursor:pointer;font-size:14px;font-weight:500}
+.lang button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.lang svg{width:24px;height:16px;border:1px solid var(--line);border-radius:2px;display:block}
+nav a{padding:10px 12px;border-radius:6px;text-decoration:none;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current]{background:var(--redsoft);color:var(--red)}
+.gs{position:relative;flex:1 1 220px;max-width:320px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 12px;min-height:44px;width:100%}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.gsr{position:absolute;top:48px;left:0;right:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;max-height:60vh;overflow:auto;display:none}
+.gsr a{display:block;padding:8px 12px;text-decoration:none;border-bottom:1px solid var(--line);font-size:14px}
+.gsr a:hover{background:var(--soft)}
+.gsr b{font-weight:600}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.015em;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:20px;line-height:1.25}
+.lede{font-size:18px;max-width:68ch;color:var(--ink)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.view{display:none}
+.view.on{display:block}
+.b{display:inline-block;font:600 12.5px/1 Inter,sans-serif;padding:4px 7px 4px 18px;border-radius:20px;position:relative;white-space:nowrap;vertical-align:1px;border:1px solid currentColor;background:var(--bg)}
+.b::before{content:"";position:absolute;left:7px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:currentColor}
+.b.ok{color:var(--ok)}.b.may{color:var(--may)}.b.dis{color:var(--dis)}.b.unk{color:var(--unk)}
+.b.dis::before{border-radius:1px;transform:rotate(45deg)}
+.b.unk::before{background:none;border:1.5px solid currentColor;width:5px;height:5px}
+.ln{font-size:12.5px;color:var(--mute);border:1px dashed var(--line);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.ref{border:0;background:var(--soft);color:var(--red);font:600 12.5px Inter,sans-serif;padding:2px 5px;border-radius:4px;cursor:pointer;margin:0 1px;min-height:0}
+.ref:hover{background:var(--redsoft)}
+.pl{color:var(--red);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
+.pl:hover{border-bottom-color:var(--red)}
+#pop{position:fixed;z-index:50;max-width:min(420px,92vw);background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:6px;box-shadow:0 10px 30px #0003;padding:12px 14px;font-size:14px;display:none;overflow-wrap:anywhere}
+#pop b{display:block;color:var(--red);margin-bottom:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px}
+.hero{display:grid;gap:18px}
+.figw{overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:8px}
+.fig{position:relative;height:290px;min-width:700px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Inter,sans-serif;fill:var(--ink)}
+.fig .t2{font-size:12px;fill:var(--mute)}
+.fig .dot{cursor:pointer}
+.fig .dot:hover{stroke:var(--ink);stroke-width:2}
+.segs{list-style:none;padding:0;margin:4px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 24px;font-size:14px}
+.segs b{font-family:var(--serif);color:var(--red)}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:22px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px;display:inline-flex;gap:7px;align-items:center}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--soft);font-weight:600}
+.cols{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;align-items:start}
+.toc{position:sticky;top:100px;display:grid;gap:2px;font-size:14px}
+.toc a{text-decoration:none;padding:6px 10px;border-left:2px solid var(--line)}
+.toc a:hover{border-left-color:var(--red);color:var(--red)}
+.prose{max-width:72ch}
+.prose p,.prose li{margin:0 0 .7em}
+.prose ul{padding-left:1.2em;margin:0 0 1em}
+.prose h3{margin-top:1.4em}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:8px 0 0}
+.keys a{background:var(--bg);padding:18px;text-decoration:none;display:block}
+.keys a:hover h3{color:var(--red)}
+.keys p{margin:0;font-size:15px;color:var(--mute)}
+.keys .n{font:700 34px/1 var(--serif);color:var(--red);display:block;margin-bottom:6px}
+.tools{display:grid;gap:12px;margin-bottom:18px;padding:14px;background:var(--soft);border-radius:8px}
+.trow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.trow>input{flex:1 1 240px;max-width:420px}
+.count{font-size:14px;color:var(--mute)}
+.yr{display:grid;grid-template-columns:110px minmax(0,1fr);gap:0 24px;border-top:2px solid var(--ink);padding-top:10px;margin-top:26px}
+.yr>h2{font-size:28px;color:var(--red)}
+.ev{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 18px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ev.hit{background:var(--redsoft);margin-inline:-10px;padding-inline:10px;border-radius:6px}
+.ev .d{font:500 16px/1.35 var(--serif)}
+.ev .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px;font-size:13.5px}
+.tag{font-size:13px;display:inline-flex;align-items:center;gap:5px;color:var(--mute)}
+.tag i{width:8px;height:8px;border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:8px;padding:16px;text-decoration:none;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card:hover{border-color:var(--red)}
+.card .nm{font:700 19px/1.2 var(--serif)}
+.card .be{font-size:14px;color:var(--mute)}
+.card .pos{font-size:14px;flex:1}
+.life{position:relative;height:16px;margin-top:6px}
+.life .ax{position:absolute;left:0;right:0;top:7px;height:1px;background:var(--line)}
+.life .sp{position:absolute;top:5px;height:5px;background:var(--mute);opacity:.5;border-radius:3px}
+.life .ac{position:absolute;top:3px;height:9px;background:var(--red);border-radius:2px}
+.life .un{position:absolute;top:5px;height:5px;border:1px dashed var(--mute);border-radius:3px}
+.lifeax{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+.facts{border:1px solid var(--line);border-radius:8px;padding:6px 16px;font-size:14.5px}
+.facts div{padding:9px 0;border-bottom:1px solid var(--line)}
+.facts div:last-child{border:0}
+.facts dt{color:var(--mute);font-size:13px}
+.facts dd{margin:0}
+.route{display:flex;flex-wrap:wrap;gap:16px 0;margin:10px 0 24px;padding:0;list-style:none}
+.route li{position:relative;padding:22px 18px 0 0;min-width:120px;max-width:220px}
+.route li::before{content:"";position:absolute;top:8px;left:0;right:0;height:4px;background:var(--red)}
+.route li:last-child::before{right:auto;width:14px}
+.route li::after{content:"";position:absolute;top:2px;left:0;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--red)}
+.route b{display:block;font:700 16px/1.2 var(--serif)}
+.route span{font-size:13px;color:var(--mute)}
+.back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--red);font-weight:500}
+.mini{list-style:none;padding:0;margin:0;font-size:14.5px}
+.mini li{padding:8px 0;border-bottom:1px solid var(--line)}
+.mini a{text-decoration:none}
+.empty{padding:30px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:8px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(max-width:900px){.cols,.ph{grid-template-columns:minmax(0,1fr)}.toc{position:static;display:flex;flex-wrap:wrap;gap:4px}.toc a{border:1px solid var(--line);border-radius:20px}}
+@media(max-width:600px){.yr{grid-template-columns:minmax(0,1fr)}.ev{grid-template-columns:minmax(0,1fr)}.gs{max-width:none;order:3;flex-basis:100%}.lede{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){.ev.hit{transition:background .6s}}
+</style>
+</head>
+<body>
+<header>
+<div class="flag"></div>
+<div class="bar">
+<a class="brand" href="#home"><span data-t="brand">Беларуская Народная Рэспубліка</span><small data-t="brandSub">Лічбавы архіў · 1917–1950-я · прататып</small></a>
+<nav><a href="#home" data-v="home" data-t="nHome">Галоўная</a><a href="#timeline" data-v="timeline" data-t="nTl">Храналогія</a><a href="#persons" data-v="persons" data-t="nP">Асобы</a></nav>
+<div class="lang" role="group" aria-label="Мова / Язык">
+<button id="lbe" data-l="be" aria-pressed="true" title="Беларуская"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#c8102e"/></svg>Бел</button>
+<button id="lru" data-l="ru" aria-pressed="false" title="Русский"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#2f6fd6"/></svg>Рус</button>
+</div>
+<div class="gs"><input id="gq" type="search" data-tp="gq" placeholder="Пошук па асобах і падзеях" aria-label="Пошук" autocomplete="off"><div class="gsr" id="gsr"></div></div>
+</div>
+</header>
+
+<main>
+<section class="view" id="v-home">
+<div class="band"><div class="wrap hero">
+<h1 data-t="hH1">Беларуская Народная Рэспубліка: дзяржава без тэрыторыі, 1917–1970</h1>
+<p class="lede" data-t="hLede">БНР абвясціла незалежнасць 25 сакавіка 1918 года пад нямецкай акупацыяй, але так і не атрымала ні войска, ні прызнання вялікіх дзяржаў. Яе Рада перажыла раскол 1919 года, роспуск урада ў 1925-м і працягнула працу на эміграцыі. Ніжэй паказана, дзе і кім яна была прадстаўлена.</p>
+<div class="legend" id="lg"></div>
+<div class="figw"><div class="fig" id="band"></div></div>
+<ol class="segs" id="segs"></ol>
+<p class="small mute" data-t="hScale">Маштаб мяняецца на 1926 годзе: левая частка стужкі (1917–1925) расцягнутая, бо на яе прыпадае большасць падзей. Кропкі пад стужкай — падзеі храналогіі, па кліку адкрываецца запіс.</p>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap">
+<div class="keys">
+<a href="#timeline"><span class="n" id="nEv"></span><h3 data-t="k1">Падзей у храналогіі</h3><p data-t="k1p">З фільтрамі па тэмах і пазнаках дакладнасці, са спасылкамі на крыніцы.</p></a>
+<a href="#persons"><span class="n" id="nP"></span><h3 data-t="k2">Асоб</h3><p data-t="k2p">Дзеячы Рады, дыпламаты, вайскоўцы, саюзнікі. Біяграфіі і жыццёвыя маршруты.</p></a>
+<a href="#r-disp"><span class="n" id="nD"></span><h3 data-t="k3">Спрэчных пытанняў</h3><p data-t="k3p">Дзе крыніцы разыходзяцца: даты граматаў, раскол 1919 года, прызнанне Фінляндыяй.</p></a>
+<a href="#r-1"><span class="n" id="nS"></span><h3 data-t="k4">Крыніц у рэестры</h3><p data-t="k4p">Кожны факт пазначаны кодам S… з апісаннем крыніцы па кліку.</p></a>
+</div></div></div>
+<div class="band" style="background:var(--soft)"><div class="wrap cols">
+<nav class="toc" id="rtoc" aria-label="Змест"></nav>
+<article class="prose" id="resume"></article>
+</div></div>
+</section>
+
+<section class="view" id="v-timeline"><div class="band"><div class="wrap">
+<h1 data-t="tH1">Храналогія 1917–1970</h1>
+<p class="lede" data-t="tLede">Скразная храналогія з тома 1. Кожны запіс мае пазнаку дакладнасці і коды крыніц.</p>
+<div class="tools">
+<div class="trow"><input id="tq" type="search" data-tp="tq" placeholder="Знайсці падзею, імя або горад" aria-label="Пошук"><span class="count" id="tc"></span></div>
+<div class="cats" id="tcat"></div>
+<div class="cats" id="trel"></div>
+</div>
+<div id="tl"></div>
+</div></div></section>
+
+<section class="view" id="v-persons"><div class="band"><div class="wrap">
+<h1 data-t="pH1">Асобы</h1>
+<p class="lede" data-t="pLede">Людзі, чыя сувязь з БНР праверана па крыніцах даследавання. Чырвоны адрэзак на шкале паказвае гады актыўнасці, шэры — гады жыцця.</p>
+<div class="tools">
+<div class="trow"><input id="pq" type="search" data-tp="pq" placeholder="Прозвішча, пасада, горад" aria-label="Пошук">
+<select id="pc" aria-label="Краіна"></select>
+<select id="pf" aria-label="Лёс"></select>
+<span class="count" id="pcnt"></span></div>
+<div class="cats" id="prole"></div>
+</div>
+<div class="lifeax"><span>1870</span><span>1900</span><span>1925</span><span>1950</span><span>1975</span></div>
+<div class="grid" id="pg"></div>
+</div></div></section>
+
+<section class="view" id="v-person"><div class="band"><div class="wrap" id="pv"></div></div></section>
+</main>
+
+<footer class="band"><div class="wrap" id="foot"></div></footer>
+<div id="pop" role="tooltip"></div>
+
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L='be';try{const v=localStorage.getItem('bnr-lang');if(v==='ru'||v==='be')L=v}catch(e){}
+const T={
+be:{brand:'Беларуская Народная Рэспубліка',brandSub:'Лічбавы архіў · 1917–1950-я · прататып',nHome:'Галоўная',nTl:'Храналогія',nP:'Асобы',gq:'Пошук па асобах і падзеях',
+hH1:'Беларуская Народная Рэспубліка: дзяржава без тэрыторыі, 1917–1970',hLede:'БНР абвясціла незалежнасць 25 сакавіка 1918 года пад нямецкай акупацыяй, але так і не атрымала ні войска, ні прызнання вялікіх дзяржаў. Яе Рада перажыла раскол 1919 года, роспуск урада ў 1925-м і працягнула працу на эміграцыі. Ніжэй паказана, дзе і кім яна была прадстаўлена.',
+hScale:'Маштаб мяняецца на 1926 годзе: левая частка стужкі (1917–1925) расцягнутая, бо на яе прыпадае большасць падзей. Кропкі пад стужкай — падзеі храналогіі, па кліку адкрываецца запіс.',
+k1:'Падзей у храналогіі',k1p:'З фільтрамі па тэмах і пазнаках дакладнасці, са спасылкамі на крыніцы.',k2:'Асоб',k2p:'Дзеячы Рады, дыпламаты, вайскоўцы, саюзнікі. Біяграфіі і жыццёвыя маршруты.',k3:'Спрэчных пытанняў',k3p:'Дзе крыніцы разыходзяцца: даты граматаў, раскол 1919 года, прызнанне Фінляндыяй.',k4:'Крыніц у рэестры',k4p:'Кожны факт пазначаны кодам S… з апісаннем крыніцы па кліку.',
+tH1:'Храналогія 1917–1970',tLede:'Скразная храналогія з тома 1. Кожны запіс мае пазнаку дакладнасці і коды крыніц.',tq:'Знайсці падзею, імя або горад',
+pH1:'Асобы',pLede:'Людзі, чыя сувязь з БНР праверана па крыніцах даследавання. Чырвоны адрэзак на шкале паказвае гады актыўнасці, шэры — гады жыцця.',pq:'Прозвішча, пасада, горад',
+resume:'Кароткае рэзюмэ',disp:'Спрэчныя пытанні',shown:'Паказана {0} з {1}',found:'Знойдзена {0} з {1}',none:'Нічога не знойдзена. Змяніце фільтры або запыт.',gnone:'Нічога не знойдзена',
+allC:'Усе краіны',anyF:'Любы лёс',fRep:'Рэпрэсаваныя ў СССР',fEmi:'Памерлі на эміграцыі',fOther:'Іншыя і невядома',back:'← Усе асобы',route:'Маршрут',bio:'Біяграфія',card:'Кароткая картка',inTl:'У храналогіі',notFound:'Картка не знойдзена.',
+bioSrc:'Том 2, раздзел «{0}»',cardSrc:'Том 6, частка 1',ruNote:'Тэкст біяграфіі і звесткі карткі пакуль толькі па-руску: пераклад томаў 2 і 6 — наступны крок.',noBio:'Разгорнутай біяграфіі ў тамах пакуль няма. Звесткі з табліцы асоб.',
+cLink:'Сувязь з БНР',cFun:'Пацверджаныя функцыі',cDates:'Даты',cMark:'Пазнака і крыніцы',rival:'суперніца Рады',band:'Стужка часу БНР 1917–1970',
+F:['Гады жыцця','Нарадзіўся','Памёр','Пахаваны','Роля ў БНР','Пасады','Гады актыўнасці','Краіны','Вайсковая роля','Рэпрэсіі','Пасля 1945','Варыянты напісання','Крыніцы'],
+foot:'Прататып сабраны з працоўных тамоў даследавання (т. 1, 2, 6) і табліцы асоб v2. Пазнакі: {0}. Тэмы падзей размеркаваныя ўручную для прататыпа. Храналогія і рэзюмэ перакладзены на беларускую; біяграфіі пакуль па-руску.'},
+ru:{brand:'Белорусская Народная Республика',brandSub:'Цифровой архив · 1917–1950-е · прототип',nHome:'Главная',nTl:'Хронология',nP:'Персоналии',gq:'Поиск по людям и событиям',
+hH1:'Белорусская Народная Республика: государство без территории, 1917–1970',hLede:'БНР провозгласила независимость 25 марта 1918 года под германской оккупацией, но так и не получила ни армии, ни признания великих держав. Её Рада пережила раскол 1919 года, роспуск правительства в 1925-м и продолжила работу в эмиграции. Ниже показано, где и кем она была представлена.',
+hScale:'Масштаб меняется на 1926 году: левая часть ленты (1917–1925) растянута, потому что на неё приходится большинство событий. Точки под лентой — события хронологии, по клику открывается запись.',
+k1:'Событий в хронологии',k1p:'С фильтрами по темам и меткам достоверности, со ссылками на источники.',k2:'Персоналий',k2p:'Деятели Рады, дипломаты, военные, союзники. Биографии и жизненные маршруты.',k3:'Спорных узлов',k3p:'Где источники расходятся: даты грамот, раскол 1919 года, признание Финляндией.',k4:'Источников в реестре',k4p:'Каждый факт помечен кодом S… с описанием источника по клику.',
+tH1:'Хронология 1917–1970',tLede:'Сквозная хронология из тома 1. У каждой записи есть метка достоверности и коды источников.',tq:'Найти событие, имя или город',
+pH1:'Персоналии',pLede:'Люди, чья связь с БНР проверена по источникам исследования. Красный отрезок на шкале показывает годы активности, серый — годы жизни.',pq:'Фамилия, должность, город',
+resume:'Краткое резюме',disp:'Спорные узлы',shown:'Показано {0} из {1}',found:'Найдено {0} из {1}',none:'Ничего не найдено. Измените фильтры или запрос.',gnone:'Ничего не найдено',
+allC:'Все страны',anyF:'Любая судьба',fRep:'Репрессированы в СССР',fEmi:'Умерли в эмиграции',fOther:'Прочие и неизвестно',back:'← Все персоналии',route:'Маршрут',bio:'Биография',card:'Краткая карточка',inTl:'В хронологии',notFound:'Карточка не найдена.',
+bioSrc:'Том 2, раздел «{0}»',cardSrc:'Том 6, часть 1',ruNote:'',noBio:'Развёрнутой биографии в томах пока нет. Данные из таблицы персоналий.',
+cLink:'Связь с БНР',cFun:'Подтверждённые функции',cDates:'Даты',cMark:'Метка и источники',rival:'соперник Рады',band:'Лента времени БНР 1917–1970',
+F:['Годы жизни','Родился','Умер','Похоронен','Роль в БНР','Должности','Годы активности','Страны','Военная роль','Репрессии','После 1945','Варианты написания','Источники'],
+foot:'Прототип собран из рабочих томов исследования (т. 1, 2, 6) и таблицы персоналий v2. Метки: {0}. Распределение событий по темам сделано вручную для прототипа.'}};
+const t=(k,...a)=>String(T[L][k]).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+const CATN={be:{pol:'Палітыка і Рада',dip:'Дыпламатыя',war:'Вайна і войска',emi:'Эміграцыя',rep:'Рэпрэсіі і гібель'},ru:{pol:'Политика и Рада',dip:'Дипломатия',war:'Война и армия',emi:'Эмиграция',rep:'Репрессии и гибель'}};
+const CATC={pol:'#b3202a',dip:'#3756a8',war:'#4d5a2a',emi:'#8a5a9c',rep:'#55555e'};
+const REL={'подтверждено':'ok','вероятно':'may','спорно':'dis','не установлено':'unk'};
+const RELN={be:{ok:'пацверджана',may:'верагодна',dis:'спрэчна',unk:'не ўстаноўлена'},ru:{ok:'подтверждено',may:'вероятно',dis:'спорно',unk:'не установлено'}};
+const LN={'док':'дак','сов':'сав','эмигр':'эміг','пол':'пол','лит':'літ','нем':'ням','совр':'суч','справ.':'давед.','справ':'давед.','пол/совр':'пол/суч','совр/пол':'суч/пол'};
+const CTRY={'Беларусь':'Беларусь','Литва':'Літва','Польша':'Польшча','Германия':'Германія','Латвия':'Латвія','Чехословакия':'Чэхаславакія','Франция':'Францыя','США':'ЗША','Россия':'Расія','Эстония':'Эстонія','Финляндия':'Фінляндыя','Украина':'Украіна','Швейцария':'Швейцарыя','Канада':'Канада','Турция':'Турцыя','Болгария':'Балгарыя','Югославия':'Югаславія','Великобритания':'Вялікабрытанія','Бельгия':'Бельгія','Австралия':'Аўстралія','Дания':'Данія','Австрия':'Аўстрыя','Венгрия':'Венгрыя','Италия':'Італія','СССР':'СССР'};
+const ctry=c=>L==='be'?(CTRY[c]||c):c;
+const badge=k=>'<span class="b '+k+'">'+RELN[L][k]+'</span>';
+const P=D.persons;
+const fio=p=>(p.имя_рус?p.имя_рус+' ':'')+p.фамилия_рус;
+const fiob=p=>[p.имя_бел,p.фамилия_бел].filter(Boolean).join(' ')||fio(p);
+const nm1=p=>L==='be'?fiob(p):fio(p),nm2=p=>L==='be'?fio(p):fiob(p);
+const E=e=>L==='be'?{d:e.dB,e:e.eB,r:e.rB||e.r}:{d:e.d,e:e.e,r:e.r};
+/* cross-links: surname stems for both languages */
+const stemR=s=>{s=s.replace(/ё/g,'[её]');if(s==='Заяц')return 'За(?:яц|йц)';if(/ий$/.test(s))return s.slice(0,-2);if(/[ая]$/.test(s))return s.slice(0,-1);return s};
+const stemB=s=>{if(s==='Заяц')return 'За(?:яц|йц)';if(/[іыая]$/.test(s))return s.slice(0,-1);return s};
+const SKIP=new Set(['P034','P035','P047','P018']);
+const mk=(st,s)=>new RegExp('(?<![\\p{L}])('+st(s)+'\\p{L}*)','gu');
+const LINK=P.filter(p=>p.фамилия_рус&&p.фамилия_рус.length>3&&!SKIP.has(p.id)).map(p=>({id:p.id,ru:mk(stemR,p.фамилия_рус),be:p.фамилия_бел&&p.фамилия_бел.length>3?mk(stemB,p.фамилия_бел):null}));
+function plink(h,self){for(const l of LINK){const re=l[L];if(!re||l.id===self)continue;h=h.replace(re,(m,a,off,str)=>{const pre=str.slice(Math.max(0,off-60),off);if(/<a [^>]*>[^<]*$|<[^>]*$/.test(pre))return m;if(l.id==='P004'&&/(И|І)\.\s?$|(Иван|Іван)\s$/.test(pre))return '<a class="pl" href="#p-P018">'+a+'</a>';return '<a class="pl" href="#p-'+l.id+'">'+a+'</a>'})}return h}
+const refB=c=>'<button class="ref" data-s="'+c+'">'+c+'</button>';
+function refs(t){return t.replace(/\bS(\d+[a-z]?)\b/g,m=>D.src[m]?refB(m):m)}
+function bracket(inner){const parts=inner.split(/;\s*/);let known=false;const out=parts.map(p=>{const k=p.trim();if(REL[k]){known=true;return badge(REL[k])}if(LN[k]){known=true;return '<span class="ln">'+(L==='be'?LN[k]:k)+'</span>'}if(/^S\d/.test(k)){known=true;return refs(k)}return '<span class="mute">'+k+'</span>'});return known?' '+out.join(' '):null}
+function refs2(h){return h.replace(/(^|[\s(,;])(S\d+[a-z]?)(?=[\s),;.]|$)/g,(m,a,c)=>D.src[c]?a+refB(c):m)}
+function inl(s,self){let h=esc(s);h=h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');h=h.replace(/\[([^\[\]]{2,160})\]/g,(m,x)=>bracket(x)??m);h=h.replace(/(https?:\/\/[^\s<)]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');h=refs2(h);return plink(h,self)}
+function md(t,self){const Ls=t.split('\n');let o='',ul=false;for(const raw of Ls){const l=raw.trimEnd();if(/^\s*-\s+/.test(l)){if(!ul){o+='<ul>';ul=true}o+='<li>'+inl(l.replace(/^\s*-\s+/,''),self)+'</li>';continue}if(ul){o+='</ul>';ul=false}if(!l.trim())continue;const h=l.match(/^(#{2,4})\s+(.*)/);if(h){o+='<h3>'+inl(h[2],self)+'</h3>';continue}o+='<p>'+inl(l,self)+'</p>'}if(ul)o+='</ul>';return o}
+function rel1(s){const m=s.match(/подтверждено|вероятно|спорно|не установлено/);return m?m[0]:'не установлено'}
+
+/* source popover */
+const pop=$('#pop'),gsr=$('#gsr'),gq=$('#gq');
+document.addEventListener('click',e=>{const b=e.target.closest('.ref');if(b){e.preventDefault();const s=D.src[b.dataset.s];pop.innerHTML='<b>'+esc(b.dataset.s)+(s.l?' · '+esc(s.l):'')+'</b>'+esc(s.t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');pop.style.display='block';const r=b.getBoundingClientRect();const w=pop.offsetWidth,h=pop.offsetHeight;let x=Math.min(r.left,innerWidth-w-12),y=r.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);pop.style.left=Math.max(8,x)+'px';pop.style.top=y+'px';return}if(!e.target.closest('#pop'))pop.style.display='none';if(!e.target.closest('.gs'))gsr.style.display='none'});
+addEventListener('scroll',()=>pop.style.display='none',{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){pop.style.display='none';gsr.style.display='none'}});
+
+/* HOME */
+const SEGD=[
+ {a:1917.97,b:1918.85,y:0,lv:0,d:'1918',be:['Мінск','Рада БНР (Серада, з мая Лёсік), Народны сакратарыят Варонкі'],ru:['Минск','Рада БНР (Середа, с мая Лёсик), Народный секретариат Воронко']},
+ {a:1918.85,b:1919.96,y:0,lv:1,d:'1918–1919',be:['Вільня, Гродна','урад А. Луцкевіча, супрацоўніцтва з Літвой'],ru:['Вильня, Гродна','правительство А. Луцкевича, сотрудничество с Литвой']},
+ {a:1919.96,b:1920.17,y:0,lv:0,sm:1,d:'1919–1920',be:['Варшава','«Найвышэйшая Рада», кабінет Луцкевіча да 28.02.1920'],ru:['Варшава','«Найвышэйшая Рада», кабинет Луцкевича до 28.02.1920']},
+ {a:1919.96,b:1923.86,y:1,lv:'b',d:'1919–1923',be:['Коўна','«Народная Рада»: Крачэўскі, кабінет Ластоўскага'],ru:['Ковно','«Народная Рада»: Кречевский, кабинет Ластовского']},
+ {a:1923.86,b:1925.77,y:0,lv:0,d:'1923–1925',be:['Прага','урад Цвікевіча да роспуску 4.10.1925'],ru:['Прага','правительство Цвикевича до роспуска 4.10.1925']},
+ {a:1925.77,b:1943.2,y:0,lv:0,thin:1,d:'1925–1943',be:['Прага, без урада','Рада: Крачэўскі, з 1928 Захарка'],ru:['Прага, без правительства','Рада: Кречевский, с 1928 Захарко']},
+ {a:1943.2,b:1970.4,y:0,lv:0,thin:1,d:'1943–1970',be:['Берлін → Парыж','М. Абрамчык; з 1948 маніфест пра аднаўленне Рады'],ru:['Берлин → Париж','М. Абрамчик; с 1948 манифест о возобновлении Рады']},
+ {a:1943.97,b:1944.6,y:2,lv:'r',rival:1,d:'1943–1944',be:['БЦР','Беларуская цэнтральная рада Астроўскага, суперніца, не орган Рады БНР'],ru:['БЦР','Белорусская центральная рада Островского, соперник, не орган Рады БНР']}];
+let SEG=[];
+const bandEl=$('#band');
+function drawBand(){const W=bandEl.clientWidth,H=bandEl.clientHeight,ml=16,mr=16;const brk=ml+(W-ml-mr)*.56;const X=y=>y<=1926?ml+(y-1917)/(1926-1917)*(brk-ml):brk+(y-1926)/(1971-1926)*(W-mr-brk);
+ const cy=86,bh=34;let s='';
+ const ticks=[1917,1918,1919,1920,1921,1922,1923,1924,1925,1926,1930,1935,1940,1945,1950,1955,1960,1965,1970];
+ for(const t of ticks){s+='<line x1="'+X(t)+'" x2="'+X(t)+'" y1="20" y2="'+(H-22)+'" stroke="var(--line)"/>';s+='<text x="'+X(t)+'" y="'+(H-6)+'" text-anchor="middle" class="t2">'+(W<900&&t>1926&&t%10?'':t)+'</text>'}
+ s+='<path d="M'+(brk-4)+' 14 l8 -6 M'+(brk-4)+' '+(H-26)+' l8 -6" stroke="var(--mute)" stroke-width="1.5"/>';
+ for(const g of SEG){const x1=X(g.a),x2=X(g.b),w=Math.max(4,x2-x1);const h=g.thin?bh*.45:g.sm?bh*.6:bh;const y=cy+g.y*(bh+8)-h/2+(g.y===0&&h<bh?(bh-h)/2*0:0);
+  const fill=g.rival?'var(--soft)':g.sm?'color-mix(in srgb,var(--red) 55%,var(--bg))':'var(--red)';
+  s+='<rect x="'+x1+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'"'+(g.rival?' stroke="var(--mute)" stroke-dasharray="4 3"':'')+' rx="2"/>';
+  const top=cy-bh/2;let lx=x1+3,ly=g.lv===0?top-28:g.lv===1?top-9:y+h+16;
+  if(g.lv==='r'){s+='<text x="'+(x2+6)+'" y="'+(y+h/2+4)+'" class="t2">'+esc(g.t)+', '+t('rival')+'</text>'}
+  else{s+='<text x="'+lx+'" y="'+ly+'" font-weight="600">'+esc(g.t)+'</text>';if(g.lv===0||g.lv===1)s+='<line x1="'+(x1+1)+'" x2="'+(x1+1)+'" y1="'+(ly+4)+'" y2="'+top+'" stroke="var(--mute)"/>'}}
+ /* split connector */
+ s+='<path d="M'+X(1919.96)+' '+(cy)+' C'+(X(1919.96)+6)+' '+cy+' '+(X(1919.96)+4)+' '+(cy+bh+8)+' '+(X(1919.96)+10)+' '+(cy+bh+8)+'" stroke="var(--red)" stroke-width="3" fill="none"/>';
+ s+='<path d="M'+X(1923.86)+' '+(cy+bh+8)+' C'+(X(1923.86)+6)+' '+(cy+bh+8)+' '+(X(1923.86)+4)+' '+cy+' '+(X(1923.86)+10)+' '+cy+'" stroke="var(--red)" stroke-width="3" fill="none"/>';
+ /* event dots stacked by year */
+ const by={};D.chron.forEach((e,i)=>{(by[e.y]=by[e.y]||[]).push(i)});
+ const base=H-34,r=Math.max(3.5,Math.min(5.5,(brk-ml)/9/7));
+ for(const y in by){const list=by[y];const cols=Math.max(1,Math.floor(((+y<1926?(brk-ml)/9:(W-mr-brk)/45*3))/(r*2+2)));list.forEach((i,k)=>{const e=D.chron[i];const cx=X(+y+.08)+(k%cols)*(r*2+2)+r,cyy=base-Math.floor(k/cols)*(r*2+2)-r;s+='<circle class="dot" data-i="'+i+'" cx="'+cx+'" cy="'+cyy+'" r="'+r+'" fill="'+CATC[e.c]+'"><title>'+esc((x=>x.d+' '+(e.y&&!/19\d\d/.test(x.d)?e.y:'')+': '+x.e)(E(e)))+'</title></circle>'})}
+ bandEl.innerHTML='<svg role="img" aria-label="'+t('band')+'">'+s+'</svg>'}
+const roB=new ResizeObserver(()=>{if(SEG.length)drawBand()});roB.observe(bandEl);
+bandEl.addEventListener('click',e=>{const d=e.target.closest('.dot');if(d)location.hash='e-'+d.dataset.i});
+function renderHome(){
+ SEG=SEGD.map(g=>Object.assign({},g,{t:g[L][0],s:g[L][1]}));
+ $('#nEv').textContent=D.chron.length;$('#nP').textContent=P.length;$('#nS').textContent=Object.keys(D.src).length;
+ const disp=L==='be'?D.dispB:D.disp,res=L==='be'?D.resumeB:D.resume;
+ const dispItems=disp.split('\n').filter(l=>/^\d+\./.test(l));$('#nD').textContent=dispItems.length;
+ const rs=res.split(/^### /m).filter(x=>x.trim());
+ $('#rtoc').innerHTML=rs.map((s,i)=>'<a href="#r-'+(i+1)+'">'+esc(s.split('\n')[0].replace(/^\d+\.\s*/,''))+'</a>').join('')+'<a href="#r-disp">'+t('disp')+'</a>';
+ $('#resume').innerHTML='<h2>'+t('resume')+'</h2>'+rs.map((s,i)=>{const[h,...b]=s.split('\n');return '<h3 id="r-'+(i+1)+'">'+esc(h.replace(/^\d+\.\s*/,''))+'</h3>'+md(b.join('\n'))}).join('')+'<h3 id="r-disp">'+t('disp')+'</h3><ol>'+dispItems.map(l=>'<li><p>'+inl(l.replace(/^\d+\.\s*/,''))+'</p></li>').join('')+'</ol>';
+ $('#lg').innerHTML=Object.keys(CATC).map(k=>'<span class="tag"><i style="background:'+CATC[k]+'"></i>'+CATN[L][k]+'</span>').join('');
+ $('#segs').innerHTML=SEG.map(g=>'<li><b>'+esc(g.d)+'</b> <span>'+esc(g.t)+'</span><br><span class="mute">'+esc(g.s)+'</span></li>').join('');
+ drawBand()}
+
+/* TIMELINE */
+const tf={c:new Set(Object.keys(CATC)),r:new Set(Object.values(REL)),q:''};
+function tog(set,k,b){set.has(k)?set.delete(k):set.add(k);b.setAttribute('aria-pressed',set.has(k))}
+function chipsTL(){
+ $('#tcat').innerHTML=Object.keys(CATC).map(k=>'<button class="chip" data-c="'+k+'" aria-pressed="'+tf.c.has(k)+'"><i style="background:'+CATC[k]+'"></i>'+CATN[L][k]+'</button>').join('');
+ $('#trel').innerHTML=Object.values(REL).map(k=>'<button class="chip" data-r="'+k+'" aria-pressed="'+tf.r.has(k)+'">'+badge(k)+'</button>').join('')}
+$('#tcat').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;tog(tf.c,b.dataset.c,b);rTL()};
+$('#trel').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;tog(tf.r,b.dataset.r,b);rTL()};
+$('#tq').oninput=e=>{tf.q=e.target.value.trim().toLowerCase();rTL()};
+let evH=[];
+const PER={be:{'Предыстория: 1917':'1917','Эпилог (кратко; подробно — том 6)':'Эпілог'},ru:{'Предыстория: 1917':'1917','Эпилог (кратко; подробно — том 6)':'Эпилог'}};
+function buildEv(){evH=D.chron.map((e,i)=>{const x=E(e);return {i,e,x,rel:REL[rel1(e.r)],html:'<div class="ev" id="e'+i+'"><div class="d">'+esc(x.d)+'</div><div><div>'+inl(x.e)+'</div><div class="meta">'+inl(x.r)+' <span class="tag"><i style="background:'+CATC[e.c]+'"></i>'+CATN[L][e.c]+'</span> <span class="small mute">'+inl(e.s)+'</span></div></div></div>'}})}
+function rTL(hit){const q=tf.q;const vis=evH.filter(o=>tf.c.has(o.e.c)&&tf.r.has(o.rel)&&(!q||(o.x.d+' '+o.x.e+' '+o.e.s).toLowerCase().includes(q)));
+ $('#tc').textContent=t('shown',vis.length,evH.length);
+ if(!vis.length){$('#tl').innerHTML='<div class="empty">'+t('none')+'</div>';return}
+ let o='',cur=null;for(const v of vis){if(v.e.p!==cur){if(cur!==null)o+='</div></div>';cur=v.e.p;o+='<div class="yr"><h2>'+esc(PER[L][cur]||cur)+'</h2><div>'}o+=v.html}o+='</div></div>';$('#tl').innerHTML=o;
+ if(hit!=null){const el=document.getElementById('e'+hit);if(el){el.classList.add('hit');el.scrollIntoView({block:'center'})}}}
+
+/* PERSONS */
+const roleG=p=>/член/.test(p.роли_в_БНР)?'lead':/исполнит/.test(p.роли_в_БНР)?'exec':/союзник/.test(p.роли_в_БНР)?'ally':'other';
+const ROLES={be:{lead:'Рада і ўрады',exec:'Выканаўцы даручэнняў',ally:'Саюзнікі',other:'Іншыя сувязі'},ru:{lead:'Рада и правительства',exec:'Исполнители поручений',ally:'Союзники',other:'Прочие связи'}};
+const fate=p=>{const x=(p.причина_смерти+' '+p.репрессии_и_следственные_дела).toLowerCase();if(/расстрел|нквд|этап|свб|итл|ссылк|смерш/.test(x))return 'rep';if(p.судьба_после_1945||/париж|чикаго|нью|прага|торонто|мюнхен|лондон|кливленд/i.test(p.место_смерти))return 'emi';return 'other'};
+const countries=[...new Set(P.flatMap(p=>p.страны_деятельности.split('|').filter(Boolean)))].sort();
+const pfl={roles:new Set(['lead','exec','ally','other'])};
+function chipsP(){const c=$('#pc').value,f=$('#pf').value;
+ $('#pc').innerHTML='<option value="">'+t('allC')+'</option>'+countries.map(x=>'<option value="'+esc(x)+'">'+esc(ctry(x))+'</option>').join('');$('#pc').value=c;
+ $('#pf').innerHTML='<option value="">'+t('anyF')+'</option><option value="rep">'+t('fRep')+'</option><option value="emi">'+t('fEmi')+'</option><option value="other">'+t('fOther')+'</option>';$('#pf').value=f;
+ $('#prole').innerHTML=Object.entries(ROLES[L]).map(([k,n])=>'<button class="chip" data-k="'+k+'" aria-pressed="'+pfl.roles.has(k)+'">'+n+' <span class="mute">'+P.filter(p=>roleG(p)===k).length+'</span></button>').join('')}
+$('#prole').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;tog(pfl.roles,b.dataset.k,b);rP()};
+['#pq','#pc','#pf'].forEach(s=>$(s).addEventListener('input',rP));
+const pctX=y=>Math.max(0,Math.min(100,(y-1870)/(1975-1870)*100));
+function life(p){const b=+p.год_рождения,d=+p.год_смерти;const act=(p.годы_активности.match(/\d{4}/g)||[]).map(Number);let s='<div class="life" aria-hidden="true"><div class="ax"></div>';
+ if(b&&d)s+='<div class="sp" style="left:'+pctX(b)+'%;width:'+(pctX(d)-pctX(b))+'%"></div>';else if(b)s+='<div class="un" style="left:'+pctX(b)+'%;width:'+(pctX(Math.min(b+70,1975))-pctX(b))+'%"></div>';
+ if(act.length){const a=Math.min(...act),z=Math.max(...act);s+='<div class="ac" style="left:'+pctX(a)+'%;width:'+Math.max(1,pctX(z)-pctX(a))+'%"></div>'}return s+'</div>'}
+const yrs=p=>(p.год_рождения||'?')+'–'+(p.год_смерти||'?');
+const relP=p=>badge(REL[p.достоверность]||'unk');
+function rP(){const q=$('#pq').value.trim().toLowerCase(),c=$('#pc').value,f=$('#pf').value;
+ const v=P.filter(p=>pfl.roles.has(roleG(p))&&(!c||p.страны_деятельности.split('|').includes(c))&&(!f||fate(p)===f)&&(!q||Object.values(p).map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ').toLowerCase().includes(q)));
+ $('#pcnt').textContent=t('found',v.length,P.length);
+ $('#pg').innerHTML=v.length?v.map(p=>'<a class="card" href="#p-'+esc(p.id)+'"><span class="nm">'+esc(nm1(p))+'</span><span class="be">'+esc(nm2(p))+' · '+esc(yrs(p))+'</span><span class="pos">'+esc((p.органы_и_должности||p.роли_в_БНР).split('|')[0])+'</span><span>'+relP(p)+'</span>'+life(p)+'</a>').join(''):'<div class="empty">'+t('none')+'</div>'}
+function person(id){const p=P.find(x=>x.id===id);if(!p){$('#pv').innerHTML='<div class="empty">'+t('notFound')+'</div>';return}
+ const route=p.города_проживания_по_годам.split('|').filter(Boolean).map(s=>{const m=s.match(/^(.*?)\s*((?:до |с |после |c )?[\d?].*)?$/);return '<li><b>'+esc(m[1]||s)+'</b><span>'+esc(m[2]||'')+'</span></li>'}).join('');
+ const FL=T[L].F;
+ const F=[[0,yrs(p)],[1,p.место_рождения],[2,[p.место_смерти,p.причина_смерти].filter(Boolean).join(', ')],[3,p.место_захоронения],[4,p.роли_в_БНР],[5,p.органы_и_должности.split('|').join('; ')],[6,p.годы_активности],[7,p.страны_деятельности.split('|').map(ctry).join(', ')],[8,p.военная_роль],[9,p.репрессии_и_следственные_дела.split('|').join('; ')],[10,p.судьба_после_1945.split('|').join('; ')],[11,[p.варианты_написания.split('|').join(', '),p.псевдонимы].filter(Boolean).join('; ')]].filter(x=>x[1]&&x[1]!=='?–?');
+ const note=t('ruNote')?'<p class="small mute">'+t('ruNote')+'</p>':'';
+ let body='';if(p.bio)body='<h2>'+t('bio')+'</h2><p class="small mute">'+esc(t('bioSrc',p.bio.h))+'</p>'+note+'<div class="prose" lang="ru">'+md(p.bio.b,p.id)+'</div>';
+ else if(p.card){const c=p.card;body='<h2>'+t('card')+'</h2><p class="small mute">'+t('cardSrc')+'</p>'+note+'<div class="prose" lang="ru"><p><b>'+t('cLink')+':</b> '+inl(c[1]||'',p.id)+'</p><p><b>'+t('cFun')+':</b> '+inl(c[2]||'',p.id)+'</p><p><b>'+t('cDates')+':</b> '+inl(c[3]||'',p.id)+'</p><p><b>'+t('cMark')+':</b> '+inl(c[4]||'',p.id)+'</p></div>'}
+ else body='<div class="empty">'+t('noBio')+'</div>';
+ const me=LINK.find(l=>l.id===p.id);const evs=me?D.chron.map((e,i)=>[e,i]).filter(([e])=>{me.ru.lastIndex=0;return me.ru.test(e.e)}):[];
+ const srcs=p.ключевые_источники.split('|').filter(Boolean);
+ $('#pv').innerHTML='<a class="back" href="#persons">'+t('back')+'</a><h1>'+esc(nm1(p))+'</h1><p class="lede mute">'+esc(nm2(p))+' · '+esc(yrs(p))+' · '+relP(p)+'</p>'+(route?'<h3>'+t('route')+'</h3><ol class="route">'+route+'</ol>':'')+'<div class="ph"><div>'+body+'</div><aside><dl class="facts">'+F.map(([k,v])=>'<div><dt>'+FL[k]+'</dt><dd>'+esc(v)+'</dd></div>').join('')+(srcs.length?'<div><dt>'+FL[12]+'</dt><dd>'+srcs.map(s=>D.src[s]?refB(esc(s)):esc(s)).join(' ')+'</dd></div>':'')+'</dl>'+(evs.length?'<h3 style="margin-top:22px">'+t('inTl')+'</h3><ul class="mini">'+evs.map(([e,i])=>{const x=E(e);return '<li><a href="#e-'+i+'"><b>'+esc(x.d)+'</b> '+esc(x.e.length>110?x.e.slice(0,108)+'…':x.e)+'</a></li>'}).join('')+'</ul>':'')+'</aside></div>'}
+
+/* GLOBAL SEARCH */
+gq.addEventListener('input',()=>{const q=gq.value.trim().toLowerCase();if(q.length<2){gsr.style.display='none';return}
+ const ps=P.filter(p=>(fio(p)+' '+fiob(p)+' '+p.варианты_написания+' '+p.органы_и_должности).toLowerCase().includes(q)).slice(0,6);
+ const es=D.chron.map((e,i)=>[e,i]).filter(([e])=>(e.d+' '+e.e+' '+e.dB+' '+e.eB).toLowerCase().includes(q)).slice(0,6);
+ gsr.innerHTML=(ps.map(p=>'<a href="#p-'+esc(p.id)+'"><b>'+esc(nm1(p))+'</b> <span class="mute">'+esc(yrs(p))+'</span></a>').join('')+es.map(([e,i])=>{const x=E(e);return '<a href="#e-'+i+'"><b>'+esc(x.d)+'</b> '+esc(x.e.slice(0,90))+'</a>'}).join(''))||'<a class="mute">'+t('gnone')+'</a>';gsr.style.display='block'});
+gsr.addEventListener('click',()=>{gsr.style.display='none';gq.value=''});
+
+/* LANGUAGE */
+function applyLang(){document.documentElement.lang=L;document.title=L==='be'?'БНР: лічбавы архіў':'БНР: цифровой архив';
+ document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+ document.querySelectorAll('[data-tp]').forEach(el=>el.placeholder=t(el.dataset.tp));
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+ $('#foot').innerHTML=t('foot',['ok','may','dis','unk'].map(badge).join(' '));
+ renderHome();chipsTL();buildEv();chipsP()}
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===L)return;L=b.dataset.l;try{localStorage.setItem('bnr-lang',L)}catch(err){}applyLang();route(true)});
+
+/* ROUTER */
+function route(keep){const h=location.hash.slice(1)||'home';let v='home',hit=null;
+ if(h==='timeline')v='timeline';else if(h==='persons')v='persons';else if(/^e-\d+$/.test(h)){v='timeline';hit=+h.slice(2)}else if(/^p-P\d{3}$/.test(h)){v='person'}
+ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+ document.querySelectorAll('nav a[data-v]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v||(v==='person'&&a.dataset.v==='persons')));
+ pop.style.display='none';
+ if(v==='timeline'){if(hit!=null&&keep!==true){tf.c=new Set(Object.keys(CATC));tf.r=new Set(Object.values(REL));tf.q='';$('#tq').value='';chipsTL()}rTL(keep===true?null:hit);if(hit==null&&keep!==true)scrollTo(0,0)}
+ else if(v==='persons'){rP();if(keep!==true)scrollTo(0,0)}
+ else if(v==='person'){person(h.slice(2));if(keep!==true)scrollTo(0,0)}
+ else{drawBand();if(keep===true)return;if(/^r-/.test(h)){const el=document.getElementById(h);if(el)el.scrollIntoView()}else scrollTo(0,0)}}
+addEventListener('hashchange',()=>route());
+applyLang();route();
+}
+</script>
+</body>
+</html>
