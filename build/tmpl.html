@@ -224,10 +224,10 @@ tH1:'Храналогія 1917–1970',tLede:'Скразная храналог�
 pH1:'Асобы',pLede:'Людзі, чыя сувязь з БНР праверана па крыніцах даследавання. Чырвоны адрэзак на шкале паказвае гады актыўнасці, шэры — гады жыцця.',pq:'Прозвішча, пасада, горад',
 resume:'Кароткае рэзюмэ',disp:'Спрэчныя пытанні',shown:'Паказана {0} з {1}',found:'Знойдзена {0} з {1}',none:'Нічога не знойдзена. Змяніце фільтры або запыт.',gnone:'Нічога не знойдзена',
 allC:'Усе краіны',anyF:'Любы лёс',fRep:'Рэпрэсаваныя ў СССР',fEmi:'Памерлі на эміграцыі',fOther:'Іншыя і невядома',back:'← Усе асобы',route:'Маршрут',bio:'Біяграфія',card:'Кароткая картка',inTl:'У храналогіі',notFound:'Картка не знойдзена.',
-bioSrc:'Том 2, раздзел «{0}»',cardSrc:'Том 6, частка 1',ruNote:'Тэкст біяграфіі і звесткі карткі пакуль толькі па-руску: пераклад томаў 2 і 6 — наступны крок.',noBio:'Разгорнутай біяграфіі ў тамах пакуль няма. Звесткі з табліцы асоб.',
+bioSrc:'Том 2, раздзел «{0}»',cardSrc:'Том 6, частка 1',ruNote:'Тэкст пакуль толькі па-руску.',noBio:'Разгорнутай біяграфіі ў тамах пакуль няма. Звесткі з табліцы асоб.',
 cLink:'Сувязь з БНР',cFun:'Пацверджаныя функцыі',cDates:'Даты',cMark:'Пазнака і крыніцы',rival:'суперніца Рады',band:'Стужка часу БНР 1917–1970',
 F:['Гады жыцця','Нарадзіўся','Памёр','Пахаваны','Роля ў БНР','Пасады','Гады актыўнасці','Краіны','Вайсковая роля','Рэпрэсіі','Пасля 1945','Варыянты напісання','Крыніцы'],
-foot:'Прататып сабраны з працоўных тамоў даследавання (т. 1, 2, 6) і табліцы асоб v2. Пазнакі: {0}. Тэмы падзей размеркаваныя ўручную для прататыпа. Храналогія і рэзюмэ перакладзены на беларускую; біяграфіі пакуль па-руску.'},
+foot:'Прататып сабраны з працоўных тамоў даследавання (т. 1, 2, 6) і табліцы асоб v2. Пазнакі: {0}. Тэмы падзей размеркаваныя ўручную для прататыпа. Тэксты томаў перакладзены на беларускую для прататыпа; спасылкі на крыніцы — у арыгінале.'},
 ru:{brand:'Белорусская Народная Республика',brandSub:'Цифровой архив · 1917–1950-е · прототип',nHome:'Главная',nTl:'Хронология',nP:'Персоналии',gq:'Поиск по людям и событиям',
 hH1:'Белорусская Народная Республика: государство без территории, 1917–1970',hLede:'БНР провозгласила независимость 25 марта 1918 года под германской оккупацией, но так и не получила ни армии, ни признания великих держав. Её Рада пережила раскол 1919 года, роспуск правительства в 1925-м и продолжила работу в эмиграции. Ниже показано, где и кем она была представлена.',
 hScale:'Масштаб меняется на 1926 году: левая часть ленты (1917–1925) растянута, потому что на неё приходится большинство событий. Точки под лентой — события хронологии, по клику открывается запись.',
@@ -356,17 +356,19 @@ function life(p){const b=+p.год_рождения,d=+p.год_смерти;con
  if(act.length){const a=Math.min(...act),z=Math.max(...act);s+='<div class="ac" style="left:'+pctX(a)+'%;width:'+Math.max(1,pctX(z)-pctX(a))+'%"></div>'}return s+'</div>'}
 const yrs=p=>(p.год_рождения||'?')+'–'+(p.год_смерти||'?');
 const relP=p=>badge(REL[p.достоверность]||'unk');
+const fv=(p,k)=>L==='be'&&p.be&&p.be[k]!==undefined?p.be[k]:p[k];
 function rP(){const q=$('#pq').value.trim().toLowerCase(),c=$('#pc').value,f=$('#pf').value;
  const v=P.filter(p=>pfl.roles.has(roleG(p))&&(!c||p.страны_деятельности.split('|').includes(c))&&(!f||fate(p)===f)&&(!q||Object.values(p).map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ').toLowerCase().includes(q)));
  $('#pcnt').textContent=t('found',v.length,P.length);
- $('#pg').innerHTML=v.length?v.map(p=>'<a class="card" href="#p-'+esc(p.id)+'"><span class="nm">'+esc(nm1(p))+'</span><span class="be">'+esc(nm2(p))+' · '+esc(yrs(p))+'</span><span class="pos">'+esc((p.органы_и_должности||p.роли_в_БНР).split('|')[0])+'</span><span>'+relP(p)+'</span>'+life(p)+'</a>').join(''):'<div class="empty">'+t('none')+'</div>'}
+ $('#pg').innerHTML=v.length?v.map(p=>'<a class="card" href="#p-'+esc(p.id)+'"><span class="nm">'+esc(nm1(p))+'</span><span class="be">'+esc(nm2(p))+' · '+esc(yrs(p))+'</span><span class="pos">'+esc((fv(p,'органы_и_должности')||fv(p,'роли_в_БНР')).split('|')[0])+'</span><span>'+relP(p)+'</span>'+life(p)+'</a>').join(''):'<div class="empty">'+t('none')+'</div>'}
 function person(id){const p=P.find(x=>x.id===id);if(!p){$('#pv').innerHTML='<div class="empty">'+t('notFound')+'</div>';return}
- const route=p.города_проживания_по_годам.split('|').filter(Boolean).map(s=>{const m=s.match(/^(.*?)\s*((?:до |с |после |c )?[\d?].*)?$/);return '<li><b>'+esc(m[1]||s)+'</b><span>'+esc(m[2]||'')+'</span></li>'}).join('');
+ const route=fv(p,'города_проживания_по_годам').split('|').filter(Boolean).map(s=>{const m=s.match(/^(.*?)(?:\s+((?:до |да |с |з |после |c )?[\d?].*))?$/);return '<li><b>'+esc(m[1]||s)+'</b><span>'+esc(m[2]||'')+'</span></li>'}).join('');
  const FL=T[L].F;
- const F=[[0,yrs(p)],[1,p.место_рождения],[2,[p.место_смерти,p.причина_смерти].filter(Boolean).join(', ')],[3,p.место_захоронения],[4,p.роли_в_БНР],[5,p.органы_и_должности.split('|').join('; ')],[6,p.годы_активности],[7,p.страны_деятельности.split('|').map(ctry).join(', ')],[8,p.военная_роль],[9,p.репрессии_и_следственные_дела.split('|').join('; ')],[10,p.судьба_после_1945.split('|').join('; ')],[11,[p.варианты_написания.split('|').join(', '),p.псевдонимы].filter(Boolean).join('; ')]].filter(x=>x[1]&&x[1]!=='?–?');
+ const F=[[0,yrs(p)],[1,fv(p,'место_рождения')],[2,[fv(p,'место_смерти'),fv(p,'причина_смерти')].filter(Boolean).join(', ')],[3,fv(p,'место_захоронения')],[4,fv(p,'роли_в_БНР').split('|').join('; ')],[5,fv(p,'органы_и_должности').split('|').join('; ')],[6,p.годы_активности],[7,p.страны_деятельности.split('|').map(ctry).join(', ')],[8,fv(p,'военная_роль').split('|').join('; ')],[9,fv(p,'репрессии_и_следственные_дела').split('|').join('; ')],[10,fv(p,'судьба_после_1945').split('|').join('; ')],[11,[p.варианты_написания.split('|').join(', '),p.псевдонимы].filter(Boolean).join('; ')]].filter(x=>x[1]&&x[1]!=='?–?');
  const note=t('ruNote')?'<p class="small mute">'+t('ruNote')+'</p>':'';
- let body='';if(p.bio)body='<h2>'+t('bio')+'</h2><p class="small mute">'+esc(t('bioSrc',p.bio.h))+'</p>'+note+'<div class="prose" lang="ru">'+md(p.bio.b,p.id)+'</div>';
- else if(p.card){const c=p.card;body='<h2>'+t('card')+'</h2><p class="small mute">'+t('cardSrc')+'</p>'+note+'<div class="prose" lang="ru"><p><b>'+t('cLink')+':</b> '+inl(c[1]||'',p.id)+'</p><p><b>'+t('cFun')+':</b> '+inl(c[2]||'',p.id)+'</p><p><b>'+t('cDates')+':</b> '+inl(c[3]||'',p.id)+'</p><p><b>'+t('cMark')+':</b> '+inl(c[4]||'',p.id)+'</p></div>'}
+ const bio=L==='be'&&p.bioB?p.bioB:p.bio,card=L==='be'&&p.cardB?p.cardB:p.card,tr=L!=='be'||p.bioB||p.cardB;const nt=tr?'':note,lg=L==='be'&&tr?'be':'ru';
+ let body='';if(bio)body='<h2>'+t('bio')+'</h2><p class="small mute">'+esc(t('bioSrc',bio.h))+'</p>'+nt+'<div class="prose" lang="'+lg+'">'+md(bio.b,p.id)+'</div>';
+ else if(card){const c=card;body='<h2>'+t('card')+'</h2><p class="small mute">'+t('cardSrc')+'</p>'+nt+'<div class="prose" lang="'+lg+'"><p><b>'+t('cLink')+':</b> '+inl(c[1]||'',p.id)+'</p><p><b>'+t('cFun')+':</b> '+inl(c[2]||'',p.id)+'</p><p><b>'+t('cDates')+':</b> '+inl(c[3]||'',p.id)+'</p><p><b>'+t('cMark')+':</b> '+inl(c[4]||'',p.id)+'</p></div>'}
  else body='<div class="empty">'+t('noBio')+'</div>';
  const me=LINK.find(l=>l.id===p.id);const evs=me?D.chron.map((e,i)=>[e,i]).filter(([e])=>{me.ru.lastIndex=0;return me.ru.test(e.e)}):[];
  const srcs=p.ключевые_источники.split('|').filter(Boolean);

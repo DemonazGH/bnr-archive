@@ -70,3 +70,18 @@ data['resumeB']=open('/home/user/site/be_resume.md',encoding='utf-8').read()
 data['dispB']=open('/home/user/site/be_disp.md',encoding='utf-8').read()
 js=json.dumps(data,ensure_ascii=False).replace('</','<\\/')
 open('/home/user/site/index.html','w',encoding='utf-8').write(t.replace('/*DATA*/',js))
+import be_cards, glob
+bb={}
+for f in sorted(glob.glob('/home/user/site/be_bios*.md')):
+    for part in open(f,encoding='utf-8').read().split('@@ ')[1:]:
+        head,_,body=part.partition('\n'); pid,_,h=head.partition(' ')
+        bb[pid]={'h':h.strip(),'b':body.strip()}
+bf={}
+for f in ['be_fields1.json','be_fields2.json']: bf.update(json.load(open('/home/user/site/'+f,encoding='utf-8')))
+for r in rows:
+    if r['id'] in bb: r['bioB']=bb[r['id']]
+    if r['id'] in be_cards.CARDS: r['cardB']=be_cards.CARDS[r['id']]
+    if r['id'] in bf: r['be']=bf[r['id']]
+print('bios',len(bb),'cards',len(be_cards.CARDS),'fields',len(bf))
+js=json.dumps(data,ensure_ascii=False).replace('</','<\\/')
+open('/home/user/site/index.html','w',encoding='utf-8').write(t.replace('/*DATA*/',js))
