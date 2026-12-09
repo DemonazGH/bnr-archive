@@ -48,6 +48,9 @@ for r in rows:
     if r['id'] in bios: r['bio']=bios[r['id']]
     if r['id'] in cards: r['card']=cards[r['id']]
 data={'src':src,'chron':chron,'resume':part1,'disp':disp,'persons':rows}
+sys.path.insert(0,'/home/user/site')
+from passport_data import PASSPORT
+data['passport']=PASSPORT
 json.dump(data,open('/home/user/site/data.json','w',encoding='utf-8'),ensure_ascii=False)
 from collections import Counter
 print(len(src),len(chron),Counter(x['c'] for x in chron),len(bios),len(cards),sum('bio' in r or 'card' in r for r in rows))
