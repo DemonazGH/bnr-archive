@@ -9,7 +9,9 @@ Structured to match the three sections of the online form. Items in [square brac
 
 ## 1. Who you are
 
-I am a Belarusian DevOps engineer who has lived in Poland since 2022. I automate build and release pipelines (PowerShell, Azure DevOps) for business systems. In my own time I built and maintain an open, bilingual (Belarusian/Russian) archive about the Belarusian Democratic Republic (BNR): https://demonazgh.github.io/bnr-archive/. It holds 63 person profiles, including 22 extended biographies, alongside 122 timeline entries and 122 source references, all published as open data on GitHub.
+I’m a Belarusian engineer based in Warsaw. I work in DevOps, automating software releases. Before moving to Poland in 2022 and switching to tech, I spent 15 years in accounting. That work taught me to check where a number came from and to leave a record someone else could follow. I still work that way, whether I’m checking why a release failed or tracing a historical claim back to its source.
+
+I built and maintain the [BNR Community Archive](https://demonazgh.github.io/bnr-archive/), a public resource on the Belarusian Democratic Republic in Belarusian and Russian. I started it to make this part of Belarusian history easier to explore and to give readers a way to check the evidence for themselves.
 
 ## 2. Your experience & motivation
 
