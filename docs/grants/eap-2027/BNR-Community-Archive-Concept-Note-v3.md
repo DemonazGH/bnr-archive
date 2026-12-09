@@ -3,7 +3,7 @@
 Track: **Civic Digital** · Focal theme: **Civil Society Resilience / resource diversification**
 Structured to match the three sections of the online form. Items in [square brackets] need your facts.
 
-> **Before submitting:** confirm the archival reference in Solution step 1 by opening the inventory yourself (LCVA, fond 582, inventory 1). If file 2 is not the Varonka–Luckievich correspondence, replace it with a file you have checked. Also remove the "prototype" label from the live site.
+> **Before submitting:** remove the "prototype" label from the live site.
 
 ---
 
@@ -24,7 +24,7 @@ I am a Belarusian DevOps engineer who has lived in Poland since 2022. I automate
 **Users.** Belarusian diaspora teachers and Saturday-school organisers in Poland and Lithuania, who need citable material in Belarusian; family and local-history researchers; students and journalists.
 
 **Solution (6 months, April–September 2027).**
-1. *A concrete starting point.* I will begin with the 1918 correspondence between Jazep Varonka and Anton Luckievich, held by the Lithuanian Central State Archives (fond 582, inventory 1, file 2). I will request a copy of one letter for the first editing session. Volunteers will transcribe a short passage, check the names against the archive's existing profiles and prepare a citation. A teacher using the finished record will be able to show students where the passage came from and which words, if any, were difficult to read. From there I will extend to other correspondents of the BNR government in 1918, using published editions and finding aids.
+1. *A concrete starting point.* I will begin with a letter of 2 November 1920 from General Aleh Vasilkouski, the BNR's representative in Estonia, to the BNR President, held by the Lithuanian Central State Archives (fond 582, inventory 1, file 45, folios 84–84a verso). In it the envoy reports that his previous letter went unanswered and asks for wider credentials and a secretary. I will request a copy of this letter for the first editing session. Volunteers will transcribe a short passage, check the names against the archive's existing profiles and prepare a citation. Because the letter has already been published by historians, volunteers can compare their reading with the printed text and learn how to record differences. A teacher using the finished record will be able to show students where the passage came from and which words, if any, were difficult to read. From there I will extend to other BNR correspondence in the same fond, using published editions and finding aids.
 2. *Pages built around documents.* I will move the archive from GitHub Pages to independent hosting under its own domain and preserve existing links. Each new document page will bring together the archival reference, a transcription and, where permission allows, an image of the original. Readers will be able to copy a citation or suggest a correction directly from that page without creating an account. An editor checks evidence and publication rights before anything goes live.
 3. *Open reuse.* The project's own catalogue metadata will be openly licensed and downloadable as CSV/JSON. For each image, I will record the holding institution's reuse conditions.
 4. *People.* Two online editing sessions for diaspora volunteers, a short public guide for new editors, and a mentor (a historian/archivist) to review disputed readings.
