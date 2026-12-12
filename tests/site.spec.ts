@@ -9,6 +9,7 @@ const routes = [
   '#hymans',
   '#league?id=presidium-1932',
   '#geneva-1923?step=6',
+  '#zacharka-1928',
   '#zacharka-1932',
   '#league?id=protection',
   '#documents?id=kaunas-1920',
@@ -71,6 +72,16 @@ async function checkContent(view: Locator, route: string) {
     case '#geneva-1923?step=6':
       await expect(view.locator('[data-gn-step="6"]')).toHaveAttribute('aria-current', 'step')
       await expect(view.locator('.gn-refs')).toContainText('R1588/40/13669/13669')
+      break
+    case '#zacharka-1928':
+      await expect(view.locator('h1')).toContainText('Луган')
+      await expect(view.locator('.z-journey')).toContainText('9.12.28')
+      await expect(view.locator('.z-steps b')).toHaveText(['PDF 62', 'PDF 63', 'PDF 129', 'PDF 61'])
+      await expect(view.locator('.z-reply')).toContainText('sans titre')
+      await expect(view.locator('.z-notes')).toContainText('R1829/1A/781/173')
+      for (const hash of ['#event-E128', '#geneva-1923', '#zacharka-1932', '#wanted?id=vilna-1928']) {
+        await expect(link(hash)).toBeVisible()
+      }
       break
     case '#zacharka-1932':
       await expect(view.locator('h1')).toContainText('Захарк')
@@ -262,9 +273,14 @@ test('Geneva correspondence links preserve the step and distinguish evidence fro
   await page.locator('.dc-path a[href="#documents?id=committee-1924"]').click()
   await expect(page.locator('.dc-detail')).toContainText('R1619/41/39058/1153')
   await page.goto('#league?id=zacharka-1928')
-  await expect(page.locator('.ln-detail .ln-tag')).toHaveClass(/ln-copy/)
+  await expect(page.locator('.ln-detail .ln-tag')).toHaveClass(/ln-received/)
+  await expect(page.locator('.ln-detail')).toContainText('PDF 61–63, 129 · № 35')
+  await page.locator('.ln-detail a[href="#event-E128"]').click()
+  await page.locator('#view a[href="#zacharka-1928"]').first().click()
+  await page.locator('.z-story a[href="#league?id=zacharka-1928"]').click()
   await page.locator('.ln-detail a[href="#wanted?id=vilna-1928"]').click()
   await expect(page.locator('.dc-detail')).toContainText('R1829/1A/781/173')
+  await expect(page.locator('.dc-detail')).toContainText('формы A')
 })
 
 test('League filters distinguish the Rada from other petitioners across views', async ({ page }) => {
@@ -283,6 +299,7 @@ test('League filters distinguish the Rada from other petitioners across views', 
   await expect(prague).toBeVisible()
   await page.locator('button[data-mode="map"]').click()
   await expect(page.locator('.ln-map svg').first()).toBeVisible()
+  await expect(page.locator('.ln-map button[data-city="lugano"]')).toBeVisible()
   await checkLayout(page)
   await page.locator('button[data-mode="network"]').click()
   await expect(page.locator('.ln-network a[href="#p-P006"]').first()).toBeVisible()

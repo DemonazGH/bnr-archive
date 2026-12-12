@@ -10,6 +10,7 @@ type Box = { x: number; y: number; w: number; h: number }
 const towns: Record<string, Town> = {
   ...locations.places,
   lausanne: { be: 'Лазана', ru: 'Лозанна', point: [6.632, 46.52] },
+  lugano: { be: 'Лугана', ru: 'Лугано', point: [8.952, 46.004] },
   bern: { be: 'Берн', ru: 'Берн', point: [7.447, 46.948] },
   london: { be: 'Лондан', ru: 'Лондон', point: [-0.128, 51.507] },
   hague: { be: 'Гаага', ru: 'Гаага', point: [4.3, 52.08] },

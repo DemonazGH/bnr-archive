@@ -19,7 +19,7 @@ class LeagueTest(unittest.TestCase):
         cls.by_id = {row["id"]: row for row in cls.records}
         cls.people = {p["id"] for p in load("persons")}
         cls.events = {e["id"] for e in load("events")}
-        cls.cities = set(load("locations")["places"]) | {"lausanne", "warsaw", "bern", "london", "hague"}
+        cls.cities = set(load("locations")["places"]) | {"lausanne", "warsaw", "bern", "london", "hague", "lugano"}
 
     def text(self, value):
         self.assertIsInstance(value, str)
@@ -80,7 +80,7 @@ class LeagueTest(unittest.TestCase):
             "vilna-mandate": ("bnr", "received", {"P008"}),
             "lastouski": ("other", "received", {"P006"}),
             "committee-1924": ("other", "received", {"P006"}),
-            "zacharka-1928": ("bnr", "copy", {"P010"}),
+            "zacharka-1928": ("bnr", "received", {"P010", "P007"}),
             "signature": ("bnr", "draft", {"P008"}),
             "recognition": ("bnr", "copy", {"P007"}),
             "prague-1926": ("bnr", "copy", {"P007"}),
@@ -113,6 +113,17 @@ class LeagueTest(unittest.TestCase):
         self.assertIn("committee-1924", self.by_id["lastouski"]["related"])
         self.assertEqual(self.by_id["london-plan"]["status"], "draft")
         self.assertEqual(self.by_id["london-telegram"]["status"], "received")
+
+    def test_lugano_letter_and_registry(self):
+        row = self.by_id["zacharka-1928"]
+        self.assertEqual(row["places"], ["prague", "lugano"])
+        ref = row["refs"][0]
+        self.assertIn("R1829/1A/781/173 · PDF 61–63, 129 · № 35", ref["label"])
+        self.assertIn("krechevsky-1927", row["related"])
+        event = next(e for e in load("events") if e["id"] == row["event"])
+        self.assertEqual((event["id"], event["y"], event["s"]), ("E128", 1928, "S140"))
+        self.assertEqual([m["id"] for m in event["mentions"]], row["people"])
+        self.assertIn(ref["url"], load("sources")[event["s"]]["t"])
 
     def test_zacharka_registry_and_archive_links(self):
         row = self.by_id["presidium-1932"]

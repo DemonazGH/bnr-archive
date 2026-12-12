@@ -199,6 +199,7 @@ export function renderGeneva(view: HTMLElement, params: URLSearchParams) {
     <footer>
       <a href="#league?id=hague">${t('Зварот у Гаагу', 'Обращение в Гаагу')} · 1923 →</a>
       <a href="#league?id=krechevsky-1927">${t('Ліст Пятра Крачэўскага', 'Письмо Петра Кречевского')} · 1927 →</a>
+      <a href="#zacharka-1928">${t('Захарка і форма A', 'Захарка и форма A')} · 1928 →</a>
     </footer>
     <div class="printOnly">${steps.map((s, i) => `<article>
       <h2>${s.date} · ${s.title}</h2>
