@@ -1,0 +1,168 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+const comparison = '#atlas?era=1918&person=P001&with=P002'
+const routes = [
+  '#home',
+  comparison,
+  '#map',
+  '#hymans',
+  '#passport',
+  '#p-P061',
+  '#event-E056',
+  '#e-44',
+  '#source-S08',
+  '#timeline?year=1920',
+  '#lesson',
+  '#stories',
+  '#persons',
+  '#event-E078',
+  '#atlas?view=leadership',
+  comparison + '&view=lesson',
+]
+
+async function checkContent(view: Locator, route: string) {
+  const link = (hash: string) => view.locator('a[href="' + hash + '"]')
+  switch (route) {
+    case '#home':
+      await expect(link('#atlas').first()).toBeVisible()
+      break
+    case comparison:
+      await expect(view.locator('select[name="person"]')).toHaveValue('P001')
+      await expect(view.locator('select[name="with"]')).toHaveValue('P002')
+      await expect(view.locator('svg.ba-lines')).toBeVisible()
+      await expect(view.locator('.ba-lit path').first()).toHaveAttribute('d', /^M/)
+      await expect(link('#p-P001').first()).toBeVisible()
+      await expect(link('#p-P002').first()).toBeVisible()
+      break
+    case '#map':
+      await expect(view.locator('#bm-city')).toBeVisible()
+      await expect(view.locator('svg .bm-pin[aria-current="location"]')).toBeVisible()
+      break
+    case '#persons':
+      await expect(view.locator('.profile')).toHaveCount(63)
+      break
+    case '#event-E078':
+      await expect(view.locator('[data-relationship] a[href="#event-E041"]')).toBeVisible()
+      await expect(view.locator('[data-relationship] a[href="#source-S08"]').first()).toBeVisible()
+      break
+    case '#atlas?view=leadership':
+      await expect(view.locator('table')).toContainText('1919')
+      break
+    case comparison + '&view=lesson':
+      await expect(view.locator('.ba-lesson')).toContainText('1918')
+      await expect(view.locator('.ba-save')).toHaveAttribute('href', /^data:text\/plain/)
+      break
+    case '#hymans':
+      await expect(view).toContainText('24.05.1921')
+      break
+    case '#passport':
+      await expect(view).toContainText('15.03.1922')
+      break
+    case '#p-P061':
+      await expect(view).toContainText(/Мікалай|Николай/)
+      await expect(link('#event-E056')).toHaveCount(0)
+      break
+    case '#event-E056':
+      await expect(view).toContainText(/Чарвякоў|Червяков/)
+      await expect(link('#p-P006').first()).toBeVisible()
+      await expect(link('#p-P061')).toHaveCount(0)
+      break
+    case '#e-44':
+      await expect(view).toContainText('1920')
+      await expect(link('#source-S126').first()).toBeVisible()
+      break
+    case '#source-S08':
+      await expect(view).toContainText('2016')
+      break
+    case '#timeline?year=1920':
+      await expect(view.locator('select[name="year"]')).toHaveValue('1920')
+      await expect(link('#event-E056').first()).toBeVisible()
+      await expect(link('#event-E001')).toHaveCount(0)
+      break
+    case '#lesson':
+    case '#stories':
+      await expect(view.locator('a[href^="#"]:visible').first()).toBeVisible()
+  }
+}
+
+async function checkLayout(page: Page) {
+  // Wide document tables may scroll locally. The entire page must fit.
+  await page.evaluate(async () => {
+    await document.fonts.ready
+  })
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    )
+    .toBeLessThanOrEqual(1)
+}
+
+for (const route of routes) {
+  test('Bilingual deep link ' + route, async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto(route)
+    const view = page.locator(route === '#home' ? '#home' : '#view')
+    const target = route === '#e-44' ? '#event-E045' : route
+    await expect(view.locator('h1')).toBeVisible()
+    const languages = route === comparison ? ['be', 'ru', 'be'] : ['be', 'ru']
+    for (const [step, language] of languages.entries()) {
+      const toggle = page.locator('[data-lang="' + language + '"]')
+      if (step > 0) await toggle.click()
+      await expect(page.locator('html')).toHaveAttribute('lang', language)
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+      await expect(page).toHaveURL((url) => url.hash === target)
+      await expect(view.locator('h1')).toBeVisible()
+      await checkContent(view, route)
+      await checkLayout(page)
+    }
+    expect(errors).toEqual([])
+  })
+}
+
+test('Overview includes years without records and opens one full year', async ({ page }) => {
+  await page.goto('#timeline')
+  await page.locator('.yearOverview summary').click()
+  await expect(page.locator('.yearGrid > *')).toHaveCount(54)
+  await checkLayout(page)
+  await page.locator('.yearGrid a[data-year="1920"]').click()
+  await expect(page.locator('.entry')).toHaveCount(24)
+  await page.locator('select[name="year"]').selectOption('')
+  await page.locator('select[name="rating"]').selectOption('dis')
+  await expect(page.locator('.entry')).toHaveCount(12)
+})
+
+test('Both branches of 1919 are reachable from the dispute', async ({ page }) => {
+  await page.goto('#issue-3')
+  const links = page.locator('.issue a[href^="#atlas?era=1919&episode="]')
+  await expect(links).toHaveCount(2)
+  await links.first().click()
+  await expect(page.locator('#view h1')).toContainText('БНР')
+  await checkLayout(page)
+})
+
+test('Full text from the 1921 dossier is indexed in both interfaces', async ({ page }) => {
+  await page.goto('#home')
+  for (const language of ['be', 'ru']) {
+    await page.locator('[data-lang="' + language + '"]').click()
+    await page.locator('#find').click()
+    await page.locator('#query').fill('примирить')
+    await expect(page.locator('#results a[href="#hymans"]')).toBeVisible()
+    await page.locator('#results a[href="#hymans"]').click()
+    await expect(page.locator('#view h1')).toContainText('1921')
+  }
+})
+
+test('Visitor corrections remain drafts until explicitly shared', async ({ page }) => {
+  await page.goto('#contribute?ref=event-E078')
+  await expect(page.locator('input[name=record]')).toHaveValue(/#event-E078$/)
+  await page.locator('[name=change]').fill('1919 <test>')
+  await page.locator('[name=evidence]').fill('S08')
+  await page.locator('#correction [type=submit]').click()
+  await expect(page.locator('#draft a[download]')).toHaveAttribute('href', /^data:text\/plain/)
+  await expect(page.locator('#draft a[target=_blank]')).toHaveAttribute(
+    'href',
+    /^https:\/\/github.com\/DemonazGH\/bnr-archive\/issues\/new\?/,
+  )
+  await expect(page.locator('#draft test')).toHaveCount(0)
+})

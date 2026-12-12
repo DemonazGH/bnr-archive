@@ -1,0 +1,40 @@
+import { readFile } from 'node:fs/promises'
+import * as pagefind from 'pagefind'
+
+const read = async (file) => JSON.parse(await readFile('data/' + file + '.json', 'utf8'))
+const [persons, events, sources, essays, passport, hymans] = await Promise.all(
+  ['persons', 'events', 'sources', 'essays', 'passport', 'hymans'].map(read),
+)
+const { index, errors } = await pagefind.createIndex()
+if (!index) throw Error(errors.join(', '))
+const content = (x) =>
+  typeof x === 'object' && x !== null ? Object.values(x).map(content).join(' ') : String(x || '')
+async function add(hash, body) {
+  const result = await index.addCustomRecord({
+    url: '/#' + hash,
+    content: content(body),
+    language: 'be',
+    meta: { hash },
+  })
+  if (result.errors.length) throw Error(result.errors.join(', '))
+}
+try {
+  for (const person of persons) await add('p-' + person.id, person)
+  for (const event of events) await add('event-' + event.id, event)
+  for (const [code, source] of Object.entries(sources)) await add('source-' + code, [code, source])
+  for (const [key, doc] of Object.entries({ passport, hymans })) await add(key, doc)
+  for (const [key, en] of [
+    ['resume', false],
+    ['disp', true],
+  ]) {
+    const sections = (text) => text.split(en ? /^\d+\.\s+/m : /^### \d+\. /m).filter((x) => x.trim())
+    const be = sections(essays[key + 'B'])
+    for (const [i, ru] of sections(essays[key]).entries())
+      await add((en ? 'issue-' : 'r-') + (i + 1), [be[i], ru])
+  }
+  const output = await index.writeFiles({ outputPath: 'dist/pagefind' })
+  if (output.errors.length) throw Error(output.errors.join(', '))
+  console.log('Pagefind · ' + output.outputPath)
+} finally {
+  await pagefind.close()
+}

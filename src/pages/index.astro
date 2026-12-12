@@ -1,0 +1,104 @@
+---
+import {Image} from 'astro:assets';
+import group from '../assets/secretariat.jpg';
+import '@fontsource-variable/literata';
+import '@fontsource-variable/inter';
+import '../site.css';
+import '../stories.css';
+import { people,events,registry,name } from '../archive';
+const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
+const sitters = [
+ [9,20.8,13],[7,36.8,15],[16,51,13.3],[41,64,18.3],[12,77,13.4],
+ [19,25.2,36.7],[2,40.5,35],[1,58,33.5],[10,76,37]
+].map(([i,x,y])=>({p:people.find(p=>p.id==='P'+String(i).padStart(3,'0'))!,x,y}))
+const sections = [
+ ['atlas','Сувязі','Связи'],['timeline','Храналогія','Хронология'],['persons','Асобы','Люди'],['map','Карта','Карта'],['stories','Сюжэты','Сюжеты'],['sources','Крыніцы','Источники']
+]
+const counts = [['persons',people.length,'Асобы','Люди'],['timeline',events.length,'Падзеі','События'],['sources',Object.keys(registry).length,'Крыніцы','Источники']]
+const picSource="https://commons.wikimedia.org/wiki/File:Dziejačy_BNR._Дзеячы_БНР_(1918).jpg"
+---
+<!doctype html>
+<html lang="be">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="description" content="Гісторыя Беларускай Народнай Рэспублікі. Асобы і сувязі, храналогія 1917–1970, карта, дакументы і крыніцы. На беларускай і рускай мовах."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="БНР · Лічбавы архіў"/>
+  <meta property="og:description" content="Ад першых урадаў да дзейнасці Рады ў эміграцыі. Інтэрактыўны атлас і дакументы БНР."/>
+  <meta property="og:image" content={new URL(group.src,Astro.site).href}/>
+  <meta property="og:url" content={new URL(base,Astro.site).href}/>
+  <link rel="icon" href={base+'mark.svg'} type="image/svg+xml"/>
+  <title>БНР · Лічбавы архіў</title>
+</head>
+<body>
+<a class="skip" href="#content" data-ru="К содержанию">Да зместу</a>
+<header class="masthead">
+ <div class="wrap topbar">
+  <a href="#home" class="brand"><img src={base+'mark.svg'} width="34" height="39" alt=""/><span>БНР</span><small data-ru="Цифровой архив">Лічбавы архіў</small></a>
+  <nav id="mainnav" aria-label="Раздзелы / Разделы">
+   {sections.map(([key,be,ru])=><a href={'#'+key} data-ru={ru}>{be}</a>)}
+   <a class="onMobile" href="#lesson" data-ru="Для учителей">Для настаўнікаў</a>
+   <a class="onMobile" href="#contribute" data-ru="Предложить уточнение">Прапанаваць удакладненне</a>
+  </nav>
+  <div class="miniTools">
+   <button id="find" aria-label="Пошук / Поиск" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L21 21"/></svg></button>
+   <div class="languages" role="group" aria-label="Мова / Язык"><button lang="be" data-lang="be" aria-pressed="true" aria-label="Беларуская">БЕЛ</button><button lang="ru" data-lang="ru" aria-pressed="false" aria-label="Русский">РУС</button></div>
+   <button id="menuToggle" aria-controls="mainnav" aria-expanded="false" aria-label="Меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24" aria-hidden="true"><path d="M2 5H22M2 12H22M2 19H22"/></svg></button>
+  </div>
+ </div>
+</header>
+<main id="content" class="wrap" tabindex="-1">
+ <div id="home">
+  <div class="cover">
+   <div class="intro">
+    <p class="eyebrow"><span class="rule"></span><span data-ru="Исторический атлас">Гістарычны атлас</span> · 1917–1970</p>
+    <h1 data-ru="Белорусская Народная Республика">Беларуская Народная Рэспубліка</h1>
+    <p class="lead" data-ru="Кто создавал БНР, как менялись правительства и где пересекались пути участников? Изучи их биографии и документы эпохи.">Хто ствараў БНР, як змяняліся ўрады і дзе перасякаліся шляхі дзеячаў? Даследуй іх біяграфіі і дакументы эпохі.</p>
+    <div class="actions"><a href="#atlas" class="primary"><span data-ru="Исследовать связи">Даследаваць сувязі</span><span aria-hidden="true">→</span></a><a href="#r-1" class="textlink" data-ru="Читать историю">Чытаць гісторыю</a></div>
+   </div>
+   <figure class="groupPhoto">
+    <div class="shot">
+     <Image src={group} widths={[480,800,1280,1600]} sizes="(max-width: 800px) 94vw, 660px" alt="Дзеячы БНР, 1918" format="webp" priority quality={87} />
+     {sitters.map(({p,x,y})=><a class="face" data-person={p.id} href={'#p-'+p.id} style={'left:'+x+'%;top:'+y+'%'}><span data-ru={name(p,'ru')}>{name(p,'be')}</span></a>)}
+     <button id="showFaces" aria-pressed="false" aria-controls="captions"><span aria-hidden="true">＋</span><span data-ru="Кто на снимке?">Хто на здымку?</span></button>
+    </div>
+    <figcaption><span data-ru="Деятели БНР, 1918 год">Дзеячы БНР, 1918 год</span><a href={picSource} target="_blank" rel="noopener" data-ru="Источник фото ↗">Крыніца фота ↗</a></figcaption>
+    <div id="captions" hidden>
+      <p data-ru="Слева направо, сначала стоящие, затем сидящие">Злева направа, спачатку стоячы, потым седзячы</p>
+      <ol>{sitters.map(({p})=><li><a href={'#p-'+p.id} data-ru={name(p,'ru')}>{name(p,'be')}</a></li>)}</ol>
+    </div>
+   </figure>
+  </div>
+  <div class="catalog">
+   {counts.map(([id,n,be,ru])=><a href={'#'+id}><strong>{n}</strong><span data-ru={ru}>{be}</span><span aria-hidden="true">↗</span></a>)}
+   <a class="lessonLink" href="#lesson"><span data-ru="Для учителей">Для настаўнікаў</span><span aria-hidden="true">↗</span></a>
+  </div>
+  <div id="homeFeatures"></div>
+  <noscript>Для працы з інтэрактыўным архівам уключы JavaScript. <a href="https://github.com/DemonazGH/bnr-archive/tree/main/data">Адкрыць даныя архіва</a></noscript>
+ </div>
+ <div id="view" hidden></div>
+ <div class="pageActions" hidden>
+   <button type="button" class="copy textlink" data-ru="Скопировать ссылку">Скапіяваць спасылку</button>
+   <button type="button" class="print textlink" data-ru="Распечатать">Надрукаваць</button>
+   <a id="proposal" class="textlink" href="#contribute" data-ru="Предложить уточнение">Прапанаваць удакладненне</a>
+ </div>
+</main>
+<footer class="siteFoot">
+ <div class="wrap">
+  <div><b data-ru="БНР · Цифровой архив">БНР · Лічбавы архіў</b><span data-ru="Материалы 1917–1970 годов">Матэрыялы 1917–1970 гадоў</span></div>
+  <div><a href="#passport" data-ru="Паспорт БНР">Пашпарт БНР</a><a href="#hymans" data-ru="Переговоры 1921">Перамовы 1921</a><a href="#r-disp" data-ru="Спорные вопросы">Спрэчныя пытанні</a></div>
+  <div><a href="#lesson" data-ru="Для учителей">Для настаўнікаў</a><a href="#about" data-ru="Об архиве">Пра архіў</a><a href="#contribute" data-ru="Предложить уточнение">Прапанаваць удакладненне</a></div>
+  <a href="https://github.com/DemonazGH/bnr-archive" target="_blank" rel="noopener">GitHub ↗</a>
+ </div>
+</footer>
+<dialog id="searchBox" aria-labelledby="searchTitle">
+ <form method="dialog"><h2 id="searchTitle" data-ru="Поиск по архиву">Пошук па архіве</h2><button aria-label="Закрыць / Закрыть">×</button></form>
+ <input id="query" type="search" autocomplete="off" aria-labelledby="searchTitle" autofocus/>
+ <p class="hint" id="searchHint" role="status"></p><div id="results"></div>
+</dialog>
+<div id="feedback" role="status"></div>
+<script>
+ import '../app'
+</script>
+</body></html>
