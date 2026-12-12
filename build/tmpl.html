@@ -180,7 +180,7 @@ table.dt{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
 <div class="flag"></div>
 <div class="bar">
 <a class="brand" href="#home"><span data-t="brand">Беларуская Народная Рэспубліка</span><small data-t="brandSub">Лічбавы архіў · 1917–1950-я</small></a>
-<nav><a href="#home" data-v="home" data-t="nHome">Галоўная</a><a href="#timeline" data-v="timeline" data-t="nTl">Храналогія</a><a href="#persons" data-v="persons" data-t="nP">Асобы</a><a href="#passport" data-v="passport" data-t="nPass">Пашпарт БНР</a></nav>
+<nav><a href="#home" data-v="home" data-t="nHome">Галоўная</a><a href="#timeline" data-v="timeline" data-t="nTl">Храналогія</a><a href="#persons" data-v="persons" data-t="nP">Асобы</a><a href="#passport" data-v="passport" data-t="nPass">Пашпарт БНР</a><a href="#hymans" data-v="hymans" data-t="nHym">Перамовы 1921</a></nav>
 <div class="lang" role="group" aria-label="Мова / Язык">
 <button id="lbe" data-l="be" aria-pressed="true" title="Беларуская"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#c8102e"/></svg>Бел</button>
 <button id="lru" data-l="ru" aria-pressed="false" title="Русский"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#2f6fd6"/></svg>Рус</button>
@@ -205,6 +205,7 @@ table.dt{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
 <a href="#persons"><span class="n" id="nP"></span><h3 data-t="k2">Асоб</h3><p data-t="k2p">Дзеячы Рады, дыпламаты, вайскоўцы, саюзнікі. Біяграфіі і жыццёвыя маршруты.</p></a>
 <a href="#r-disp"><span class="n" id="nD"></span><h3 data-t="k3">Спрэчных пытанняў</h3><p data-t="k3p">Дзе крыніцы разыходзяцца: даты граматаў, раскол 1919 года, прызнанне Фінляндыяй.</p></a>
 <a href="#passport"><span class="n">1918–1925</span><h3 data-t="k5">Пашпарт БНР</h3><p data-t="k5p">Хто і дзе выдаваў пашпарты БНР, якія дзяржавы іх прызнавалі, вядомыя экзэмпляры.</p></a>
+<a href="#hymans"><span class="n">1921</span><h3 data-t="k6">Перамовы Хіманса</h3><p data-t="k6p">Як БНР дамагалася голасу ў польска-літоўскай спрэчцы пра Вільню і чым гэта скончылася.</p></a>
 <a href="#r-1"><span class="n" id="nS"></span><h3 data-t="k4">Крыніц у рэестры</h3><p data-t="k4p">Кожны факт пазначаны кодам S… з апісаннем крыніцы па кліку.</p></a>
 </div></div></div>
 <div class="band" style="background:var(--soft)"><div class="wrap cols">
@@ -239,6 +240,7 @@ table.dt{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
 </div></div></section>
 
 <section class="view" id="v-passport"><div class="band"><div class="wrap" id="ppv"></div></div></section>
+<section class="view" id="v-hymans"><div class="band"><div class="wrap" id="hyv"></div></div></section>
 
 <section class="view" id="v-person"><div class="band"><div class="wrap" id="pv"></div></div></section>
 </main>
@@ -254,7 +256,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let L='be';try{const v=localStorage.getItem('bnr-lang');if(v==='ru'||v==='be')L=v}catch(e){}
 const T={
-be:{brand:'Беларуская Народная Рэспубліка',brandSub:'Лічбавы архіў · 1917–1950-я',nHome:'Галоўная',nTl:'Храналогія',nP:'Асобы',nPass:'Пашпарт БНР',k5:'Пашпарт БНР',k5p:'Хто і дзе выдаваў пашпарты БНР, якія дзяржавы іх прызнавалі, вядомыя экзэмпляры.',gq:'Пошук па асобах і падзеях',
+be:{brand:'Беларуская Народная Рэспубліка',brandSub:'Лічбавы архіў · 1917–1950-я',nHome:'Галоўная',nTl:'Храналогія',nP:'Асобы',nPass:'Пашпарт БНР',nHym:'Перамовы 1921',k6:'Перамовы Хіманса',k6p:'Як БНР дамагалася голасу ў польска-літоўскай спрэчцы пра Вільню і чым гэта скончылася.',k5:'Пашпарт БНР',k5p:'Хто і дзе выдаваў пашпарты БНР, якія дзяржавы іх прызнавалі, вядомыя экзэмпляры.',gq:'Пошук па асобах і падзеях',
 hH1:'Беларуская Народная Рэспубліка: дзяржава без тэрыторыі, 1917–1970',hLede:'БНР абвясціла незалежнасць 25 сакавіка 1918 года пад нямецкай акупацыяй, але так і не атрымала ні войска, ні прызнання вялікіх дзяржаў. Яе Рада перажыла раскол 1919 года, роспуск урада ў 1925-м і працягнула працу на эміграцыі. Ніжэй паказана, дзе і кім яна была прадстаўлена.',
 hScale:'Маштаб мяняецца на 1926 годзе: левая частка стужкі (1917–1925) расцягнутая, бо на яе прыпадае большасць падзей. Кропкі пад стужкай — падзеі храналогіі, па кліку адкрываецца запіс.',
 k1:'Падзей у храналогіі',k1p:'З фільтрамі па тэмах і пазнаках дакладнасці, са спасылкамі на крыніцы.',k2:'Асоб',k2p:'Дзеячы Рады, дыпламаты, вайскоўцы, саюзнікі. Біяграфіі і жыццёвыя маршруты.',k3:'Спрэчных пытанняў',k3p:'Дзе крыніцы разыходзяцца: даты граматаў, раскол 1919 года, прызнанне Фінляндыяй.',k4:'Крыніц у рэестры',k4p:'Кожны факт пазначаны кодам S… з апісаннем крыніцы па кліку.',
@@ -266,7 +268,7 @@ bioSrc:'Том 2, раздзел «{0}»',cardSrc:'Том 6, частка 1',ruN
 cLink:'Сувязь з БНР',cFun:'Пацверджаныя функцыі',cDates:'Даты',cMark:'Пазнака і крыніцы',rival:'суперніца Рады',band:'Стужка часу БНР 1917–1970',
 F:['Гады жыцця','Нарадзіўся','Памёр','Пахаваны','Роля ў БНР','Пасады','Гады актыўнасці','Краіны','Вайсковая роля','Рэпрэсіі','Пасля 1945','Варыянты напісання','Крыніцы'],
 foot:'Сайт у развіцці, сабраны з працоўных тамоў даследавання (т. 1, 2, 6) і табліцы асоб v2. Пазнакі: {0}. Тэмы падзей размеркаваныя ўручную. Тэксты томаў перакладзены на беларускую; спасылкі на крыніцы — у арыгінале.'},
-ru:{brand:'Белорусская Народная Республика',brandSub:'Цифровой архив · 1917–1950-е',nHome:'Главная',nTl:'Хронология',nP:'Персоналии',nPass:'Паспорт БНР',k5:'Паспорт БНР',k5p:'Кто и где выдавал паспорта БНР, какие государства их признавали, известные экземпляры.',gq:'Поиск по людям и событиям',
+ru:{brand:'Белорусская Народная Республика',brandSub:'Цифровой архив · 1917–1950-е',nHome:'Главная',nTl:'Хронология',nP:'Персоналии',nPass:'Паспорт БНР',nHym:'Переговоры 1921',k6:'Переговоры Хименса',k6p:'Как БНР добивалась голоса в польско-литовском споре о Вильне и чем это закончилось.',k5:'Паспорт БНР',k5p:'Кто и где выдавал паспорта БНР, какие государства их признавали, известные экземпляры.',gq:'Поиск по людям и событиям',
 hH1:'Белорусская Народная Республика: государство без территории, 1917–1970',hLede:'БНР провозгласила независимость 25 марта 1918 года под германской оккупацией, но так и не получила ни армии, ни признания великих держав. Её Рада пережила раскол 1919 года, роспуск правительства в 1925-м и продолжила работу в эмиграции. Ниже показано, где и кем она была представлена.',
 hScale:'Масштаб меняется на 1926 году: левая часть ленты (1917–1925) растянута, потому что на неё приходится большинство событий. Точки под лентой — события хронологии, по клику открывается запись.',
 k1:'Событий в хронологии',k1p:'С фильтрами по темам и меткам достоверности, со ссылками на источники.',k2:'Персоналий',k2p:'Деятели Рады, дипломаты, военные, союзники. Биографии и жизненные маршруты.',k3:'Спорных узлов',k3p:'Где источники расходятся: даты грамот, раскол 1919 года, признание Финляндией.',k4:'Источников в реестре',k4p:'Каждый факт помечен кодом S… с описанием источника по клику.',
@@ -433,6 +435,18 @@ function passport(){const X=D.passport[L];
  h+='<section class="psec prose"><h2>'+esc(X.qH)+'</h2><ul>'+X.q.map(q=>'<li>'+inl(q)+'</li>').join('')+'</ul><p class="small mute">'+inl(X.srcNote)+'</p></section>';
  $('#ppv').innerHTML=h}
 
+/* HYMANS 1921 */
+function hymans(){const X=D.hymans[L];
+ let h='<h1>'+esc(X.h1)+'</h1><p class="lede">'+esc(X.lede)+'</p>';
+ h+='<div class="keys k2">'+X.facts.map(f=>'<div><span class="n">'+esc(f[0])+'</span><h3>'+esc(f[1])+'</h3><p>'+inl(f[2])+'</p></div>').join('')+'</div>';
+ h+='<section class="psec"><h2>'+esc(X.ctxH)+'</h2><ol class="ptl">'+X.ctx.map(r=>'<li><b>'+esc(r[0])+'</b><div>'+inl(r[1])+'</div></li>').join('')+'</ol></section>';
+ h+='<section class="psec"><h2>'+esc(X.docH)+'</h2><div class="tw"><table class="dt"><thead><tr>'+X.docCols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+X.docs.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+inl(r[2])+'</td><td>'+esc(r[3])+'</td></tr>').join('')+'</tbody></table></div></section>';
+ h+='<section class="psec"><h2>'+esc(X.posH)+'</h2><div class="spec">'+X.pos.map(s=>'<article><div class="k">'+esc(s[0])+'</div><p>'+inl(s[1])+'</p></article>').join('')+'</div></section>';
+ h+='<section class="psec prose"><h2>'+esc(X.epiH)+'</h2><ul>'+X.epi.map(q=>'<li>'+inl(q)+'</li>').join('')+'</ul></section>';
+ h+='<section class="psec prose"><h2>'+esc(X.resH)+'</h2><p>'+inl(X.res)+'</p></section>';
+ h+='<section class="psec prose"><h2>'+esc(X.qH)+'</h2><ul>'+X.q.map(q=>'<li>'+inl(q)+'</li>').join('')+'</ul><p class="small mute">'+inl(X.srcNote)+'</p></section>';
+ $('#hyv').innerHTML=h}
+
 /* LANGUAGE */
 function applyLang(){document.documentElement.lang=L;document.title=L==='be'?'БНР: лічбавы архіў':'БНР: цифровой архив';
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
@@ -444,7 +458,7 @@ document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.cl
 
 /* ROUTER */
 function route(keep){const h=location.hash.slice(1)||'home';let v='home',hit=null;
- if(h==='timeline')v='timeline';else if(h==='persons')v='persons';else if(h==='passport')v='passport';else if(/^e-\d+$/.test(h)){v='timeline';hit=+h.slice(2)}else if(/^p-P\d{3}$/.test(h)){v='person'}
+ if(h==='timeline')v='timeline';else if(h==='persons')v='persons';else if(h==='passport')v='passport';else if(h==='hymans')v='hymans';else if(/^e-\d+$/.test(h)){v='timeline';hit=+h.slice(2)}else if(/^p-P\d{3}$/.test(h)){v='person'}
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('nav a[data-v]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v||(v==='person'&&a.dataset.v==='persons')));
  pop.style.display='none';
@@ -452,6 +466,7 @@ function route(keep){const h=location.hash.slice(1)||'home';let v='home',hit=nul
  else if(v==='persons'){rP();if(keep!==true)scrollTo(0,0)}
  else if(v==='person'){person(h.slice(2));if(keep!==true)scrollTo(0,0)}
  else if(v==='passport'){passport();if(keep!==true)scrollTo(0,0)}
+ else if(v==='hymans'){hymans();if(keep!==true)scrollTo(0,0)}
  else{drawBand();if(keep===true)return;if(/^r-/.test(h)){const el=document.getElementById(h);if(el)el.scrollIntoView()}else scrollTo(0,0)}}
 addEventListener('hashchange',()=>route());
 applyLang();route();
