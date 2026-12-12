@@ -51,6 +51,8 @@ data={'src':src,'chron':chron,'resume':part1,'disp':disp,'persons':rows}
 sys.path.insert(0,'/home/user/site')
 from passport_data import PASSPORT
 data['passport']=PASSPORT
+from hymans_data import HYMANS
+data['hymans']=HYMANS
 json.dump(data,open('/home/user/site/data.json','w',encoding='utf-8'),ensure_ascii=False)
 from collections import Counter
 print(len(src),len(chron),Counter(x['c'] for x in chron),len(bios),len(cards),sum('bio' in r or 'card' in r for r in rows))
