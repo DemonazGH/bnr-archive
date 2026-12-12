@@ -31,7 +31,7 @@ function routeHeader(key: string) {
       ? 'persons'
       : key.startsWith('source-')
         ? 'sources'
-        : /^(r-|issue-|hymans|passport$|charters|lesson|zacharka-1932$)/.test(key)
+        : /^(r-|issue-|hymans|passport$|charters|lesson|geneva-1923$|zacharka-1932$)/.test(key)
           ? 'stories'
           : key === 'wanted'
             ? 'documents'
@@ -85,6 +85,10 @@ async function route(keep = false) {
       const { renderLeague } = await import('./league')
       if (seq !== revision) return
       cleanup = renderLeague(view, params)
+    } else if (key === 'geneva-1923') {
+      const { renderGeneva } = await import('./geneva')
+      if (seq !== revision) return
+      renderGeneva(view, params)
     } else if (key === 'zacharka-1932') {
       const { renderZacharka } = await import('./zacharka')
       if (seq !== revision) return

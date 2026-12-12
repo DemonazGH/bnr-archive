@@ -12,6 +12,7 @@ const towns: Record<string, Town> = {
   lausanne: { be: 'Лазана', ru: 'Лозанна', point: [6.632, 46.52] },
   bern: { be: 'Берн', ru: 'Берн', point: [7.447, 46.948] },
   london: { be: 'Лондан', ru: 'Лондон', point: [-0.128, 51.507] },
+  hague: { be: 'Гаага', ru: 'Гаага', point: [4.3, 52.08] },
   warsaw: { be: 'Варшава', ru: 'Варшава', point: [21.012, 52.23] },
 }
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(x, hi))

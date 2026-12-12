@@ -8,6 +8,7 @@ const routes = [
   '#map',
   '#hymans',
   '#league?id=presidium-1932',
+  '#geneva-1923?step=6',
   '#zacharka-1932',
   '#league?id=protection',
   '#documents?id=kaunas-1920',
@@ -66,6 +67,10 @@ async function checkContent(view: Locator, route: string) {
     case '#league?id=presidium-1932':
       await expect(view.locator('.ln-detail h2').first()).toBeVisible()
       await expect(view.locator('.ln-detail a[href*="belhistory.eu/archives/6471"]').first()).toBeVisible()
+      break
+    case '#geneva-1923?step=6':
+      await expect(view.locator('[data-gn-step="6"]')).toHaveAttribute('aria-current', 'step')
+      await expect(view.locator('.gn-refs')).toContainText('R1588/40/13669/13669')
       break
     case '#zacharka-1932':
       await expect(view.locator('h1')).toContainText('Захарк')
@@ -235,6 +240,31 @@ test('A request for the 1932 memorandum keeps its own link in the correction for
   await page.locator('#correction button[type="submit"]').click()
   await expect(page.locator('#draft a[download]')).toHaveAttribute('download', 'bnr-finding.txt')
   await expect(page.locator('#draft a[target="_blank"]')).toHaveAttribute('href', /memorial-1932/)
+})
+
+test('Geneva correspondence links preserve the step and distinguish evidence from leads', async ({ page }) => {
+  await page.goto('#league?id=hague')
+  await page.locator('.ln-detail a[href="#geneva-1923"]').click()
+  await expect(page.locator('[data-gn-prev]')).toBeDisabled()
+  for (let step = 1; step <= 7; step++) {
+    await expect(page.locator(`[data-gn-step="${step}"]`)).toHaveAttribute('aria-current', 'step')
+    await expect(page.locator('.gn-refs')).toContainText(step === 7 ? '57851' : '29545')
+    await checkLayout(page)
+    if (step < 7) await page.locator('[data-gn-next]').click()
+  }
+  await page.locator('[data-lang="ru"]').click()
+  await expect(page.locator('.gn-story h1')).toContainText('должность')
+  await expect(page.locator('[data-gn-step="7"]')).toHaveAttribute('aria-current', 'step')
+  await page.locator('.gn-story footer a[href="#league?id=krechevsky-1927"]').click()
+  await expect(page.locator('.ln-detail')).toContainText('57851')
+  await page.goto('#documents?q=39058')
+  await page.locator('.dc-row[href="#documents?id=lastouski"]').click()
+  await page.locator('.dc-path a[href="#documents?id=committee-1924"]').click()
+  await expect(page.locator('.dc-detail')).toContainText('R1619/41/39058/1153')
+  await page.goto('#league?id=zacharka-1928')
+  await expect(page.locator('.ln-detail .ln-tag')).toHaveClass(/ln-copy/)
+  await page.locator('.ln-detail a[href="#wanted?id=vilna-1928"]').click()
+  await expect(page.locator('.dc-detail')).toContainText('R1829/1A/781/173')
 })
 
 test('League filters distinguish the Rada from other petitioners across views', async ({ page }) => {
