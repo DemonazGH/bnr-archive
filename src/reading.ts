@@ -198,27 +198,53 @@ function lesson() {
 function contribute(params: URLSearchParams) {
   const raw = params.get('ref') || 'home'
   const ref = /^[a-zA-Z0-9?=&_.%-]{1,250}$/.test(raw) ? raw : 'home'
-  return `${navTitle(t('Прапанаваць удакладненне', 'Предложить уточнение'), t('Удзел у праекце', 'Участие в проекте'))}
- <div class="document"><p>${t('Пазнач запіс, прапанаваную змену і крыніцу. Рэдактар зможа праверыць іх перад публікацыяй.', 'Укажи запись, предлагаемую правку и источник. Редактор сможет проверить их перед публикацией.')}</p>
- <form id="correction">
- <label>${t('Запіс архіва', 'Запись архива')}<input name="record" required maxlength="360" value="${esc(location.origin + location.pathname + '#' + ref)}"/></label>
- <label>${t('Што трэба змяніць', 'Что нужно изменить')}<textarea name="change" required rows="4" maxlength="850"></textarea></label>
- <label>${t('Крыніца, старонка або архіўны шыфр', 'Источник, страница или архивный шифр')}<textarea name="evidence" required rows="2" maxlength="450"></textarea></label>
- <p class="hint">${t('Чарнавік застаецца ў браўзеры. Для адпраўкі праз GitHub патрэбны акаўнт. Паведамленне будзе публічным пасля пацвярджэння на GitHub. Не дадавай прыватных звестак.', 'Черновик остаётся в браузере. Для отправки через GitHub нужен аккаунт. Сообщение станет публичным после подтверждения на GitHub. Не добавляй личные данные.')}</p>
- <div class="actions"><button type="submit" class="primary">${t('Падрыхтаваць праверку', 'Подготовить правку')}</button></div>
+  const request = /^wanted\?id=([a-z0-9-]+)$/.exec(ref)?.[1]
+  const title = request
+    ? t('Паведаміць пра знаходку', 'Сообщить о находке')
+    : t('Прапанаваць удакладненне', 'Предложить уточнение')
+  const intro = request
+    ? t(
+        'Коратка апішы дакумент і пазнач, дзе яго можна знайсці. Не дадавай фотаздымкаў, прыватных матэрыялаў і асабістых звестак.',
+        'Кратко опиши документ и укажи, где его можно найти. Не добавляй фотографии, частные материалы и личные данные.',
+      )
+    : t(
+        'Пазнач запіс, прапанаваную змену і крыніцу. Рэдактар зможа праверыць іх перад публікацыяй.',
+        'Укажи запись, предлагаемую правку и источник. Редактор сможет проверить их перед публикацией.',
+      )
+  const evidence = request
+    ? t('Адкрытая спасылка або архіўны шыфр', 'Открытая ссылка или архивный шифр')
+    : t('Крыніца, старонка або архіўны шыфр', 'Источник, страница или архивный шифр')
+  const hint = request
+    ? t(
+        'Калі няма адкрытай спасылкі, дастаткова шыфра.',
+        'Если нет открытой ссылки, достаточно архивного шифра.',
+      )
+    : t('Не дадавай прыватных звестак.', 'Не добавляй личные данные.')
+  return `${navTitle(title, t('Удзел у праекце', 'Участие в проекте'))}
+ <div class="document"><p>${intro}</p>
+ <form id="correction" data-request="${esc(request ?? '')}">
+ <label>${request ? t('Спасылка на запыт', 'Ссылка на запрос') : t('Запіс архіва', 'Запись архива')}<input name="record" required maxlength="360" value="${esc(location.origin + location.pathname + '#' + ref)}"/></label>
+ <label>${request ? t('Што ўдалося знайсці', 'Что удалось найти') : t('Што трэба змяніць', 'Что нужно изменить')}<textarea name="change" required rows="4" maxlength="850"></textarea></label>
+ <label>${evidence}<textarea name="evidence" required rows="2" maxlength="450"></textarea></label>
+ <p class="hint">${t('Чарнавік застаецца ў браўзеры. Для адпраўкі праз GitHub патрэбны акаўнт. Паведамленне будзе публічным пасля пацвярджэння на GitHub.', 'Черновик остаётся в браузере. Для отправки через GitHub нужен аккаунт. Сообщение станет публичным после подтверждения на GitHub.')} ${hint}</p>
+ <div class="actions"><button type="submit" class="primary">${request ? t('Падрыхтаваць паведамленне', 'Подготовить сообщение') : t('Падрыхтаваць праверку', 'Подготовить правку')}</button></div>
  </form><div id="draft" hidden></div></div>`
 }
 export function prepareCorrection(form: HTMLFormElement) {
   const data = new FormData(form)
+  const request = form.dataset.request
   const body = [data.get('record'), data.get('change'), data.get('evidence')].join('\n\n')
   const url = new URL('https://github.com/DemonazGH/bnr-archive/issues/new')
-  url.searchParams.set('title', t('Удакладненне запісу БНР', 'Уточнение записи БНР'))
+  const title = request
+    ? t('Знаходка для архіва БНР', 'Находка для архива БНР') + ' · ' + request
+    : t('Удакладненне запісу БНР', 'Уточнение записи БНР')
+  url.searchParams.set('title', title)
   url.searchParams.set('body', body)
   const div = document.querySelector<HTMLElement>('#draft')!
   div.hidden = false
   div.innerHTML = `<p>${t('Чарнавік гатовы. Нічога не адпраўлена.', 'Черновик готов. Ничего не отправлено.')}</p><div class="actions">
  <a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer" class="textlink">${t('Адкрыць на GitHub', 'Открыть на GitHub')} ↗</a>
- <a class="textlink" download="bnr-correction.txt" href="data:text/plain;charset=utf-8,${encodeURIComponent(body)}">${t('Захаваць тэкст', 'Сохранить текст')} ↓</a></div>`
+ <a class="textlink" download="${request ? 'bnr-finding.txt' : 'bnr-correction.txt'}" href="data:text/plain;charset=utf-8,${encodeURIComponent(body)}">${t('Захаваць тэкст', 'Сохранить текст')} ↓</a></div>`
   div.querySelector('a')!.focus()
 }
 export function reading(view: string, params: URLSearchParams) {

@@ -33,7 +33,9 @@ function routeHeader(key: string) {
         ? 'sources'
         : /^(r-|issue-|hymans|passport$|charters|lesson)/.test(key)
           ? 'stories'
-          : key
+          : key === 'wanted'
+            ? 'documents'
+            : key
   for (const a of document.querySelectorAll<HTMLAnchorElement>('#mainnav a')) {
     if (a.hash === '#' + grouping) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
@@ -75,6 +77,10 @@ async function route(keep = false) {
       const { renderMap } = await import('./map')
       if (seq !== revision) return
       cleanup = renderMap(view, lang, params)
+    } else if (key === 'documents' || key === 'wanted') {
+      const { renderDocuments } = await import('./documents')
+      if (seq !== revision) return
+      renderDocuments(view, key, params)
     } else if (key === 'league') {
       const { renderLeague } = await import('./league')
       if (seq !== revision) return
