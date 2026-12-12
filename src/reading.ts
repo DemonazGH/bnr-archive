@@ -33,12 +33,12 @@ function stories() {
       ),
     ],
     [
-      'hymans',
-      '1921',
-      t('Перамовы Хіманса', 'Переговоры Хименса'),
+      'league',
+      '1920–1932',
+      t('Звароты ў Лігу Нацый', 'Обращения в Лигу Наций'),
       t(
-        'Як дэлегацыя БНР дамагалася ўдзелу ў перамовах пра Вільню?',
-        'Как делегация БНР добивалась участия в переговорах о Вильне?',
+        'Хто пісаў у Жэневу ад імя БНР і на якія лісты адказала Ліга?',
+        'Кто писал в Женеву от имени БНР и на какие письма ответила Лига?',
       ),
     ],
     [
@@ -62,6 +62,8 @@ function stories() {
   ]
   const links = cards.map(([id, year, h, d]) => {
     const story = `<a class="storyLink" href="#${id}"><span class="code">${year} <i>↗</i></span><h2>${h}</h2><p>${d}</p></a>`
+    if (id === 'league')
+      return `<div class="passportStory">${story}<a class="textlink" href="#hymans">${t('Перамовы Хіманса', 'Переговоры Хименса')} · 1921 →</a></div>`
     if (id !== 'passport') return story
     return `<div class="passportStory">${story}<a class="textlink" href="#passports">${t('Калекцыя пашпартоў', 'Коллекция паспортов')} →</a></div>`
   })

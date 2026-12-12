@@ -1,0 +1,150 @@
+.lnm {
+  container: league-map / inline-size;
+  --lnm-water: color-mix(in srgb, #6d9fac 27%, var(--bg));
+  --lnm-line: color-mix(in srgb, #6d9fac 64%, var(--bg));
+}
+.lnm-layout {
+  --lnm-height: clamp(330px, 49cqi, 460px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.lnm-plot {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: var(--lnm-height);
+  background: var(--lnm-water);
+}
+.lnm-plot svg {
+  display: block;
+  pointer-events: none;
+}
+.lnm-land {
+  fill: color-mix(in srgb, #c3ad76 12%, var(--bg));
+  stroke: var(--lnm-line);
+  stroke-width: 0.8;
+}
+.lnm-rivers,
+.lnm-lakes {
+  stroke: var(--lnm-line);
+  stroke-width: 0.8;
+  fill: none;
+}
+.lnm-lakes {
+  fill: var(--lnm-water);
+}
+.lnm-guides {
+  fill: none;
+  stroke: var(--mute);
+}
+.lnm-plot circle {
+  fill: var(--ink);
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+.lnm-plot circle.lnm-active {
+  fill: var(--red);
+  r: 5px;
+}
+.lnm-plot button[data-city] {
+  position: absolute;
+  visibility: hidden;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 4px 5px 4px 9px;
+  white-space: nowrap;
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 1px 5px #31220930;
+  font: 600 clamp(12px, 2.2cqi, 14px) / 1.2 var(--sans);
+}
+.lnm-plot button b {
+  display: grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  padding-inline: 3px;
+  background: var(--soft);
+  font-size: 12px;
+  color: var(--red);
+  border-radius: 2px;
+}
+.lnm-plot button:is([aria-pressed='true'], :hover, :focus-visible) {
+  background: var(--red);
+  color: var(--bg);
+}
+.lnm-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: 330px;
+}
+.lnm-select {
+  font: 600 1rem/1.35 var(--sans);
+  padding-inline: 10px;
+}
+.lnm-list {
+  overflow: auto;
+  position: relative;
+  scrollbar-color: var(--line) transparent;
+}
+.lnm-list button[data-entry] {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+  font: 550 0.9rem/1.4 var(--sans);
+}
+.lnm-list small {
+  display: block;
+  font: 450 0.8rem/1.4 var(--sans);
+  margin-bottom: 3px;
+  color: var(--mute);
+}
+.lnm-list button:is([aria-current], :hover, :focus-visible) {
+  background: var(--redsoft);
+  color: var(--red);
+}
+.lnm-list button[aria-current] {
+  box-shadow: inset 3px 0 var(--red);
+}
+.lnm-list button:focus-visible {
+  outline-offset: -3px;
+}
+.lnm-note,
+.lnm-empty {
+  color: var(--mute);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  margin: 12px 0 0;
+}
+.lnm-note a {
+  white-space: nowrap;
+}
+@container league-map (min-width:720px) {
+  .lnm-layout {
+    grid-template-columns: minmax(0, 1.8fr) minmax(265px, 1fr);
+  }
+  .lnm-panel {
+    max-height: var(--lnm-height);
+  }
+}
+@media print {
+  .lnm {
+    break-inside: avoid;
+  }
+  .lnm-list {
+    overflow: visible;
+  }
+  .lnm-panel {
+    max-height: none;
+  }
+  .lnm-plot {
+    print-color-adjust: exact;
+  }
+}

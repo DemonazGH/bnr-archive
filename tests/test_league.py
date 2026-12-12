@@ -1,0 +1,117 @@
+"""Offline editorial checks for the League of Nations correspondence."""
+
+import json
+import unittest
+from urllib.parse import urlsplit
+
+from build.validate import DATA, unique_keys
+
+
+def load(name):
+    return json.loads((DATA / f"{name}.json").read_text(encoding="utf-8"),
+                      object_pairs_hook=unique_keys)
+
+
+class LeagueTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.records = load("league")["records"]
+        cls.by_id = {row["id"]: row for row in cls.records}
+        cls.people = {p["id"] for p in load("persons")}
+        cls.events = {e["id"] for e in load("events")}
+        cls.cities = set(load("locations")["places"]) | {"lausanne", "warsaw", "bern"}
+
+    def text(self, value):
+        self.assertIsInstance(value, str)
+        self.assertTrue(value.strip())
+
+    def bilingual(self, value):
+        self.assertIsInstance(value, list)
+        self.assertEqual(len(value), 2)
+        for translation in value:
+            self.text(translation)
+
+    def test_records_and_translations(self):
+        self.assertEqual(len(self.records), len(self.by_id), "Duplicate correspondence ID")
+        for key, row in self.by_id.items():
+            with self.subTest(record=key):
+                self.assertRegex(key, r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
+                self.assertIn(row["group"], {"bnr", "other"})
+                self.assertIn(row["topic"], {"borders", "rights", "mandate", "recognition", "politics", "unknown"})
+                self.assertIn(row["status"], {"draft", "copy", "sent", "received", "reply", "returned"})
+                self.assertIn(row["year"], range(1919, 1947))
+                for field in ("date", "title", "actor", "to", "summary", "evidence"):
+                    self.bilingual(row[field])
+                if "quote" in row:
+                    self.text(row["quote"])
+                    self.bilingual(row["translation"])
+
+    def test_links_and_places(self):
+        for key, row in self.by_id.items():
+            with self.subTest(record=key):
+                for field, targets in (("people", self.people), ("places", self.cities)):
+                    values = row[field]
+                    self.assertIsInstance(values, list)
+                    self.assertEqual(len(values), len(set(values)))
+                    self.assertFalse(set(values) - targets, (field, set(values) - targets))
+                if "event" in row:
+                    self.assertIn(row["event"], self.events)
+                for other in row.get("related", []):
+                    self.assertNotEqual(key, other)
+                    self.assertIn(key, self.by_id[other]["related"])
+                self.assertTrue(row["refs"])
+                for ref in row["refs"]:
+                    self.text(ref["label"])
+                    self.assertNotRegex(ref["url"], r'[\s<>"\\\x00-\x1f]')
+                    parsed = urlsplit(ref["url"])
+                    self.assertEqual(parsed.scheme, "https")
+                    self.assertTrue(parsed.hostname)
+                    self.assertIsNone(parsed.username)
+
+    def test_signatories_and_delivery(self):
+        # A surviving draft or copy cannot by itself establish delivery.
+        cases = {
+            "lausanne": ("other", "returned", set()),
+            "mediation": ("bnr", "received", {"P006", "P031"}),
+            "schools": ("bnr", "draft", {"P008", "P006"}),
+            "hymans-reply": ("other", "reply", {"P006"}),
+            "protection": ("bnr", "sent", {"P017"}),
+            "mandate": ("bnr", "sent", {"P007", "P015", "P017"}),
+            "lastouski": ("other", "sent", {"P006"}),
+            "signature": ("bnr", "draft", {"P008"}),
+            "recognition": ("bnr", "copy", {"P007"}),
+            "prague-1926": ("bnr", "copy", {"P007"}),
+            "presidium-1932": ("bnr", "copy", {"P010"}),
+        }
+        for key, expected in cases.items():
+            with self.subTest(record=key):
+                row = self.by_id[key]
+                self.assertEqual((row["group"], row["status"], set(row["people"])), expected)
+        protection = self.by_id["protection"]
+        self.assertIn("protection", protection["quote"])
+        self.assertTrue(any("428" in ref["label"] for ref in protection["refs"]))
+        self.assertEqual(protection["places"], ["kaunas", "geneva"])
+        self.assertEqual(self.by_id["mediation"]["event"], "E060")
+        self.assertEqual(self.by_id["hymans-reply"]["event"], "E069")
+        # The treaty dates from 1920. Its translation was forwarded in 1927.
+        self.assertEqual((self.by_id["treaty"]["year"], self.by_id["treaty"]["event"]), (1927, "E059"))
+
+    def test_petitions_are_distinct_from_the_rada_memorandum(self):
+        # The parliamentary group and the Prague committee acted in their own names.
+        for key, year, status in (
+            ("arrests", 1922, "reply"),
+            ("deputies", 1929, "received"),
+            ("prague-petition", 1931, "reply"),
+            ("prague-followup", 1931, "received"),
+            ("examination", 1932, "reply"),
+        ):
+            with self.subTest(record=key):
+                row = self.by_id[key]
+                self.assertEqual((row["year"], row["group"], row["status"]), (year, "other", status))
+                for actor in row["actor"]:
+                    self.assertNotIn("БНР", actor)
+        presidium = self.by_id["presidium-1932"]
+        self.assertEqual(presidium["year"], 1932)
+        for actor in presidium["actor"]:
+            self.assertIn("Рады БНР", actor)
+        self.assertIn("https://www.belhistory.eu/archives/6471", {r["url"] for r in presidium["refs"]})
