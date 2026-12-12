@@ -1,0 +1,115 @@
+"""Offline checks for passport records, their provenance and map markers."""
+
+import json
+import unittest
+from urllib.parse import urlsplit
+
+from build.validate import DATA, unique_keys
+
+
+def load(name):
+    return json.loads((DATA / f"{name}.json").read_text(encoding="utf-8"),
+                      object_pairs_hook=unique_keys)
+
+
+class PassportCollectionTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.records = load("passport-collection")["records"]
+        cls.by_id = {record["id"]: record for record in cls.records}
+        cls.commons = load("passport-commons")
+        cls.people = {person["id"]: person for person in load("persons")}
+
+    def bilingual(self, value):
+        self.assertIsInstance(value, list)
+        self.assertEqual(len(value), 2)
+        for text in value:
+            self.assertIsInstance(text, str)
+            self.assertTrue(text.strip())
+
+    def https(self, url):
+        self.assertIsInstance(url, str)
+        self.assertNotRegex(url, r'[\s<>"\\\x00-\x1f]')
+        parsed = urlsplit(url)
+        self.assertEqual(parsed.scheme, "https", url)
+        self.assertTrue(parsed.hostname, url)
+        self.assertIsNone(parsed.username, url)
+        return parsed.hostname
+
+    def test_records_and_people(self):
+        self.assertEqual(len(self.by_id), len(self.records), "Duplicate passport ID")
+        # A profile can identify the issuing official rather than the holder.
+        expected = {"libin": "P025", "anton": None, "klara": None, "leonard": "P012",
+                    "bialik": "P023", "janka": "P030", "halavinski": None}
+        for key, person in expected.items():
+            with self.subTest(record=key):
+                self.assertEqual(self.by_id[key]["person"], person)
+        self.assertIn("Янка", self.people["P030"]["имя_рус"])
+        self.assertIn("Янк", self.by_id["janka"]["name"][0])
+        self.assertIn("Антон", self.by_id["anton"]["name"][0])
+        for record in self.records:
+            with self.subTest(record=record["id"]):
+                self.assertRegex(record["id"], r"^[a-z][a-z0-9-]*$")
+                for field in ("name", "date", "office", "summary", "holding", "sourceName", "role"):
+                    self.bilingual(record[field])
+                self.assertIsInstance(record["number"], str)
+                self.https(record["source"])
+                if record["person"] is not None:
+                    self.assertIn(record["person"], self.people)
+
+    def test_page_sources_and_credits(self):
+        for key in ("libin", "anton"):
+            self.assertEqual(len(self.by_id[key]["pages"]), 4, key)
+        for key in ("klara", "leonard"):
+            self.assertEqual(self.by_id[key]["pages"], [])
+            self.assertTrue(self.commons[key])
+        self.assertTrue(self.commons.keys() <= self.by_id.keys())
+        for record in self.records:
+            key = record["id"]
+            self.assertIsInstance(record["pages"], list)
+            for index, page in enumerate(record["pages"] + self.commons.get(key, [])):
+                with self.subTest(record=key, page=index):
+                    for field in ("title", "description", "rights"):
+                        self.bilingual(page[field])
+                    self.assertIsInstance(page["transcript"], str)
+                    self.assertIsInstance(page["credit"], str)
+                    self.assertTrue(page["credit"].strip())
+                    self.https(page["source"])
+                    if page["image"] != "":
+                        self.https(page["image"])
+                    if "remote" in page:
+                        self.https(page["remote"])
+                    if key in self.commons:
+                        self.assertEqual(urlsplit(page["source"]).hostname, "commons.wikimedia.org")
+                        self.assertEqual(self.https(page["remote"]), "upload.wikimedia.org")
+
+    def test_places(self):
+        for record in self.records:
+            self.assertIsInstance(record["places"], list)
+            for index, place in enumerate(record["places"]):
+                with self.subTest(record=record["id"], place=index):
+                    self.bilingual(place["label"])
+                    self.bilingual(place["detail"])
+                    self.https(place["url"])
+                    if "page" in place:
+                        pages = self.commons.get(record["id"], record["pages"])
+                        self.assertTrue(1 <= place["page"] <= len(pages))
+                        leaf = pages[place["page"] - 1]
+                        self.assertIn(place["url"], (leaf["source"], leaf["image"]))
+                    self.assertIn(place["role"], {"issue", "visa", "destination", "record", "residence"})
+                    lon, lat = place["point"]
+                    self.assertIn(type(lon), (int, float))
+                    self.assertIn(type(lat), (int, float))
+                    self.assertTrue(-180 <= lon <= 180 and -90 <= lat <= 90)
+
+    def test_issue_locations_are_not_destinations(self):
+        # Compare with the atlas to catch reversed axes as well as wrong cities.
+        cities = load("locations")["places"]
+        expected = {"libin": "berlin", "anton": "tallinn", "klara": "berlin",
+                    "leonard": "minsk", "bialik": "istanbul", "halavinski": "hrodna"}
+        for key, city in expected.items():
+            with self.subTest(record=key, city=city):
+                issues = [p["point"] for p in self.by_id[key]["places"] if p["role"] == "issue"]
+                self.assertEqual(len(issues), 1)
+                for actual, target in zip(issues[0], cities[city]["point"]):
+                    self.assertAlmostEqual(actual, target, delta=0.25)

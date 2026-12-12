@@ -12,7 +12,8 @@ const sitters = [
  [19,25.2,36.7],[2,40.5,35],[1,58,33.5],[10,76,37]
 ].map(([i,x,y])=>({p:people.find(p=>p.id==='P'+String(i).padStart(3,'0'))!,x,y}))
 const sections = [
- ['atlas','Сувязі','Связи'],['timeline','Храналогія','Хронология'],['persons','Асобы','Люди'],['map','Карта','Карта'],['stories','Сюжэты','Сюжеты'],['sources','Крыніцы','Источники']
+ ['atlas','Сувязі','Связи'],['timeline','Храналогія','Хронология'],['persons','Асобы','Люди'],['map','Карта','Карта'],
+ ['passports','Пашпарты','Паспорта'],['stories','Сюжэты','Сюжеты'],['sources','Крыніцы','Источники']
 ]
 const counts = [['persons',people.length,'Асобы','Люди'],['timeline',events.length,'Падзеі','События'],['sources',Object.keys(registry).length,'Крыніцы','Источники']]
 const picSource="https://commons.wikimedia.org/wiki/File:Dziejačy_BNR._Дзеячы_БНР_(1918).jpg"

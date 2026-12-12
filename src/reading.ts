@@ -60,7 +60,12 @@ function stories() {
       ),
     ],
   ]
-  return `<div class="stories">${cards.map(([id, year, h, d]) => `<a href="#${id}"><span class="code">${year} <i>↗</i></span><h2>${h}</h2><p>${d}</p></a>`).join('')}</div>`
+  const links = cards.map(([id, year, h, d]) => {
+    const story = `<a class="storyLink" href="#${id}"><span class="code">${year} <i>↗</i></span><h2>${h}</h2><p>${d}</p></a>`
+    if (id !== 'passport') return story
+    return `<div class="passportStory">${story}<a class="textlink" href="#passports">${t('Калекцыя пашпартоў', 'Коллекция паспортов')} →</a></div>`
+  })
+  return `<div class="stories">${links.join('')}</div>`
 }
 export function homeFeatures() {
   const years = byYear.filter((y) => y <= 1925)

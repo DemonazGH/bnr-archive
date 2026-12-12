@@ -2,8 +2,17 @@ import { readFile } from 'node:fs/promises'
 import * as pagefind from 'pagefind'
 
 const read = async (file) => JSON.parse(await readFile('data/' + file + '.json', 'utf8'))
-const [persons, events, sources, essays, passport, hymans] = await Promise.all(
-  ['persons', 'events', 'sources', 'essays', 'passport', 'hymans'].map(read),
+const [persons, events, sources, essays, passport, hymans, collection, commons] = await Promise.all(
+  [
+    'persons',
+    'events',
+    'sources',
+    'essays',
+    'passport',
+    'hymans',
+    'passport-collection',
+    'passport-commons',
+  ].map(read),
 )
 const { index, errors } = await pagefind.createIndex()
 if (!index) throw Error(errors.join(', '))
@@ -23,6 +32,21 @@ try {
   for (const event of events) await add('event-' + event.id, event)
   for (const [code, source] of Object.entries(sources)) await add('source-' + code, [code, source])
   for (const [key, doc] of Object.entries({ passport, hymans })) await add(key, doc)
+  for (const record of collection.records) {
+    const hash = 'passports?id=' + record.id
+    await add(hash, [
+      record.name,
+      record.number,
+      record.summary,
+      record.office,
+      record.date,
+      record.holding,
+      record.places.map(({ label, detail }) => [label, detail]),
+    ])
+    for (const [i, page] of (commons[record.id] ?? record.pages).entries()) {
+      await add(hash + '&page=' + (i + 1), [record.name, page.title, page.transcript, page.description])
+    }
+  }
   for (const [key, en] of [
     ['resume', false],
     ['disp', true],

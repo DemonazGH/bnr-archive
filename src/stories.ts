@@ -5,6 +5,11 @@ import { lang, t, esc, inline as inl } from './archive'
 const external = (url: string, label: string) =>
   `<a class="pl" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} <span aria-hidden="true">↗</span></a>`
 
+function collectionLink(id: string, title: string) {
+  const label = t('Адкрыць у калекцыі', 'Открыть в коллекции')
+  return `<a class="textlink passport-record" href="#passports?id=${encodeURIComponent(id)}" aria-label="${label} · ${esc(title)}">${label} →</a>`
+}
+
 function specimens() {
   const { libin, bialik, halavinski } = pp.images
   const records = pp[lang].spec
@@ -29,7 +34,7 @@ function specimens() {
           : id === 'halavinski'
             ? external(halavinski, t('Апісанне Бібліятэкі імя Скарыны', 'Описание Библиотеки имени Скорины'))
             : ''
-      return `<article><div class="k">${esc(place)}</div><h3>${esc(name)}</h3><p>${inl(body)}</p>${source}</article>`
+      return `<article><div class="k">${esc(place)}</div><h3>${esc(name)}</h3><p>${inl(body)}</p>${source}${collectionLink(id, name)}</article>`
     })
   return `<div class="spec passport-spec">
     <article id="libin" tabindex="-1" aria-labelledby="libin-title">
@@ -47,6 +52,7 @@ function specimens() {
       </figure>
       <div class="passport-notes"><p>${inl(description)}</p><p>${inl(details)}</p>
         <ul>${pages.map(([url, label]) => `<li>${external(url, label)}</li>`).join('')}</ul>
+        ${collectionLink('libin', title)}
       </div>
     </article>
     ${other.join('')}
@@ -74,6 +80,7 @@ export function passport() {
     esc(X.cover[3]) +
     '</text></svg>'
   let h = '<div class="pp-top"><div><h1>' + esc(X.h1) + '</h1><p class="lede">' + esc(X.lede) + '</p>'
+  h += `<div class="actions"><a class="secondary" href="#passports">${t('Адкрыць калекцыю пашпартоў', 'Открыть коллекцию паспортов')} →</a></div>`
   h +=
     '<div class="keys k2">' +
     X.facts

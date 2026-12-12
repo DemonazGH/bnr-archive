@@ -52,6 +52,10 @@
   margin-top: 1em;
   font-size: 14px;
 }
+.passport-record {
+  display: flex;
+  width: fit-content;
+}
 #libin {
   grid-column: 1/-1;
   display: grid;
