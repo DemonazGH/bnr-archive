@@ -79,6 +79,15 @@ async function route(keep = false) {
       const stories = await import('./stories')
       if (seq !== revision) return
       view.innerHTML = stories[key]()
+      if (key === 'passport') {
+        const image = view.querySelector<HTMLImageElement>('.libin-cover img')!
+        const unavailable = () => {
+          image.closest('figure')!.hidden = true
+          image.closest('article')!.classList.add('no-cover')
+        }
+        image.addEventListener('error', unavailable, { once: true })
+        if (image.complete && !image.naturalWidth) unavailable()
+      }
     } else if (/^(timeline$|persons$|sources$|source-|event-|p-)/.test(key)) {
       const { renderPeople, profile, timeline, eventPage, sourcesPage, sourcePage } = await import(
         './catalog'
@@ -98,7 +107,11 @@ async function route(keep = false) {
   const brand = t('БНР · Лічбавы архіў', 'БНР · Цифровой архив')
   const title = view.querySelector('h1')?.textContent
   document.title = isHome || !title ? brand : title + ' — ' + brand
-  if (switching) {
+  if (key === 'passport' && params.get('document') === 'libin') {
+    const record = get('#libin')
+    record.scrollIntoView({ block: 'start' })
+    if (!keep) record.focus({ preventScroll: true })
+  } else if (switching) {
     window.scrollTo(0, 0)
     if (seq > 1) get('#content').focus({ preventScroll: true })
   }

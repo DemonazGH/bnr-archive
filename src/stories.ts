@@ -2,6 +2,57 @@ import pp from '../data/passport.json'
 import hy from '../data/hymans.json'
 import { lang, t, esc, inline as inl } from './archive'
 /* PASSPORT */
+const external = (url: string, label: string) =>
+  `<a class="pl" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} <span aria-hidden="true">↗</span></a>`
+
+function specimens() {
+  const { libin, bialik, halavinski } = pp.images
+  const records = pp[lang].spec
+  const [, where, title, description, details] = records.find(([id]) => id === 'libin')!
+  const credit = external(libin[lang], '«Наша Ніва»')
+  const clip = external(libin.video, 'Vintage Passport Collector')
+  const alt = t(
+    'Вокладка з «Пагоняй» і старонка з імем Куіна Лібіна (Kuina Libin)',
+    'Обложка с «Погоней» и страница с именем Куина Либина (Kuina Libin)',
+  )
+  const pages = [
+    [libin.portrait, t('Партрэт і апісанне асобы', 'Портрет и описание владелицы')],
+    [libin.issue, t('Мэта паездкі і дата выдачы', 'Цель поездки и дата выдачи')],
+    [libin.application, t('Анкета на візу ЗША · № 734/540', 'Анкета на визу США · № 734/540')],
+  ]
+  const other = records
+    .filter(([id]) => id !== 'libin')
+    .map(([id, place, name, body]) => {
+      const source =
+        id === 'bialik'
+          ? external(bialik, t('Шэсць ілюстрацый · с. 69–70, PDF', 'Шесть иллюстраций · с. 69–70, PDF'))
+          : id === 'halavinski'
+            ? external(halavinski, t('Апісанне Бібліятэкі імя Скарыны', 'Описание Библиотеки имени Скорины'))
+            : ''
+      return `<article><div class="k">${esc(place)}</div><h3>${esc(name)}</h3><p>${inl(body)}</p>${source}</article>`
+    })
+  return `<div class="spec passport-spec">
+    <article id="libin" tabindex="-1" aria-labelledby="libin-title">
+      <div class="passport-heading"><div class="k">${esc(where)}</div>
+        <h3 id="libin-title"><a href="#passport?document=libin">${esc(title)}</a></h3>
+        <p class="origin">${t('Крыніца', 'Источник')} · ${credit} · ${t('кадры з відэа', 'кадры из видео')} ${clip}</p>
+      </div>
+      <figure>
+        <a class="libin-cover" href="${esc(libin.cover)}" target="_blank" rel="noopener noreferrer">
+          <img width="1056" height="788" src="${esc(libin.cover)}" alt="${esc(alt)}"
+            loading="lazy" referrerpolicy="no-referrer">
+          <span>${t('Адкрыць выяву', 'Открыть изображение')} ↗</span>
+        </a>
+        <figcaption class="cap">${t('Вокладка і старонка з імем', 'Обложка и страница с именем')} · <i lang="be-Latn">Kuina Libin</i></figcaption>
+      </figure>
+      <div class="passport-notes"><p>${inl(description)}</p><p>${inl(details)}</p>
+        <ul>${pages.map(([url, label]) => `<li>${external(url, label)}</li>`).join('')}</ul>
+      </div>
+    </article>
+    ${other.join('')}
+  </div>`
+}
+
 export function passport() {
   const X = pp[lang]
   const cv =
@@ -44,23 +95,7 @@ export function passport() {
     '<figcaption class="cap">' +
     inl(X.coverCap) +
     '</figcaption></figure></div>'
-  h +=
-    '<section class="psec"><h2>' +
-    esc(X.specH) +
-    '</h2><div class="spec">' +
-    X.spec
-      .map(
-        (s) =>
-          '<article><div class="k">' +
-          esc(s[0]) +
-          '</div><h3>' +
-          esc(s[1]) +
-          '</h3><p>' +
-          inl(s[2]) +
-          '</p></article>',
-      )
-      .join('') +
-    '</div></section>'
+  h += `<section class="psec"><h2>${esc(X.specH)}</h2>${specimens()}</section>`
   h += '<section class="psec prose"><h2>' + esc(X.whoH) + '</h2><p>' + inl(X.who) + '</p></section>'
   h +=
     '<section class="psec"><h2>' +

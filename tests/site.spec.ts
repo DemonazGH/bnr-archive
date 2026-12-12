@@ -153,6 +153,43 @@ test('Full text from the 1921 dossier is indexed in both interfaces', async ({ p
   }
 })
 
+test('Libin passport has a stable link, credited image and separate visa application', async ({ page }) => {
+  const imageURL = 'https://nashaniva.com/photos/z_2024_12/2024-12-09165322-s99mf.jpg'
+  // Keep the build independent of the external newspaper and load a valid test image.
+  await page.route(imageURL, (route) =>
+    route.fulfill({ path: 'public/photos/charter.png', contentType: 'image/png' }),
+  )
+  await page.goto('#passport?document=libin')
+  const card = page.locator('#libin')
+  for (const language of ['be', 'ru']) {
+    await page.locator('[data-lang="' + language + '"]').click()
+    await expect(card.locator('h3')).toContainText('734/540')
+    await expect(card.locator('.origin a').first()).toHaveAttribute(
+      'href',
+      language === 'be' ? 'https://nashaniva.com/357059' : 'https://nashaniva.com/ru/357059',
+    )
+    await expect(card.locator('figure img')).toHaveAttribute('src', imageURL)
+    await expect(card.locator('figure')).toBeInViewport()
+    await expect(card.locator('figure img')).toHaveAttribute('alt', /Kuina Libin/)
+    await expect(card.locator('li a')).toHaveCount(3)
+    await expect(card.locator('li a').last()).toHaveAttribute('href', /7klnj\.png$/)
+    await expect(page.locator('.passport-spec article')).toHaveCount(3)
+    await checkLayout(page)
+  }
+})
+
+test('Passport description and sources survive unavailable external images', async ({ page }) => {
+  await page.route('https://nashaniva.com/photos/**', (route) => route.abort())
+  await page.goto('#home')
+  await page.locator('#find').click()
+  await page.locator('#query').fill('Kuina Libin')
+  await page.locator('#results a[href="#passport?document=libin"]').click()
+  await expect(page.locator('#libin.no-cover')).toBeInViewport()
+  await expect(page.locator('#libin figure')).toBeHidden()
+  await expect(page.locator('#libin a[href="#source-S56"]')).toBeVisible()
+  await checkLayout(page)
+})
+
 test('Visitor corrections remain drafts until explicitly shared', async ({ page }) => {
   await page.goto('#contribute?ref=event-E078')
   await expect(page.locator('input[name=record]')).toHaveValue(/#event-E078$/)
