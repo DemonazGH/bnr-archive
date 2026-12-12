@@ -527,8 +527,8 @@ main {
 }
 .stories {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 3%;
   margin: 12px 0 42px;
 }
 .stories a {
@@ -627,6 +627,84 @@ main {
 .small,
 .source small {
   font-size: 14px;
+}
+.yearOverview {
+  container: overview / inline-size;
+  margin: 20px 0;
+  border-block: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.yearOverview summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 600;
+  color: var(--red);
+}
+.density {
+  display: inline-flex;
+  align-items: end;
+  gap: 12px;
+  width: 65%;
+  margin-left: 5%;
+  vertical-align: middle;
+  font-size: 13px;
+  color: var(--mute);
+}
+.density > span {
+  height: 39px;
+  flex: 1;
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  border-bottom: 1px solid var(--mute);
+}
+.density i {
+  flex: 1;
+  background: var(--red);
+}
+.yearGrid {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  gap: 4px;
+  margin: 12px 0 22px;
+  font-size: 13px;
+  text-align: center;
+}
+.yearGrid > * {
+  padding: 4px 0;
+  color: var(--mute);
+}
+.yearGrid a {
+  background: var(--soft);
+  text-decoration: none;
+  color: var(--ink);
+}
+.yearGrid small,
+.yearGrid b {
+  display: block;
+}
+.yearGrid b {
+  color: var(--red);
+}
+.yearGrid a:is(:hover, [aria-current]),
+.yearGrid a:is(:hover, [aria-current]) b {
+  background: var(--red);
+  color: #fff;
+}
+@container overview (max-width: 860px) {
+  .yearGrid {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+  .density {
+    display: flex;
+    width: 100%;
+    margin: 0.6em 0 0;
+  }
+}
+@container overview (max-width: 490px) {
+  .yearGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 .filters {
   display: flex;

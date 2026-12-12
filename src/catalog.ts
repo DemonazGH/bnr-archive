@@ -72,6 +72,13 @@ function collection(
     root.querySelector('#listCount')!.textContent = status
     root.querySelector('#listBody')!.innerHTML = html || empty()
     history.replaceState(null, '', '#' + route + (params.size ? '?' + params : ''))
+    document
+      .querySelector('#proposal')
+      ?.setAttribute('href', '#contribute?ref=' + encodeURIComponent(location.hash.slice(1)))
+    root.querySelectorAll<HTMLAnchorElement>('.yearGrid a').forEach((a) => {
+      if (a.dataset.year === params.get('year')) a.setAttribute('aria-current', 'true')
+      else a.removeAttribute('aria-current')
+    })
   }
   form.oninput = refresh
   form.onsubmit = (e) => {
@@ -87,6 +94,30 @@ function collection(
   }
   refresh()
 }
+function overview() {
+  const first = byYear[0],
+    last = byYear[byYear.length - 1]
+  const series = Array.from({ length: last - first + 1 }, (_, i) => ({
+    year: first + i,
+    count: events.filter((e) => e.y === first + i).length,
+  }))
+  const max = Math.max(...series.map((s) => s.count))
+  const bars = series
+    .map(({ count }) => `<i style="height:${count ? Math.max(3, Math.round((count / max) * 100)) : 0}%"></i>`)
+    .join('')
+  const grid = series
+    .map(({ year, count }) =>
+      count
+        ? `<a data-year="${year}" href="#timeline?year=${year}"><span>${year}</span><b>${count}</b></a>`
+        : `<span aria-hidden="true">${year}<small>—</small></span>`,
+    )
+    .join('')
+  return `<details class="yearOverview"><summary>
+    <span>${t('Усе гады', 'Все годы')} · ${events.length} ${t('запісы', 'записи')}</span>
+    <span class="density" aria-hidden="true">${first}<span>${bars}</span>${last}</span></summary>
+    <p class="hint">${t('Кожны слупок — адзін год. Лічбы паказваюць колькасць запісаў у архіве. Выберы год, каб адкрыць усе яго падзеі.', 'Каждый столбец — один год. Числа показывают количество записей в архиве. Выбери год, чтобы открыть все его события.')}</p>
+    <div class="yearGrid">${grid}</div></details>`
+}
 export function timeline(root: HTMLElement, p: URLSearchParams) {
   const head =
     navTitle(t('Храналогія', 'Хронология'), '1917 — 1970') +
@@ -94,7 +125,7 @@ export function timeline(root: HTMLElement, p: URLSearchParams) {
   collection(
     root,
     'timeline',
-    head,
+    head + overview(),
     sbox(t('Падзея, імя або горад', 'Событие, имя или город'), p) +
       filter(
         'year',

@@ -120,6 +120,27 @@ for (const route of routes) {
   })
 }
 
+test('Overview includes years without records and opens one full year', async ({ page }) => {
+  await page.goto('#timeline')
+  await page.locator('.yearOverview summary').click()
+  await expect(page.locator('.yearGrid > *')).toHaveCount(54)
+  await checkLayout(page)
+  await page.locator('.yearGrid a[data-year="1920"]').click()
+  await expect(page.locator('.entry')).toHaveCount(24)
+  await page.locator('select[name="year"]').selectOption('')
+  await page.locator('select[name="rating"]').selectOption('dis')
+  await expect(page.locator('.entry')).toHaveCount(12)
+})
+
+test('Both branches of 1919 are reachable from the dispute', async ({ page }) => {
+  await page.goto('#issue-3')
+  const links = page.locator('.issue a[href^="#atlas?era=1919&episode="]')
+  await expect(links).toHaveCount(2)
+  await links.first().click()
+  await expect(page.locator('#view h1')).toContainText('БНР')
+  await checkLayout(page)
+})
+
 test('Full text from the 1921 dossier is indexed in both interfaces', async ({ page }) => {
   await page.goto('#home')
   for (const language of ['be', 'ru']) {
