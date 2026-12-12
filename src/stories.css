@@ -43,6 +43,122 @@
   margin: 0;
   font-size: 15px;
 }
+.passport-spec {
+  container: specimens / inline-size;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+}
+.passport-spec article > .pl {
+  display: inline-block;
+  margin-top: 1em;
+  font-size: 14px;
+}
+#libin {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 14px clamp(20px, 3vw, 44px);
+  padding: clamp(14px, 2.2vw, 30px);
+  align-items: start;
+  outline: none;
+}
+#libin h3 {
+  font-size: clamp(23px, 2.1vw, 32px);
+  line-height: 1.28;
+}
+#libin h3 a {
+  text-decoration: none;
+}
+#libin h3 a:hover {
+  text-decoration: underline;
+}
+#libin .origin {
+  font-size: 13px;
+  color: var(--mute);
+}
+#libin figure {
+  grid-column: 1;
+  grid-row: 1/3;
+  align-self: center;
+}
+.libin-cover {
+  display: block;
+  position: relative;
+  background: var(--soft);
+}
+.libin-cover img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.libin-cover span {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 7px 12px;
+  color: white;
+  background: #211e1bea;
+  font-size: 13px;
+}
+.libin-cover:hover span,
+.libin-cover:focus-visible span {
+  background: var(--red);
+}
+.passport-notes p + p {
+  margin-top: 0.75em;
+}
+.passport-notes ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.passport-notes li {
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+.passport-notes li a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  gap: 12px;
+}
+#libin.no-cover {
+  display: block;
+}
+#libin.no-cover .passport-notes {
+  margin-top: 16px;
+}
+@container specimens (max-width: 800px) {
+  #libin {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  #libin figure {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+@container specimens (max-width: 480px) {
+  .libin-cover span {
+    position: static;
+    display: block;
+    text-align: center;
+  }
+}
+@media print {
+  #libin {
+    display: block;
+  }
+  #libin figure {
+    max-width: 95mm;
+    margin: 12px auto;
+  }
+  .libin-cover span {
+    display: none;
+  }
+}
 .tw {
   overflow-x: auto;
   border: 1px solid var(--line);
