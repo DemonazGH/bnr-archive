@@ -94,6 +94,7 @@ function detail(d: Item) {
  <h3>${t('Што пацвярджаюць крыніцы', 'Что подтверждают источники')}</h3>
  <p>${show(d.evidence)}</p>
  <div class="ln-refs">${d.refs.map((ref) => `<a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">${esc(ref.label)} ↗</a>`).join('')}</div>
+ <div class="ln-links"><a href="#documents?id=${d.id}">${t('Запіс у агульным каталогу', 'Запись в общем каталоге')} →</a></div>
  ${people.length ? `<div class="ln-links"><strong>${t('Асобы', 'Люди')}</strong> ${people.join(' · ')}</div>` : ''}
  ${event ? `<div class="ln-links"><strong>${t('Падзея', 'Событие')}</strong> <a href="#event-${event.id}">${esc(eventTitle(event))}</a></div>` : ''}
  ${related.length ? `<h3>${t('Звязаныя запісы', 'Связанные записи')}</h3>${related.map((row) => `<a class="ln-related" href="${link(row.id)}">${show(row.date)} · ${show(row.title)} →</a>`).join('')}` : ''}
@@ -158,7 +159,7 @@ export function renderLeague(view: HTMLElement, params: URLSearchParams) {
  <header class="ln-head"><div><p class="eyebrow"><span class="rule"></span>${t('Дыпламатыя', 'Дипломатия')} · ${years[0]}–${years.at(-1)}</p>
  <h1>${t('БНР і Ліга Нацый', 'БНР и Лига Наций')}</h1></div>
  <div><p>${t('Хто пісаў у Жэневу і што адказала Ліга? Тут сабраныя звароты, праекты, лісты і адказы. Запісы Рады і ўрада БНР можна паглядзець асобна.', 'Кто писал в Женеву и что ответила Лига? Здесь собраны обращения, проекты, письма и ответы. Записи Рады и правительства БНР можно посмотреть отдельно.')}</p>
- <a href="#hymans">${t('Перамовы Хіманса ў 1921 годзе', 'Переговоры Хименса в 1921 году')} →</a></div></header>
+ <a href="#hymans">${t('Перамовы Хіманса ў 1921 годзе', 'Переговоры Хименса в 1921 году')} →</a> · <a href="#wanted">${t('Шукаем дакументы', 'Ищем документы')} →</a></div></header>
  <div class="ln-bar"><div class="ln-modes" role="group" aria-label="${t('Выгляд', 'Вид')}">${Object.entries(
    modes,
  )

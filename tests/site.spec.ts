@@ -9,6 +9,8 @@ const routes = [
   '#hymans',
   '#league?id=presidium-1932',
   '#league?id=protection',
+  '#documents?id=kaunas-1920',
+  '#wanted?id=memorial-1932',
   '#passport',
   '#passports?id=klara&page=5',
   '#p-P030',
@@ -67,6 +69,16 @@ async function checkContent(view: Locator, route: string) {
     case '#league?id=protection':
       await expect(view.locator('.ln-detail')).toContainText(/№\s*428/)
       await expect(view.locator('.ln-detail blockquote')).toContainText('sous sa protection')
+      break
+    case '#documents?id=kaunas-1920':
+      for (const hash of ['#p-P006', '#p-P001', '#event-E059', '#league?id=treaty']) {
+        await expect(view.locator(`.dc-detail a[href="${hash}"]`).first()).toBeVisible()
+      }
+      await expect(view.locator('.dc-detail a[href^="https://skaryna.org/"]').first()).toBeVisible()
+      break
+    case '#wanted?id=memorial-1932':
+      await expect(view.locator('.dc-detail')).toContainText('1897')
+      await expect(view.locator('.dc-detail a[href="#league?id=presidium-1932"]').first()).toBeVisible()
       break
     case '#passport':
       await expect(view).toContainText('15.03.1922')
@@ -141,6 +153,49 @@ for (const route of routes) {
   })
 }
 
+test('Document catalogue includes the League collection and filters by archival reference', async ({
+  page,
+}) => {
+  await page.goto('#documents')
+  const kaunas = page.locator('#view a[href="#documents?id=kaunas-1920"]').first()
+  await expect(kaunas).toBeVisible()
+  await checkLayout(page)
+  const { records }: { records: { id: string }[] } = JSON.parse(
+    await readFile(new URL('../data/league.json', import.meta.url), 'utf8'),
+  )
+  const links = await page
+    .locator('#view a[href^="#documents?id="]')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')))
+  expect(links).toEqual(expect.arrayContaining(records.map(({ id }) => '#documents?id=' + id)))
+  await page.locator('#doc-query').fill('1897')
+  await expect(kaunas).toBeHidden()
+  await expect(page.locator('#view a[href="#documents?id=presidium-1932"]').first()).toBeVisible()
+})
+
+test('A shelf mark opens both Baltic documents and the correct event', async ({ page }) => {
+  await page.goto('#documents?q=ERA.957.11.435')
+  await expect(page.locator('.dc-row')).toHaveCount(2)
+  await page.locator('.dc-row[href="#documents?id=baltic-1920"]').click()
+  await expect(page.locator('.dc-scans a')).toHaveCount(15)
+  await page.locator('.dc-path a[href="#documents?id=estonia-cover"]').click()
+  await expect(page.locator('.dc-detail')).toContainText('18743')
+  await page.locator('.dc-detail a[href="#event-E124"]').click()
+  await expect(page.locator('#view a[href="#documents?id=estonia-cover"]')).toBeVisible()
+})
+
+test('A request for the 1932 memorandum keeps its own link in the correction form', async ({ page }) => {
+  await page.goto('#wanted')
+  await page.locator('#view a[href="#wanted?id=memorial-1932"]').first().click()
+  await expect(page).toHaveURL(/#wanted\?id=memorial-1932$/)
+  await page.locator('.dc-detail a[href^="#contribute?"]').first().click()
+  await expect(page.locator('#correction input[name="record"]')).toHaveValue(/#wanted\?id=memorial-1932$/)
+  await page.locator('#correction textarea[name="change"]').fill('Тэст')
+  await page.locator('#correction textarea[name="evidence"]').fill('LVVA')
+  await page.locator('#correction button[type="submit"]').click()
+  await expect(page.locator('#draft a[download]')).toHaveAttribute('download', 'bnr-finding.txt')
+  await expect(page.locator('#draft a[target="_blank"]')).toHaveAttribute('href', /memorial-1932/)
+})
+
 test('League filters distinguish the Rada from other petitioners across views', async ({ page }) => {
   await page.goto('#league?id=presidium-1932')
   const group = page.locator('select#ln-group')
@@ -191,7 +246,9 @@ test('Overview includes years without records and opens one full year', async ({
   await expect(page.locator('.yearGrid > *')).toHaveCount(54)
   await checkLayout(page)
   await page.locator('.yearGrid a[data-year="1920"]').click()
-  await expect(page.locator('.entry')).toHaveCount(24)
+  await expect(page.locator('.entry')).toHaveCount(26)
+  await expect(page.locator('.entry .date a[href="#event-E123"]')).toBeVisible()
+  await expect(page.locator('.entry .date a[href="#event-E124"]')).toBeVisible()
   await page.locator('select[name="year"]').selectOption('')
   await page.locator('select[name="rating"]').selectOption('dis')
   await expect(page.locator('.entry')).toHaveCount(12)

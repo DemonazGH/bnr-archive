@@ -170,7 +170,7 @@ main {
 }
 #mainnav {
   align-self: stretch;
-  gap: clamp(13px, 3vw - 20px, 24px);
+  gap: clamp(12px, 3vw - 23px, 23px);
 }
 #mainnav a {
   font-size: 14px;
@@ -588,6 +588,46 @@ main {
   margin-block: 0 32px;
   padding-top: 14px;
   gap: 8px 26px;
+}
+.archiveCall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 20px 0 0;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.archiveCall a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  background: var(--bg);
+  padding: 18px 22px;
+  text-decoration: none;
+}
+.archiveCall a:hover {
+  background: var(--soft);
+}
+.archiveCall strong {
+  font: 610 1.18rem/1.35 var(--serif);
+}
+.archiveCall span {
+  grid-row: 2;
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.archiveCall i {
+  grid-row: 1/3;
+  grid-column: 2;
+  font: 500 1.4rem var(--sans);
+  color: var(--red);
+  margin-left: 12px;
+}
+@media (max-width: 740px) {
+  .archiveCall {
+    grid-template-columns: 1fr;
+  }
 }
 .siteFoot {
   border-top: 1px solid var(--line);
@@ -1069,7 +1109,7 @@ dialog button {
   color: var(--bg);
   padding: 12px 22px;
 }
-@media (max-width: 1180px) {
+@media (max-width: 1220px) {
   .topbar {
     min-height: 65px;
     gap: 12px;

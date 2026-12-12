@@ -13,7 +13,7 @@ const sitters = [
 ].map(([i,x,y])=>({p:people.find(p=>p.id==='P'+String(i).padStart(3,'0'))!,x,y}))
 const sections = [
  ['atlas','Сувязі','Связи'],['timeline','Храналогія','Хронология'],['persons','Асобы','Люди'],['map','Карта','Карта'],
- ['passports','Пашпарты','Паспорта'],['league','Ліга Нацый','Лига Наций'],['stories','Сюжэты','Сюжеты'],['sources','Крыніцы','Источники']
+ ['documents','Дакументы','Документы'],['passports','Пашпарты','Паспорта'],['league','Ліга Нацый','Лига Наций'],['stories','Сюжэты','Сюжеты'],['sources','Крыніцы','Источники']
 ]
 const counts = [['persons',people.length,'Асобы','Люди'],['timeline',events.length,'Падзеі','События'],['sources',Object.keys(registry).length,'Крыніцы','Источники']]
 const picSource="https://commons.wikimedia.org/wiki/File:Dziejačy_BNR._Дзеячы_БНР_(1918).jpg"
@@ -39,6 +39,7 @@ const picSource="https://commons.wikimedia.org/wiki/File:Dziejačy_BNR._Дзея
   <a href="#home" class="brand"><img src={base+'mark.svg'} width="34" height="39" alt=""/><span>БНР</span><small data-ru="Цифровой архив">Лічбавы архіў</small></a>
   <nav id="mainnav" aria-label="Раздзелы / Разделы">
    {sections.map(([key,be,ru])=><a href={'#'+key} data-ru={ru}>{be}</a>)}
+   <a class="onMobile" href="#wanted" data-ru="Ищем документы">Шукаем дакументы</a>
    <a class="onMobile" href="#lesson" data-ru="Для учителей">Для настаўнікаў</a>
    <a class="onMobile" href="#contribute" data-ru="Предложить уточнение">Прапанаваць удакладненне</a>
   </nav>
@@ -75,6 +76,10 @@ const picSource="https://commons.wikimedia.org/wiki/File:Dziejačy_BNR._Дзея
    {counts.map(([id,n,be,ru])=><a href={'#'+id}><strong>{n}</strong><span data-ru={ru}>{be}</span><span aria-hidden="true">↗</span></a>)}
    <a class="lessonLink" href="#lesson"><span data-ru="Для учителей">Для настаўнікаў</span><span aria-hidden="true">↗</span></a>
   </div>
+  <div class="archiveCall">
+   <a href="#documents"><strong data-ru="Дипломатия и переписка">Дыпламатыя і ліставанне</strong><span data-ru="От киевских радиограмм до писем в Женеву">Ад кіеўскіх радыёграм да лістоў у Жэневу</span><i aria-hidden="true">→</i></a>
+   <a href="#wanted"><strong data-ru="Ищем документы">Шукаем дакументы</strong><span data-ru="Помоги найти скан, архивный шифр или письмо">Дапамажы знайсці скан, архіўны шыфр або ліст</span><i aria-hidden="true">→</i></a>
+  </div>
   <div id="homeFeatures"></div>
   <noscript>Для працы з інтэрактыўным архівам уключы JavaScript. <a href="https://github.com/DemonazGH/bnr-archive/tree/main/data">Адкрыць даныя архіва</a></noscript>
  </div>
@@ -89,7 +94,7 @@ const picSource="https://commons.wikimedia.org/wiki/File:Dziejačy_BNR._Дзея
  <div class="wrap">
   <div><b data-ru="БНР · Цифровой архив">БНР · Лічбавы архіў</b><span data-ru="Материалы 1917–1970 годов">Матэрыялы 1917–1970 гадоў</span></div>
   <div><a href="#passport" data-ru="Паспорт БНР">Пашпарт БНР</a><a href="#league" data-ru="Лига Наций">Ліга Нацый</a><a href="#hymans" data-ru="Переговоры 1921">Перамовы 1921</a><a href="#r-disp" data-ru="Спорные вопросы">Спрэчныя пытанні</a></div>
-  <div><a href="#lesson" data-ru="Для учителей">Для настаўнікаў</a><a href="#about" data-ru="Об архиве">Пра архіў</a><a href="#contribute" data-ru="Предложить уточнение">Прапанаваць удакладненне</a></div>
+  <div><a href="#documents" data-ru="Документы">Дакументы</a><a href="#wanted" data-ru="Ищем документы">Шукаем дакументы</a><a href="#lesson" data-ru="Для учителей">Для настаўнікаў</a><a href="#about" data-ru="Об архиве">Пра архіў</a><a href="#contribute" data-ru="Предложить уточнение">Прапанаваць удакладненне</a></div>
   <a href="https://github.com/DemonazGH/bnr-archive" target="_blank" rel="noopener">GitHub ↗</a>
  </div>
 </footer>

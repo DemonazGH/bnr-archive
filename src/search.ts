@@ -32,15 +32,40 @@ function records() {
   const story = t('Сюжэты', 'Сюжеты')
   const league = t('Ліга Нацый', 'Лига Наций')
   const leagueTerms = 'Ліга Нацый Лігі Нацый Лігу Нацый Лига Наций Лиги Наций Лигу Наций League of Nations'
+  const documents = t('Дыпламатыя і ліставанне', 'Дипломатия и переписка')
+  const documentTerms = 'Дыпламатыя і ліставанне Дипломатия и переписка дакументы документы'
+  const wanted = t('Шукаем дакументы', 'Ищем документы')
+  const wantedTerms = 'Шукаем дакументы Ищем документы'
   add('league', t('Звароты ў Лігу Нацый', 'Обращения в Лигу Наций'), story, leagueTerms + ' БНР')
-  async function addLeague() {
-    const { default: correspondence } = await import('../data/league.json')
-    for (const r of correspondence.records) {
+  add('documents', documents, story, documentTerms)
+  add('wanted', wanted, story, wantedTerms)
+  async function addCollections() {
+    const [ln, docs] = await Promise.allSettled([
+      import('../data/league.json'),
+      import('../data/documents.json'),
+    ])
+    const correspondence = ln.status === 'fulfilled' ? ln.value.default.records : []
+    const archive = docs.status === 'fulfilled' ? docs.value.default : undefined
+    const rows = [
+      ...correspondence.map((r) => ({
+        r,
+        route: 'league',
+        section: league,
+        keywords: [leagueTerms, r.quote, ...(r.translation ?? [])],
+      })),
+      ...(archive?.records ?? []).map((r) => ({
+        r,
+        route: 'documents',
+        section: documents,
+        keywords: [documentTerms, ...r.events],
+      })),
+    ]
+    for (const { r, route, section, keywords } of rows) {
       const names = people
         .filter((p) => r.people.some((id) => id === p.id))
         .flatMap((p) => [p.id, name(p, 'be'), name(p, 'ru'), p.варианты_написания])
       const terms = [
-        leagueTerms,
+        ...keywords,
         r.id,
         r.year,
         ...r.title,
@@ -50,14 +75,24 @@ function records() {
         ...r.summary,
         ...r.evidence,
         ...names,
-        r.quote,
-        ...(r.translation ?? []),
         ...r.refs.map((ref) => ref.label),
       ]
       add(
-        'league?id=' + r.id,
+        route + '?id=' + r.id,
         t(r.title[0], r.title[1]),
-        league + ' · ' + t(r.date[0], r.date[1]),
+        section + ' · ' + t(r.date[0], r.date[1]),
+        terms.join(' ').replace(/№\s+(\d+)/g, '№$1'),
+      )
+    }
+    for (const w of archive?.wanted ?? []) {
+      const related = w.document.startsWith('passport-')
+        ? out.get('passports?id=' + w.document.slice('passport-'.length))
+        : (out.get('documents?id=' + w.document) ?? out.get('league?id=' + w.document))
+      const terms = [wantedTerms, w.id, w.document, ...w.title, ...w.need, ...w.where, related?.body]
+      add(
+        'wanted?id=' + w.id,
+        t(w.title[0], w.title[1]),
+        wanted,
         terms.join(' ').replace(/№\s+(\d+)/g, '№$1'),
       )
     }
@@ -97,7 +132,7 @@ function records() {
       ),
     )
   }
-  return { out, addLeague }
+  return { out, addCollections }
 }
 export function attachSearch() {
   const box = document.querySelector<HTMLDialogElement>('#searchBox')!
@@ -114,7 +149,7 @@ export function attachSearch() {
     input.select()
     void search()
     // Keep local search responsive while the optional correspondence index loads.
-    void current.addLeague().then(
+    void current.addCollections().then(
       () => {
         if (box.open && listing === current.out && input.value.trim()) void search()
       },
@@ -160,7 +195,7 @@ export function attachSearch() {
         .join('')
     }
     if (!q) {
-      show(['charters', 'passports', 'passport', 'league', 'hymans', 'lesson'])
+      show(['charters', 'documents', 'wanted', 'passports', 'passport', 'league', 'hymans', 'lesson'])
       return
     }
     const keys = q.split(/\s+/)

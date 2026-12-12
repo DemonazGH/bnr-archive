@@ -33,6 +33,7 @@ import {
 import atlas from '../data/atlas.json'
 import relationships from '../data/relationships.json'
 import league from '../data/league.json'
+import diplomacy from '../data/documents.json'
 import papers from '../data/essays.json'
 import passport from '../data/passport.json'
 import hymans from '../data/hymans.json'
@@ -316,6 +317,15 @@ const titleFields: [string, string, string][] = [
   ['варианты_написания', 'Варыянты імя', 'Варианты имени'],
   ['псевдонимы', 'Псеўданімы', 'Псевдонимы'],
 ]
+function documentLinks(field: 'people' | 'events', id: string) {
+  const rows = diplomacy.records.filter((row) => row[field].some((key) => key === id))
+  if (!rows.length) return ''
+  const links = rows.map(
+    (r) =>
+      `<li><a href="#documents?id=${esc(r.id)}"><b>${esc(t(r.date[0], r.date[1]))}</b> ${esc(t(r.title[0], r.title[1]))}</a></li>`,
+  )
+  return `<h2>${t('Дыпламатыя і ліставанне', 'Дипломатия и переписка')}</h2><ul class="related">${links.join('')}</ul>`
+}
 function passportLinks(ref: string) {
   return passportIndex
     .filter((p) => p.links.includes(ref))
@@ -366,6 +376,7 @@ export function profile(p: Person) {
  ${correspondence.length ? `<a class="textlink" href="#league?person=${p.id}">${t('Ліга Нацый · згадкі ў дакументах', 'Лига Наций · упоминания в документах')} (${correspondence.length}) →</a>` : ''}
  ${places.length ? `<ol class="route">${places.map((s) => '<li>' + esc(s) + '</li>').join('')}</ol>` : ''}
  <div class="columns"><div class="prose">${details ? `<h2>${bio ? t('Біяграфія', 'Биография') : t('Кароткая картка', 'Краткая карточка')}</h2>${details}` : ''}
+ ${documentLinks('people', p.id)}
  ${group.length ? `<h2>${t('Згадкі ў храналогіі', 'Упоминания в хронологии')}</h2><ul class="related">${group.map(itemLink).join('')}</ul>` : ''}
  ${reply(name(p) + ' · ' + p.id)}</div>
  <aside><dl class="facts">${terms}<dt>${t('Крыніцы', 'Источники')}</dt><dd>${p.ключевые_источники.split('|').map(sourceLink).join(' ')}</dd></dl></aside></div>`
@@ -419,6 +430,7 @@ export function eventPage(e: Entry) {
  ${nearby ? `<h2>${t('Сувязі падзей', 'Связанные события')}</h2>${nearby}` : ''}
  ${e.id === 'E010' ? `<a class="textlink" href="#charters">${t('Паглядзець грамату', 'Посмотреть грамоту')} →</a>` : ''}
  ${e.id === 'E069' ? `<a class="textlink" href="#hymans">${t('Перамовы 1921', 'Переговоры 1921')} →</a>` : ''}
+ ${documentLinks('events', e.id)}
  ${documents.length ? `<h2>${t('Ліга Нацый · дакументы', 'Лига Наций · документы')}</h2><ul class="related">${documents.join('')}</ul>` : ''}
  ${reply(date(e) + ' · ' + eventTitle(e) + ' · ' + e.id + ' · ' + e.s)}
  ${other && other !== e.id ? `<details><summary>${t('Спасылка са старой версіі?', 'Ссылка из старой версии?')}</summary><p>${t('8 снежня 2026 года адрас', '8 декабря 2026 года адрес')} #e-${idx} ${t('вёў да іншага запісу', 'вёл к другой записи')}.</p><ul class="related">${itemLink(eventById.get(other)!)}</ul></details>` : ''}</div>`
@@ -429,7 +441,11 @@ export function sourcesPage(root: HTMLElement, p: URLSearchParams) {
   collection(
     root,
     'sources',
-    navTitle(t('Крыніцы', 'Источники'), t('Бібліяграфія і архівы', 'Библиография и архивы')),
+    navTitle(t('Крыніцы', 'Источники'), t('Бібліяграфія і архівы', 'Библиография и архивы')) +
+      `<div class="actions">
+        <a class="textlink" href="#documents">${t('Дыпламатыя і ліставанне', 'Дипломатия и переписка')} →</a>
+        <a class="textlink" href="#wanted">${t('Шукаем дакументы', 'Ищем документы')} →</a>
+      </div>`,
     sbox(t('Код, аўтар, выданне', 'Код, автор, издание'), p),
     (params) => {
       const result = all.filter(([k, v]) => wideSearch(k + ' ' + v.t + ' ' + v.l, params.get('q') || ''))

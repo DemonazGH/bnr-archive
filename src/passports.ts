@@ -83,6 +83,8 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
         <div>${local(record.holding)}</div><div>${citation}${extra ? ' · ' + extra : ''}</div>
       </div>
       <div><h3>${t('У лічбавым архіве', 'В цифровом архиве')}</h3>
+          <a href="#documents?id=passport-${record.id}">${t('Запіс у агульным каталогу','Запись в общем каталоге')} →</a>
+          <a href="#wanted?section=passports">${t('Шукаем пашпарты','Ищем паспорта')} →</a>
         ${linksFor(record) || `<a href="#passport">${t('Выдача і прызнанне пашпартоў БНР', 'Выдача и признание паспортов БНР')}</a>`}
         <button type="button" class="copy textlink" data-cite="${local(record.name)} · ${local(record.date)}">${t('Скапіяваць спасылку', 'Скопировать ссылку')}</button>
       </div>
