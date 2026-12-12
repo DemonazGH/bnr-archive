@@ -81,7 +81,7 @@ class LeagueTest(unittest.TestCase):
             "signature": ("bnr", "draft", {"P008"}),
             "recognition": ("bnr", "copy", {"P007"}),
             "prague-1926": ("bnr", "copy", {"P007"}),
-            "presidium-1932": ("bnr", "copy", {"P010"}),
+            "presidium-1932": ("bnr", "received", {"P010"}),
         }
         for key, expected in cases.items():
             with self.subTest(record=key):
@@ -95,6 +95,24 @@ class LeagueTest(unittest.TestCase):
         self.assertEqual(self.by_id["hymans-reply"]["event"], "E069")
         # The treaty dates from 1920. Its translation was forwarded in 1927.
         self.assertEqual((self.by_id["treaty"]["year"], self.by_id["treaty"]["event"]), (1927, "E059"))
+
+    def test_zacharka_registry_and_archive_links(self):
+        row = self.by_id["presidium-1932"]
+        self.assertEqual(row["topic"], "politics")
+        self.assertEqual(row["places"], ["prague", "geneva"])
+        for actor in row["actor"]:
+            self.assertIn("Захарка", actor)
+        catalogue = row["refs"][0]
+        self.assertIn("R1876/1A/39922/39922", catalogue["label"])
+        self.assertEqual(catalogue["url"], "https://archives.ungeneva.org/petitions-for-the-independence-of-bielorussia")
+        event = {e["id"]: e for e in load("events")}[row["event"]]
+        self.assertEqual((event["id"], event["y"], event["s"]), ("E127", 1932, "S139"))
+        self.assertEqual([m["id"] for m in event["mentions"]], row["people"])
+        self.assertIn(catalogue["url"], load("sources")[event["s"]]["t"])
+        episodes = {e["event"]: e for p in load("atlas")["periods"] for e in p["episodes"]}
+        episode = episodes[event["id"]]
+        self.assertEqual((episode["start"], episode["end"]), ("1932-11-20", "1932-11-23"))
+        self.assertIn("P010", episode["roles"])
 
     def test_petitions_are_distinct_from_the_rada_memorandum(self):
         # The parliamentary group and the Prague committee acted in their own names.

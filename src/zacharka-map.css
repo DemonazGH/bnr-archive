@@ -1,0 +1,163 @@
+.zm {
+  container-type: inline-size;
+  color: var(--ink);
+}
+.zm-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 2.45fr) minmax(16rem, 1fr);
+  align-items: center;
+  border: 1px solid #c5b99d;
+  background: #f5f0e5;
+}
+.zm-plot {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 730 / 480;
+  isolation: isolate;
+  background: radial-gradient(ellipse at center, #faf5e8, #ece2cb);
+  box-shadow:
+    inset 0 0 0 5px #f7f1e4,
+    inset 0 0 0 6px #bbae915e;
+}
+.zm-plot svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  pointer-events: none;
+}
+.zm-grid {
+  stroke: #8c795943;
+  stroke-dasharray: 4 4;
+  stroke-width: 1.2;
+}
+.zm-river {
+  stroke: #80a1a7;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.zm-compass,
+.zm-scale {
+  color: #675e4d;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.zm-plot text {
+  font: 520 16px var(--serif);
+  text-anchor: middle;
+  fill: currentColor;
+  stroke: none;
+}
+.zm-city {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 4px;
+  min-height: clamp(30px, 8cqi, 44px);
+  transform: translate(-9px, -50%);
+  font: 560 clamp(12px, 2.7cqi, 18px) / 1.4 var(--serif);
+  white-space: nowrap;
+}
+.zm-city::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  background: #fcf6e8;
+  border-radius: 50%;
+}
+.zm-city span {
+  padding: 2px 3px;
+  border-radius: 2px;
+  background: #f8f2e3e6;
+}
+.zm-city:is([data-zcity='smolensk'], [data-zcity='hrodna'], [data-zcity='brest']) {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + 9px), -50%);
+}
+.zm-city:is(:hover, :focus-visible) span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.zm-city[aria-pressed='true'] {
+  color: var(--red);
+}
+.zm-city[aria-pressed='true'] span {
+  background: var(--red);
+  color: #fff;
+}
+.zm-city[aria-pressed='true']::before {
+  background: currentColor;
+  box-shadow: 0 0 0 4px #99263338;
+}
+.zm-aside {
+  padding: clamp(18px, 2.6cqi, 30px);
+}
+.zm-aside label {
+  display: block;
+  color: var(--mute);
+  font: 580 0.79rem / 1.35 var(--sans);
+}
+.zm-aside select {
+  display: block;
+  margin: 8px 0 16px;
+  color: var(--ink);
+  font: 600 1.18rem / 1.35 var(--serif);
+}
+.zm-aside [data-zdetail] p {
+  margin: 0 0 12px;
+  font: 400 0.965rem / 1.55 var(--sans);
+}
+.zm-aside small {
+  color: var(--red);
+  font: 650 0.8rem / 1.4 var(--sans);
+}
+.zm figcaption {
+  margin: 10px 0 0;
+  color: var(--mute);
+  font: 400 0.825rem / 1.5 var(--sans);
+}
+@container (max-width: 790px) {
+  .zm-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 425px) {
+  .zm-city {
+    gap: 3px;
+    padding: 0 2px;
+    transform: translate(-7px, -50%);
+  }
+  .zm-city:is([data-zcity='hrodna'], [data-zcity='brest']) {
+    flex-direction: row;
+    transform: translate(-7px, -50%);
+  }
+  .zm-city[data-zcity='smolensk'] {
+    transform: translate(calc(-100% + 7px), -50%);
+  }
+  .zm-city span {
+    padding-inline: 2px;
+  }
+  .zm-scale {
+    display: none;
+  }
+}
+@container (max-width: 330px) {
+  .zm-city:is([data-zcity='hrodna'], [data-zcity='brest']) {
+    flex-direction: column-reverse;
+    transform: translate(-50%, calc(-100% + 5px));
+  }
+}
+@media print {
+  .zm {
+    break-inside: avoid;
+  }
+  .zm-city[aria-pressed='true'] span {
+    color: var(--ink);
+  }
+}

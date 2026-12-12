@@ -8,6 +8,7 @@ const routes = [
   '#map',
   '#hymans',
   '#league?id=presidium-1932',
+  '#zacharka-1932',
   '#league?id=protection',
   '#documents?id=kaunas-1920',
   '#wanted?id=memorial-1932',
@@ -65,6 +66,16 @@ async function checkContent(view: Locator, route: string) {
     case '#league?id=presidium-1932':
       await expect(view.locator('.ln-detail h2').first()).toBeVisible()
       await expect(view.locator('.ln-detail a[href*="belhistory.eu/archives/6471"]').first()).toBeVisible()
+      break
+    case '#zacharka-1932':
+      await expect(view.locator('h1')).toContainText('Захарк')
+      await expect(view.locator('.z-journey')).toContainText('R1876/1A/39922/39922')
+      await expect(view.locator('.z-reply')).toContainText('Form. A Sent.')
+      await expect(view.locator('.z-table tfoot')).toContainText('415 447')
+      await expect(view.locator('.z-table tfoot')).toContainText('16 909 300')
+      for (const hash of ['#event-E127', '#p-P010', '#wanted?id=memorial-1932']) {
+        await expect(link(hash)).toBeVisible()
+      }
       break
     case '#league?id=protection':
       await expect(view.locator('.ln-detail')).toContainText(/№\s*428/)
@@ -152,6 +163,36 @@ for (const route of routes) {
     expect(errors).toEqual([])
   })
 }
+
+test('Read the 1932 memorandum, change language and follow its entry in the atlas', async ({ page }) => {
+  await page.goto('#league?id=presidium-1932')
+  await page.locator('.ln-detail a[href="#zacharka-1932"]').click()
+  await page.locator('[data-zjump="z-quotes"]').click()
+  await expect(page.locator('#z-quotes')).toBeFocused()
+  await page.locator('[data-zpart="3"]').click()
+  const fragment = page.locator('.z-passage:visible')
+  await expect(fragment.locator('[lang="fr"]')).toContainText('capitale Vilno')
+  await expect(fragment).toContainText('у Вільні')
+  await expect(page.locator('[data-zcity]')).toHaveCount(8)
+  await page.locator('[data-zcity="minsk"]').click()
+  await expect(page.locator('[data-zpick]')).toHaveValue('minsk')
+  await page.locator('[data-lang="ru"]').click()
+  await expect(fragment).toContainText('в Вильне')
+  await expect(page.locator('[data-zdetail]')).toContainText('в Минске')
+  await page.locator('[data-zpick]').selectOption('brest')
+  await expect(page.locator('[data-zcity="brest"]')).toHaveAttribute('aria-pressed', 'true')
+  await checkLayout(page)
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.z-passage:visible')).toHaveCount(5)
+  await page.emulateMedia({ media: 'screen' })
+  await page.locator('.z-related a[href^="#atlas"]').click()
+  await expect(page.locator('.ba-entry a[href="#zacharka-1932"]')).toBeVisible()
+  await page.locator('.ba-entry a[href="#event-E127"]').click()
+  await expect(page.locator('#view a[href="#zacharka-1932"]')).toBeVisible()
+  await page.locator('#find').click()
+  await page.locator('#query').fill('R1876/1A/39922/39922')
+  await expect(page.locator('#results a[href="#zacharka-1932"]')).toBeVisible()
+})
 
 test('Document catalogue includes the League collection and filters by archival reference', async ({
   page,

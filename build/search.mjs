@@ -28,6 +28,7 @@ async function add(hash, body) {
   if (result.errors.length) throw Error(result.errors.join(', '))
 }
 try {
+  await add('zacharka-1932', ['Мемарандум Захаркі Меморандум Захарки 1932 R1876/1A/39922/39922', await read('zacharka-passages')])
   for (const person of persons) await add('p-' + person.id, person)
   for (const event of events) await add('event-' + event.id, event)
   for (const [code, source] of Object.entries(sources)) await add('source-' + code, [code, source])

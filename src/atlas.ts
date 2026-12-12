@@ -192,6 +192,7 @@ export function renderAtlas(root: HTMLElement, lang: 'be' | 'ru', params: URLSea
         ${current || pair ? `<ul>${list}</ul>` : `<p>${text(ep.roles[primary]!)}</p>`}
         ${ep.event ? eventLink(ep.event, t('Запіс у храналогіі', 'Запись в хронологии')) : ''}
         ${ep.id === 'hymans' ? ` · <a href="#hymans">${t('Дакументы', 'Документы')}</a>` : ''}
+        ${ep.id === 'zacharka-memorandum' ? ` · <a href="#zacharka-1932">${t('Мемарандум і карта', 'Меморандум и карта')}</a>` : ''}
         ${ep.id === 'cabinet' ? connection() : ''}
         ${sources(ep.refs)}</section>`
       })
