@@ -373,6 +373,7 @@ export function profile(p: Person) {
  <p class="lede">${esc(name(p, lang === 'be' ? 'ru' : 'be'))} · ${badge(p.достоверность)}</p>
  ${panel ? `<div class="actions"><b>${t('Сувязі', 'Связи')}</b> ${panel}</div>` : ''}
  ${passportLinks(p.id)}
+ ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1932">${t('Мемарандум у Лігу Нацый', 'Меморандум в Лигу Наций')} · 1932 →</a>` : ''}
  ${correspondence.length ? `<a class="textlink" href="#league?person=${p.id}">${t('Ліга Нацый · згадкі ў дакументах', 'Лига Наций · упоминания в документах')} (${correspondence.length}) →</a>` : ''}
  ${places.length ? `<ol class="route">${places.map((s) => '<li>' + esc(s) + '</li>').join('')}</ol>` : ''}
  <div class="columns"><div class="prose">${details ? `<h2>${bio ? t('Біяграфія', 'Биография') : t('Кароткая картка', 'Краткая карточка')}</h2>${details}` : ''}
@@ -426,6 +427,7 @@ export function eventPage(e: Entry) {
  ${navTitle(date(e), e.id + ' · ' + t(...topics[e.c]))}
  <div class="document">${row(e, true)}
  ${passportLinks(e.id)}
+ ${e.id === 'E127' ? `<a class="textlink" href="#zacharka-1932">${t('Мемарандум Захаркі і яго карта', 'Меморандум Захарки и его карта')} →</a>` : ''}
  ${aid ? `<a class="textlink" href="#atlas?episode=${aid.id}">${t('Ролі ўдзельнікаў', 'Роли участников')} ↗</a>` : ''}
  ${nearby ? `<h2>${t('Сувязі падзей', 'Связанные события')}</h2>${nearby}` : ''}
  ${e.id === 'E010' ? `<a class="textlink" href="#charters">${t('Паглядзець грамату', 'Посмотреть грамоту')} →</a>` : ''}

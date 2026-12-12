@@ -69,6 +69,11 @@ class DocumentsTest(unittest.TestCase):
                 self.assertIn(row["document"], documents | self.league | self.passports)
         requests = {row["id"]: row["document"] for row in self.wanted}
         self.assertEqual(requests["memorial-1932"], "presidium-1932")
+        memorial = next(row for row in self.wanted if row["id"] == "memorial-1932")
+        for where in memorial["where"]:
+            self.assertIn("LVVA", where)
+            self.assertIn("Form. A Sent.", where)
+            self.assertIn("R1876/1A/39922/39922", where)
 
     def test_kaunas_treaty(self):
         treaty = {row["id"]: row for row in self.records}["kaunas-1920"]

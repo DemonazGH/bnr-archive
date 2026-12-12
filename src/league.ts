@@ -90,6 +90,7 @@ function detail(d: Item) {
  <div><dt>${t('Каму', 'Кому')}</dt><dd>${show(d.to)}</dd></div>
  </dl>
  <p>${show(d.summary)}</p>
+ ${d.id === 'presidium-1932' ? `<a class="textlink" href="#zacharka-1932">${t('Чытаць фрагменты і разгледзець карту', 'Прочитать фрагменты и изучить карту')} →</a>` : ''}
  ${d.quote && d.translation ? `<blockquote><p>«${esc(d.quote)}»</p><footer>${t('Пераклад', 'Перевод')} · ${show(d.translation)}</footer></blockquote>` : ''}
  <h3>${t('Што пацвярджаюць крыніцы', 'Что подтверждают источники')}</h3>
  <p>${show(d.evidence)}</p>
@@ -159,7 +160,7 @@ export function renderLeague(view: HTMLElement, params: URLSearchParams) {
  <header class="ln-head"><div><p class="eyebrow"><span class="rule"></span>${t('Дыпламатыя', 'Дипломатия')} · ${years[0]}–${years.at(-1)}</p>
  <h1>${t('БНР і Ліга Нацый', 'БНР и Лига Наций')}</h1></div>
  <div><p>${t('Хто пісаў у Жэневу і што адказала Ліга? Тут сабраныя звароты, праекты, лісты і адказы. Запісы Рады і ўрада БНР можна паглядзець асобна.', 'Кто писал в Женеву и что ответила Лига? Здесь собраны обращения, проекты, письма и ответы. Записи Рады и правительства БНР можно посмотреть отдельно.')}</p>
- <a href="#hymans">${t('Перамовы Хіманса ў 1921 годзе', 'Переговоры Хименса в 1921 году')} →</a> · <a href="#wanted">${t('Шукаем дакументы', 'Ищем документы')} →</a></div></header>
+ <a href="#hymans">${t('Перамовы Хіманса ў 1921 годзе', 'Переговоры Хименса в 1921 году')} →</a> · <a href="#zacharka-1932">${t('Мемарандум Захаркі', 'Меморандум Захарки')} · 1932 →</a> · <a href="#wanted">${t('Шукаем дакументы', 'Ищем документы')} →</a></div></header>
  <div class="ln-bar"><div class="ln-modes" role="group" aria-label="${t('Выгляд', 'Вид')}">${Object.entries(
    modes,
  )

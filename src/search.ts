@@ -37,6 +37,12 @@ function records() {
   const wanted = t('Шукаем дакументы', 'Ищем документы')
   const wantedTerms = 'Шукаем дакументы Ищем документы'
   add('league', t('Звароты ў Лігу Нацый', 'Обращения в Лигу Наций'), story, leagueTerms + ' БНР')
+  add(
+    'zacharka-1932',
+    t('Мемарандум Васіля Захаркі ў Лігу Нацый', 'Меморандум Василия Захарки в Лигу Наций'),
+    story + ' · 1932',
+    leagueTerms + ' R1876/1A/39922/39922 R1876-1A-39922-39922 V. Zacharko Васіль Захарка Василий Захарко мемарандум меморандум Вільня Вильна форма A Form A Sent Женева Прага',
+  )
   add('documents', documents, story, documentTerms)
   add('wanted', wanted, story, wantedTerms)
   async function addCollections() {
