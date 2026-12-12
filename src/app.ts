@@ -1,0 +1,173 @@
+import { t, lang, setLanguage, eventById, personById, registry, legacy, type Language } from './archive'
+import { reading, homeFeatures, prepareCorrection } from './reading'
+import { attachSearch } from './search'
+const get = (selector: string) => document.querySelector<HTMLElement>(selector)!
+const home = get('#home'),
+  view = get('#view'),
+  menu = get('#menuToggle')
+let previous = '',
+  revision = 0,
+  cleanup: (() => void) | void
+const closeMenu = () => {
+  menu.setAttribute('aria-expanded', 'false')
+  get('#mainnav').classList.remove('open')
+}
+function translate(next: Language) {
+  setLanguage(next)
+  document.documentElement.lang = lang
+  document.querySelectorAll<HTMLElement>('[data-ru]').forEach((node) => {
+    node.dataset.be ??= node.textContent!
+    node.textContent = node.dataset[lang]!
+  })
+  document
+    .querySelectorAll<HTMLElement>('[data-lang]')
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)))
+  get('#homeFeatures').innerHTML = homeFeatures()
+}
+function routeHeader(key: string) {
+  const grouping = key.startsWith('event-')
+    ? 'timeline'
+    : key.startsWith('p-')
+      ? 'persons'
+      : key.startsWith('source-')
+        ? 'sources'
+        : /^(r-|issue-|hymans|passport|charters|lesson)/.test(key)
+          ? 'stories'
+          : key
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('#mainnav a')) {
+    if (a.hash === '#' + grouping) a.setAttribute('aria-current', 'page')
+    else a.removeAttribute('aria-current')
+  }
+  const actions = get('.pageActions')
+  actions.hidden = ['home', 'contribute'].includes(key)
+  for (const b of actions.querySelectorAll('button')) b.hidden = key === 'atlas'
+  get('#proposal').setAttribute('href', '#contribute?ref=' + encodeURIComponent(location.hash.slice(1)))
+}
+async function route(keep = false) {
+  const seq = ++revision
+  cleanup?.()
+  cleanup = undefined
+  closeMenu()
+  let [key, query] = (location.hash.slice(1) || 'home').split('?')
+  const params = new URLSearchParams(query)
+  if (/^e-\d+$/.test(key)) {
+    const id = legacy[params.get('v') === '695d21d' ? '695d21d' : 'current'][key.slice(2)]
+    if (id) {
+      key = 'event-' + id
+      history.replaceState(null, '', '#' + key)
+    }
+  }
+  const same = previous === key
+  const switching = !keep && !(same && ['atlas', 'map'].includes(key))
+  previous = key
+  const isHome = key === 'home'
+  view.hidden = isHome
+  home.hidden = !isHome
+  if (!isHome) {
+    const event = eventById.get(key.slice(6)),
+      p = personById.get(key.slice(2))
+    if (key === 'atlas') {
+      const { renderAtlas } = await import('./atlas')
+      if (seq !== revision) return
+      cleanup = renderAtlas(view, lang, params)
+    } else if (key === 'map') {
+      if (!same) view.innerHTML = '<p role="status">' + t('Загрузка карты…', 'Загрузка карты…') + '</p>'
+      const { renderMap } = await import('./map')
+      if (seq !== revision) return
+      cleanup = renderMap(view, lang, params)
+    } else if (key === 'passport' || key === 'hymans') {
+      const stories = await import('./stories')
+      if (seq !== revision) return
+      view.innerHTML = stories[key]()
+    } else if (/^(timeline$|persons$|sources$|source-|event-|p-)/.test(key)) {
+      const { renderPeople, profile, timeline, eventPage, sourcesPage, sourcePage } = await import(
+        './catalog'
+      )
+      if (seq !== revision) return
+      if (key === 'timeline') timeline(view, params)
+      else if (key === 'persons') renderPeople(view, params)
+      else if (key === 'sources') sourcesPage(view, params)
+      else if (key.startsWith('source-') && Object.hasOwn(registry, key.slice(7)))
+        view.innerHTML = sourcePage(key.slice(7))
+      else if (key.startsWith('event-') && event) view.innerHTML = eventPage(event)
+      else if (key.startsWith('p-') && p) view.innerHTML = profile(p)
+      else view.innerHTML = reading(key, params)
+    } else view.innerHTML = reading(key, params)
+  }
+  routeHeader(key)
+  const brand = t('БНР · Лічбавы архіў', 'БНР · Цифровой архив')
+  const title = view.querySelector('h1')?.textContent
+  document.title = isHome || !title ? brand : title + ' — ' + brand
+  if (switching) {
+    window.scrollTo(0, 0)
+    if (seq > 1) get('#content').focus({ preventScroll: true })
+  }
+}
+menu.onclick = () => {
+  const next = menu.getAttribute('aria-expanded') !== 'true'
+  menu.setAttribute('aria-expanded', String(next))
+  get('#mainnav').classList.toggle('open', next)
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+    closeMenu()
+    menu.focus()
+  }
+})
+get('#showFaces').onclick = () => {
+  const on = get('#captions').hidden
+  get('#captions').hidden = !on
+  get('#showFaces').setAttribute('aria-pressed', String(on))
+  get('.shot').classList.toggle('identified', on)
+}
+get('.skip').onclick = (e) => {
+  e.preventDefault()
+  get('#content').focus()
+}
+document.addEventListener('submit', (e) => {
+  const form = e.target as HTMLFormElement
+  if (form.id === 'correction') {
+    e.preventDefault()
+    prepareCorrection(form)
+  }
+})
+document.addEventListener('input', (e) => {
+  if ((e.target as HTMLElement).closest('#correction')) get('#draft').hidden = true
+})
+let toast = 0
+document.addEventListener('click', async (e) => {
+  const target = e.target as HTMLElement
+  if (!target.closest('#menuToggle')) closeMenu()
+  const toggle = target.closest<HTMLElement>('[data-lang]')
+  if (toggle && toggle.dataset.lang !== lang) {
+    translate(toggle.dataset.lang as Language)
+    try {
+      localStorage.setItem('bnr-lang', lang)
+    } catch {}
+    void route(true)
+  }
+  if (target.closest('.print')) window.print()
+  const copy = target.closest<HTMLElement>('.copy')
+  if (copy) {
+    const text =
+      (copy.dataset.cite
+        ? copy.dataset.cite + ' — ' + t('БНР · Лічбавы архіў', 'БНР · Цифровой архив') + ' · '
+        : '') + location.href
+    try {
+      await navigator.clipboard.writeText(text)
+      get('#feedback').textContent = t('Скапіявана', 'Скопировано')
+      window.clearTimeout(toast)
+      toast = window.setTimeout(() => (get('#feedback').textContent = ''), 2500)
+    } catch {
+      window.prompt(t('Скапіяваць', 'Скопировать'), text)
+    }
+  }
+})
+let initial: Language = 'be'
+try {
+  if (localStorage.getItem('bnr-lang') === 'ru') initial = 'ru'
+} catch {}
+translate(initial)
+attachSearch()
+window.addEventListener('hashchange', () => void route())
+void route()

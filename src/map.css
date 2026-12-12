@@ -1,0 +1,272 @@
+.bm-map {
+  container: bnr-map / inline-size;
+  padding-block: 1.8rem 2.8rem;
+  --bm-tint: color-mix(in srgb, var(--red) 7%, var(--bg));
+  --bm-sea: color-mix(in srgb, #6d9fac 27%, var(--bg));
+  --bm-bank: color-mix(in srgb, #6d9fac 70%, var(--bg));
+  --bm-earth: color-mix(in srgb, #c3ad76 12%, var(--bg));
+}
+.bm-map h1 {
+  margin: 0;
+  font: 600 clamp(2rem, 4.3cqi, 3.8rem) / 1.16 var(--serif);
+  letter-spacing: -0.03em;
+}
+.bm-map .bm-intro {
+  max-width: 65ch;
+  margin: 0.8rem 0 1.6rem;
+  color: var(--mute);
+}
+.bm-periods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+.bm-map .bm-periods a {
+  display: flex;
+  flex-direction: column;
+  padding: 0.8rem 1rem 0.9rem;
+  gap: 0.25rem;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  border-bottom: 3px solid transparent;
+}
+.bm-periods strong {
+  font: 600 clamp(1rem, 2cqi, 1.35rem) / 1.35 var(--serif);
+}
+.bm-periods a + a {
+  border-left: 1px solid var(--line);
+}
+.bm-map .bm-periods a:hover,
+.bm-map .bm-periods [aria-current] {
+  background: var(--bm-tint);
+  color: var(--red);
+}
+.bm-map .bm-periods [aria-current] {
+  border-bottom-color: currentColor;
+}
+.bm-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 3cqi, 2rem);
+  margin-top: 1.6rem;
+}
+.bm-map figure {
+  margin: 0;
+}
+.bm-chart {
+  background: var(--bm-sea);
+  aspect-ratio: 960/620;
+  overflow: hidden;
+}
+.bm-chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bm-land {
+  fill: var(--bm-earth);
+  stroke: var(--bm-bank);
+  stroke-width: 0.8;
+}
+.bm-lakes {
+  fill: var(--bm-sea);
+  stroke: var(--bm-bank);
+  stroke-width: 0.5;
+}
+.bm-rivers {
+  fill: none;
+  stroke: var(--bm-bank);
+  stroke-width: 0.8;
+}
+.bm-grid {
+  stroke: var(--ink);
+  stroke-width: 0.6;
+  stroke-opacity: 0.13;
+  fill: none;
+}
+.bm-route {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+}
+.bm-leader {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.55;
+  stroke-width: 0.9;
+}
+.bm-dot {
+  stroke: var(--bg);
+  stroke-width: 1.5;
+  fill: var(--ink);
+}
+.bm-halo {
+  fill: var(--bm-tint);
+  stroke: var(--red);
+  stroke-width: 1.5;
+}
+.bm-pin:is([aria-current], :hover, :focus-visible) .bm-dot {
+  fill: var(--red);
+}
+.bm-label rect {
+  fill: var(--bg);
+  fill-opacity: 0.89;
+}
+.bm-label text {
+  font-family: Georgia, serif;
+  font-weight: bold;
+  fill: var(--ink);
+}
+.bm-label:is([aria-current], :hover, :focus-visible) rect {
+  fill: var(--red);
+  fill-opacity: 1;
+}
+.bm-label:is([aria-current], :hover, :focus-visible) text {
+  fill: var(--bg);
+}
+.bm-map figcaption {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.75rem 0;
+  color: var(--mute);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.bm-map figcaption a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.bm-map figcaption .bm-journey {
+  width: fit-content;
+  color: var(--red);
+  font-size: 0.92rem;
+  font-weight: 550;
+  margin-bottom: 0.3rem;
+}
+.bm-journey::before {
+  content: '';
+  display: inline-block;
+  width: 1.6em;
+  border-top: 2px dashed;
+  margin-right: 0.6em;
+  vertical-align: middle;
+}
+.bm-map .bm-notes label,
+.bm-map .bm-date {
+  display: block;
+  color: var(--mute);
+  font-size: 0.82rem;
+  margin-bottom: 0.3rem;
+}
+.bm-map select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.bm-notes h2 {
+  margin: 1rem 0 0.4rem;
+  font: 600 clamp(1.5rem, 2.7cqi, 2rem) / 1.35 var(--serif);
+}
+.bm-notes h2 small {
+  font:
+    400 0.9rem/1.35 system-ui,
+    sans-serif;
+  color: var(--mute);
+}
+.bm-notes ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bm-notes li {
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+.bm-notes a {
+  text-underline-offset: 0.22em;
+}
+.bm-map .bm-event {
+  display: block;
+  font-weight: 550;
+  line-height: 1.4;
+  color: var(--ink);
+  text-decoration-color: var(--line);
+}
+.bm-map .bm-event:hover,
+.bm-map .bm-people a {
+  color: var(--red);
+  text-decoration-color: currentColor;
+}
+.bm-people {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin-top: 0.4rem;
+}
+.bm-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  margin-top: 0.6rem;
+}
+.bm-map :is(a, select):focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+@container bnr-map (max-width: 810px) {
+  .bm-layout {
+    grid-template-columns: 1fr;
+    margin-top: 1rem;
+    gap: 0.4rem;
+  }
+  .bm-chart {
+    aspect-ratio: 1.32;
+  }
+  .bm-map .bm-periods a {
+    padding: 0.65rem;
+    font-size: 0.8rem;
+  }
+}
+@container bnr-map (max-width: 590px) {
+  .bm-periods {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bm-map .bm-periods a:nth-child(3) {
+    border-left: none;
+  }
+  .bm-map .bm-periods a:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .bm-map .bm-periods a {
+    padding: 0.55rem 0.5rem;
+    font-size: 0.78rem;
+  }
+  .bm-map .bm-intro {
+    margin-bottom: 1rem;
+  }
+}
+@media print {
+  .bm-map {
+    print-color-adjust: exact;
+  }
+  .bm-map .bm-periods a:not([aria-current]),
+  .bm-notes :is(select, label) {
+    display: none;
+  }
+  .bm-map .bm-periods {
+    display: block;
+  }
+  .bm-map figure,
+  .bm-notes li {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,65 @@
+"""Verify geospatial and editorial links without network access."""
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+
+def load(name):
+    return json.loads((Path(__file__).resolve().parents[1] / "data" / f"{name}.json").read_text(encoding="utf-8"))
+
+
+class MapTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        data = load("locations")
+        cls.periods = data["periods"]
+        cls.places = data["places"]
+        cls.episodes = data["episodes"]
+        cls.events = {row["id"]: row for row in load("events")}
+
+    def test_map_links(self):
+        profiles = {row["id"] for row in load("persons")}
+        sources = set(load("sources"))
+        mapped = set()
+        for item in self.episodes:
+            city, code = item["city"], item["event"]
+            self.assertIn(city, self.places)
+            self.assertNotIn((city, code), mapped)
+            mapped.add((city, code))
+            event = self.events[code]
+            self.assertEqual(sum(p["from"] <= event["y"] <= p["to"] for p in self.periods), 1)
+            self.assertTrue(item["be"] and item["ru"])
+            codes = set(re.findall(r"\bS\d+[a-z]?\b", event["s"]))
+            self.assertTrue(codes and codes <= sources, item)
+            mentions = {m["id"] for m in event["mentions"]}
+            self.assertLessEqual(set(item.get("people", [])), mentions & profiles, item)
+        self.assertEqual(set(self.places), {city for city, code in mapped})
+
+    def test_periods_and_documented_routes(self):
+        for p in self.periods:
+            points = {(item["city"], item["event"]) for item in self.episodes
+                      if p["from"] <= self.events[item["event"]]["y"] <= p["to"]}
+            self.assertIn(p["city"], {city for city, code in points})
+            if "route" in p:
+                for city in p["route"]["cities"]:
+                    self.assertIn((city, p["route"]["event"]), points)
+        for key, place in self.places.items():
+            self.assertRegex(key, r"^[a-z-]+$")
+            self.assertTrue(place["be"] and place["ru"])
+            lon, lat = place["point"]
+            self.assertTrue(-28 < lon < 74 and 25 < lat < 78)
+
+    def test_offline_geometry(self):
+        layers = load("europe")
+        for key in ("land", "lakes"):
+            self.assertEqual(layers[key]["type"], "MultiPolygon")
+            for polygon in layers[key]["coordinates"]:
+                outer = polygon[0]
+                self.assertEqual(outer[0], outer[-1])
+                signed_area = sum(x * v - y * u for (x, y), (u, v) in zip(outer, outer[1:]))
+                self.assertLess(signed_area, 0)
+        self.assertEqual(layers["rivers"]["type"], "MultiLineString")
+        for line in layers["rivers"]["coordinates"]:
+            self.assertGreater(len({tuple(pt) for pt in line}), 1)

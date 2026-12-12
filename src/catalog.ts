@@ -1,0 +1,410 @@
+import {
+  t,
+  lang,
+  name,
+  field,
+  people,
+  events,
+  byYear,
+  labels,
+  topics,
+  sourceCodes,
+  sourceLink,
+  empty,
+  navTitle,
+  row,
+  type Entry,
+  type Person,
+  related,
+  normalize,
+  esc,
+  excerpt,
+  registry,
+  prose,
+  itemLink,
+  reply,
+  date,
+  badge,
+  inline,
+  legacy,
+  eventById,
+  eventTitle,
+} from './archive'
+import atlas from '../data/atlas.json'
+import relationships from '../data/relationships.json'
+import papers from '../data/essays.json'
+import passport from '../data/passport.json'
+import hymans from '../data/hymans.json'
+
+const count = (n: number, total: number) => t('Паказана ', 'Показано ') + n + t(' з ', ' из ') + total
+const wideSearch = (s: string, q: string) =>
+  normalize(q)
+    .split(/\s+/)
+    .every((w) => normalize(s).includes(w))
+function options(choices: string[][], value: string) {
+  return choices
+    .map(([k, label]) => `<option value="${esc(k)}" ${k === value ? 'selected' : ''}>${esc(label)}</option>`)
+    .join('')
+}
+function filter(key: string, title: string, pairs: string[][], params: URLSearchParams) {
+  return `<label>${title}<select name="${key}">${options([['', t('Усе', 'Все')], ...pairs], params.get(key) || '')}</select></label>`
+}
+const sbox = (title: string, p: URLSearchParams) =>
+  `<label class="sbox">${t('Пошук', 'Поиск')}<input type="search" name="q" placeholder="${title}" value="${esc(p.get('q'))}"></label>`
+function collection(
+  root: HTMLElement,
+  route: string,
+  head: string,
+  controls: string,
+  render: (p: URLSearchParams) => [string, string],
+) {
+  root.innerHTML =
+    head +
+    `<form class="filters">${controls}<button class="clear" type="reset">${t('Скінуць', 'Сбросить')}</button></form>
+ <p class="hint" role="status" id="listCount"></p><div id="listBody"></div>`
+  const form = root.querySelector('form')!
+  function refresh() {
+    const params = new URLSearchParams()
+    new FormData(form).forEach((value, k) => {
+      if (value) params.set(k, String(value))
+    })
+    const [html, status] = render(params)
+    root.querySelector('#listCount')!.textContent = status
+    root.querySelector('#listBody')!.innerHTML = html || empty()
+    history.replaceState(null, '', '#' + route + (params.size ? '?' + params : ''))
+  }
+  form.oninput = refresh
+  form.onsubmit = (e) => {
+    e.preventDefault()
+    refresh()
+  }
+  form.onreset = (e) => {
+    e.preventDefault()
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input,select').forEach((el) => {
+      el.value = ''
+    })
+    refresh()
+  }
+  refresh()
+}
+export function timeline(root: HTMLElement, p: URLSearchParams) {
+  const head =
+    navTitle(t('Храналогія', 'Хронология'), '1917 — 1970') +
+    `<div class="actions"><a class="textlink" href="#atlas?view=leadership">${t('Параўнаць Раду і ўрады', 'Сравнить Раду и правительства')} →</a><a href="#map" class="textlink">${t('Адкрыць карту', 'Открыть карту')} ↗</a></div>`
+  collection(
+    root,
+    'timeline',
+    head,
+    sbox(t('Падзея, імя або горад', 'Событие, имя или город'), p) +
+      filter(
+        'year',
+        t('Год', 'Год'),
+        byYear.map((y) => [String(y), String(y)]),
+        p,
+      ) +
+      filter(
+        'topic',
+        t('Тэма', 'Тема'),
+        Object.entries(topics).map(([k, v]) => [k, t(...v)]),
+        p,
+      ) +
+      filter(
+        'rating',
+        t('Ацэнка ў запісе', 'Оценка в записи'),
+        Object.entries(labels).map(([, v]) => [v[2], t(v[0], v[1])]),
+        p,
+      ),
+    (params) => {
+      const year = params.get('year'),
+        topic = params.get('topic'),
+        rating = params.get('rating')
+      const filtered = events.filter(
+        (e) =>
+          (!year || String(e.y) === year) &&
+          (!topic || topic === e.c) &&
+          (!rating || e.ratings.some((r) => labels[r][2] === rating)) &&
+          wideSearch([e.id, e.d, e.dB, e.e, e.eB, e.y, e.s].join(' '), params.get('q') || ''),
+      )
+      return [
+        byYear
+          .map((y) => {
+            const same = filtered.filter((e) => e.y === y)
+            return same.length
+              ? `<section class="year"><h2>${y}</h2><div>${same.map((e) => row(e)).join('')}</div></section>`
+              : ''
+          })
+          .join(''),
+        count(filtered.length, events.length),
+      ]
+    },
+  )
+}
+const orgNames: Record<string, [string, string]> = {
+  lead: ['Рада і ўрады', 'Рада и правительства'],
+  exec: ['Выканаўцы даручэнняў', 'Исполнители поручений'],
+  ally: ['Саюзнікі', 'Союзники'],
+  other: ['Іншыя сувязі', 'Другие связи'],
+}
+function roles(p: Person) {
+  const result: string[] = []
+  if (/член (органа БНР|правительства)/.test(p.роли_в_БНР)) result.push('lead')
+  if (/исполнит/.test(p.роли_в_БНР)) result.push('exec')
+  if (/союзник/.test(p.роли_в_БНР)) result.push('ally')
+  return result.length ? result : ['other']
+}
+// Filters describe what a record contains. A place of death cannot establish exile.
+function fate(p: Person, filter: string) {
+  if (filter === 'rep') return !!p.репрессии_и_следственные_дела
+  if (filter === 'emi') return /эмиграц/i.test(JSON.stringify(p))
+  if (filter === 'after') return !!p.судьба_после_1945
+  return true
+}
+const country: Record<string, string> = {
+  Литва: 'Літва',
+  Польша: 'Польшча',
+  Германия: 'Германія',
+  Латвия: 'Латвія',
+  Чехословакия: 'Чэхаславакія',
+  Франция: 'Францыя',
+  США: 'ЗША',
+  Россия: 'Расія',
+  Эстония: 'Эстонія',
+  Финляндия: 'Фінляндыя',
+  Украина: 'Украіна',
+  Швейцария: 'Швейцарыя',
+  Канада: 'Канада',
+  Турция: 'Турцыя',
+  Болгария: 'Балгарыя',
+  Югославия: 'Югаславія',
+  Великобритания: 'Вялікабрытанія',
+  Бельгия: 'Бельгія',
+  Австралия: 'Аўстралія',
+  Дания: 'Данія',
+  Австрия: 'Аўстрыя',
+  Венгрия: 'Венгрыя',
+  Италия: 'Італія',
+  СССР: 'СССР',
+}
+const countryName = (x: string) => t(country[x] || x, x)
+const years = (p: Person) => (p.год_рождения || '?') + '–' + (p.год_смерти || '?')
+function activity(p: Person) {
+  const raw = p.годы_активности
+  if (!raw) return ''
+  const span = /^(\d{4})(?:-(\d{4}))?$/.exec(raw)
+  const [from, to] = span ? [Number(span[1]), Number(span[2] || span[1])] : [0, 0]
+  const mark =
+    from >= 1900 && to <= 1980 && from <= to
+      ? '<i aria-hidden="true" style="--from:' +
+        ((from - 1900) / 81) * 100 +
+        '%;--span:' +
+        ((to - from + 1) / 81) * 100 +
+        '%"></i><small aria-hidden="true">1900<span>1980</span></small>'
+      : ''
+  return (
+    '<span class="activity">' +
+    t('Актыўнасць', 'Активность') +
+    ' · ' +
+    esc(field(p, 'годы_активности').replace(/(\d)-(\d)/, '$1–$2')) +
+    mark +
+    '</span>'
+  )
+}
+const countries = [...new Set(people.flatMap((p) => p.страны_деятельности.split('|').filter(Boolean)))].sort()
+export function renderPeople(root: HTMLElement, p: URLSearchParams) {
+  const all = people.map((person) => ({ person, blob: JSON.stringify(person) }))
+  collection(
+    root,
+    'persons',
+    navTitle(t('Асобы', 'Люди'), t('Біяграфічны паказальнік', 'Биографический указатель')),
+    sbox(t('Прозвішча, пасада, горад', 'Фамилия, должность, город'), p) +
+      filter(
+        'role',
+        t('Роля', 'Роль'),
+        Object.entries(orgNames).map(([k, v]) => [k, t(...v)]),
+        p,
+      ) +
+      filter(
+        'country',
+        t('Краіна', 'Страна'),
+        countries.map((c) => [c, countryName(c)]),
+        p,
+      ) +
+      filter(
+        'fate',
+        t('У картцы', 'В карточке'),
+        [
+          ['rep', t('Рэпрэсіі і следчыя справы', 'Репрессии и следственные дела')],
+          ['emi', t('Згадка пра эміграцыю', 'Упоминание эмиграции')],
+          ['after', t('Звесткі пасля 1945', 'Сведения после 1945')],
+        ],
+        p,
+      ),
+    (params) => {
+      const c = params.get('country'),
+        r = params.get('role'),
+        f = params.get('fate')
+      const found = all.filter(
+        ({ person: a, blob }) =>
+          (!c || a.страны_деятельности.split('|').includes(c)) &&
+          (!r || roles(a).includes(r)) &&
+          (!f || fate(a, f)) &&
+          wideSearch(blob, params.get('q') || ''),
+      )
+      return [
+        found.length
+          ? `<div class="people">${found
+              .map(
+                ({
+                  person: a,
+                }) => `<a class="profile" href="#p-${a.id}"><span class="code">${a.id} · ${esc(years(a))}</span>
+    <h2>${esc(name(a))}</h2><span class="mute">${esc(name(a, lang === 'be' ? 'ru' : 'be'))}</span>
+    <p>${esc((field(a, 'органы_и_должности') || field(a, 'роли_в_БНР')).split('|')[0])}</p>
+    ${activity(a)}<span>${badge(a.достоверность)}</span></a>`,
+              )
+              .join('')}</div>`
+          : '',
+        count(found.length, people.length),
+      ]
+    },
+  )
+}
+const titleFields: [string, string, string][] = [
+  ['место_рождения', 'Месца нараджэння', 'Место рождения'],
+  ['место_смерти', 'Месца смерці', 'Место смерти'],
+  ['причина_смерти', 'Прычына смерці', 'Причина смерти'],
+  ['место_захоронения', 'Месца пахавання', 'Место захоронения'],
+  ['роли_в_БНР', 'Роля ў БНР', 'Роль в БНР'],
+  ['органы_и_должности', 'Пасады', 'Должности'],
+  ['годы_активности', 'Гады актыўнасці', 'Годы активности'],
+  ['страны_деятельности', 'Краіны', 'Страны'],
+  ['военная_роль', 'Вайсковая роля', 'Военная роль'],
+  ['репрессии_и_следственные_дела', 'Рэпрэсіі', 'Репрессии'],
+  ['судьба_после_1945', 'Пасля 1945', 'После 1945'],
+  ['варианты_написания', 'Варыянты імя', 'Варианты имени'],
+  ['псевдонимы', 'Псеўданімы', 'Псевдонимы'],
+]
+export function profile(p: Person) {
+  const bio = lang === 'be' && p.bioB ? p.bioB : p.bio,
+    card = lang === 'be' && p.cardB ? p.cardB : p.card
+  const places = field(p, 'города_проживания_по_годам').split('|').filter(Boolean)
+  const terms = titleFields
+    .map(([key, be, ru]) => {
+      const val = field(p, key)
+      return val
+        ? `<dt>${t(be, ru)}</dt><dd>${val
+            .split('|')
+            .map((v) => esc(key === 'страны_деятельности' ? countryName(v) : v))
+            .join('<br>')}</dd>`
+        : ''
+    })
+    .join('')
+  const group = related(p.id)
+  const details = bio
+    ? prose(bio.b)
+    : card
+      ? card
+          .slice(1)
+          .map((x, i) =>
+            x
+              ? `<p><b>${t(['Сувязь з БНР', 'Функцыі', 'Даты', 'Ацэнка і крыніцы'][i], ['Связь с БНР', 'Функции', 'Даты', 'Оценка и источники'][i])}</b> · ${inline(x)}</p>`
+              : '',
+          )
+          .join('')
+      : ''
+  const panel = atlas.periods
+    .filter((s) => s.people.includes(p.id))
+    .map((s) => `<a class="textlink" href="#atlas?era=${s.id}&person=${p.id}">${s.year} →</a>`)
+    .join(' ')
+  return `<a class="back" href="#persons">← ${t('Усе асобы', 'Все люди')}</a>
+ ${navTitle(name(p), p.id + ' · ' + years(p))}
+ <p class="lede">${esc(name(p, lang === 'be' ? 'ru' : 'be'))} · ${badge(p.достоверность)}</p>
+ ${panel ? `<div class="actions"><b>${t('Сувязі', 'Связи')}</b> ${panel}</div>` : ''}
+ ${places.length ? `<ol class="route">${places.map((s) => '<li>' + esc(s) + '</li>').join('')}</ol>` : ''}
+ <div class="columns"><div class="prose">${details ? `<h2>${bio ? t('Біяграфія', 'Биография') : t('Кароткая картка', 'Краткая карточка')}</h2>${details}` : ''}
+ ${group.length ? `<h2>${t('Згадкі ў храналогіі', 'Упоминания в хронологии')}</h2><ul class="related">${group.map(itemLink).join('')}</ul>` : ''}
+ ${reply(name(p) + ' · ' + p.id)}</div>
+ <aside><dl class="facts">${terms}<dt>${t('Крыніцы', 'Источники')}</dt><dd>${p.ключевые_источники.split('|').map(sourceLink).join(' ')}</dd></dl></aside></div>`
+}
+const evidenceLabels: Record<string, [string, string]> = {
+  published_text: ['Апублікаваны тэкст', 'Опубликованный текст'],
+  published_excerpt: ['Апублікаваны ўрывак', 'Опубликованный фрагмент'],
+  study: ['Даследаванне', 'Исследование'],
+  chronology: ['Паслядоўнасць падзей', 'Последовательность событий'],
+}
+function citation(ref: { id: string; page?: number; end_page?: number; points?: string }) {
+  const page = ref.page ? ', с. ' + ref.page + (ref.end_page ? '–' + ref.end_page : '') : ''
+  const points = ref.points ? ', п. ' + esc(ref.points) : ''
+  return `<span>${sourceLink(ref.id)}${page}${points}</span>`
+}
+function relatedEvents(id: string) {
+  // One assertion with two reading directions. An incoming link never reverses the claim.
+  return relationships
+    .filter((r) => r.subject === id || r.object === id)
+    .map((r) => {
+      const forward = r.subject === id
+      const target = eventById.get(forward ? r.object : r.subject)!
+      const label = (forward ? r.label : r.reverse)[lang]
+      const note =
+        r.evidence === 'published_excerpt' && !r.original_checked
+          ? t(' · без зверкі з арыгіналам', ' · без сверки с оригиналом')
+          : ''
+      return `<p data-relationship="${r.id}"><a href="#event-${target.id}">${esc(label)} · ${esc(date(target))}</a>
+    <span class="meta"><span>${t(...evidenceLabels[r.evidence])}${note}</span>${r.sources.map(citation).join(' ')}</span></p>`
+    })
+    .join('')
+}
+export function eventPage(e: Entry) {
+  const aid = atlas.periods
+    .flatMap<{ id: string; event: string | null }>((s) => s.episodes)
+    .find((ep) => ep.event === e.id)
+  const nearby = relatedEvents(e.id)
+  const idx = Object.keys(legacy.current).find((k) => legacy.current[k] === e.id)
+  const other = idx && legacy['695d21d'][idx]
+  return `<a class="back" href="#timeline?year=${e.y}">← ${t('Храналогія', 'Хронология')} · ${e.y}</a>
+ ${navTitle(date(e), e.id + ' · ' + t(...topics[e.c]))}
+ <div class="document">${row(e, true)}
+ ${aid ? `<a class="textlink" href="#atlas?episode=${aid.id}">${t('Ролі ўдзельнікаў', 'Роли участников')} ↗</a>` : ''}
+ ${nearby ? `<h2>${t('Сувязі падзей', 'Связанные события')}</h2>${nearby}` : ''}
+ ${e.id === 'E010' ? `<a class="textlink" href="#charters">${t('Паглядзець грамату', 'Посмотреть грамоту')} →</a>` : ''}
+ ${e.id === 'E069' ? `<a class="textlink" href="#hymans">${t('Перамовы 1921', 'Переговоры 1921')} →</a>` : ''}
+ ${reply(date(e) + ' · ' + eventTitle(e) + ' · ' + e.id + ' · ' + e.s)}
+ ${other && other !== e.id ? `<details><summary>${t('Спасылка са старой версіі?', 'Ссылка из старой версии?')}</summary><p>${t('8 снежня 2026 года адрас', '8 декабря 2026 года адрес')} #e-${idx} ${t('вёў да іншага запісу', 'вёл к другой записи')}.</p><ul class="related">${itemLink(eventById.get(other)!)}</ul></details>` : ''}</div>`
+}
+const srcUsage = (id: string) => events.filter((e) => sourceCodes(e.s).includes(id))
+export function sourcesPage(root: HTMLElement, p: URLSearchParams) {
+  const all = Object.entries(registry)
+  collection(
+    root,
+    'sources',
+    navTitle(t('Крыніцы', 'Источники'), t('Бібліяграфія і архівы', 'Библиография и архивы')),
+    sbox(t('Код, аўтар, выданне', 'Код, автор, издание'), p),
+    (params) => {
+      const result = all.filter(([k, v]) => wideSearch(k + ' ' + v.t + ' ' + v.l, params.get('q') || ''))
+      return [
+        result
+          .map(
+            ([k, v]) =>
+              `<a class="source" href="#source-${k}"><strong>${k}</strong><span>${esc(excerpt(v.t.replace(/https?:\/\/\S+/g, ''), 184) || v.t)}<small>${esc(v.l)}</small></span><i>↗</i></a>`,
+          )
+          .join(''),
+        count(result.length, all.length),
+      ]
+    },
+  )
+}
+export function sourcePage(id: string) {
+  const source = registry[id],
+    matches = srcUsage(id)
+  const linked = people.filter((p) => sourceCodes(JSON.stringify(p)).includes(id))
+  const other = [
+    ['passport', passport, t('Пашпарт БНР', 'Паспорт БНР')],
+    ['hymans', hymans, t('Перамовы 1921', 'Переговоры 1921')],
+    ['r-1', papers, t('Гісторыя', 'История')],
+  ].filter(([, obj]) => sourceCodes(JSON.stringify(obj)).includes(id))
+  return `<a class="back" href="#sources">← ${t('Усе крыніцы', 'Все источники')}</a>
+ ${navTitle(id, source.l || t('Крыніца', 'Источник'))}
+ <div class="document"><p class="lede">${inline(source.t)}</p>${reply(id + ' · ' + source.t)}
+ ${matches.length ? `<h2>${t('Падзеі', 'События')}</h2><ul class="related">${matches.map(itemLink).join('')}</ul>` : ''}
+ ${linked.length ? `<h2>${t('Асобы', 'Люди')}</h2><div class="actions">${linked.map((p) => `<a class="pl" href="#p-${p.id}">${esc(name(p))}</a>`).join('')}</div>` : ''}
+ ${other.length ? `<h2>${t('Матэрыялы', 'Материалы')}</h2><div class="actions">${other.map(([route, , title]) => `<a class="pl" href="#${route}">${title}</a>`).join('')}</div>` : ''}</div>`
+}

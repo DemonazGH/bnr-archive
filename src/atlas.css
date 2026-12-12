@@ -1,0 +1,628 @@
+/* Relationships are ordinary navigable links. The curves are a redundant visual layer. */
+.ba-atlas {
+  container: bnr-atlas / inline-size;
+  color: var(--ink);
+  padding-block: 1.8rem 2.8rem;
+  --ba-tint: color-mix(in srgb, var(--red) 7%, var(--bg));
+  --ba-thread: color-mix(in srgb, var(--ink) 24%, var(--bg));
+}
+.ba-atlas a {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.ba-atlas a:hover {
+  text-decoration-thickness: 2px;
+}
+.ba-atlas :is(a, button, select, summary):focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+  z-index: 1;
+}
+.ba-heading,
+.ba-actions,
+.ba-legend,
+.ba-views {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ba-heading {
+  gap: 1rem;
+  justify-content: space-between;
+  margin-block-end: 1.6rem;
+}
+.ba-heading h1 {
+  margin: 0;
+  font: 600 clamp(2rem, 4.3cqi, 3.8rem) / 1.16 var(--serif);
+  letter-spacing: -0.03em;
+}
+.ba-views {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  width: fit-content;
+}
+.ba-atlas .ba-views a,
+.ba-actions button,
+.ba-atlas a.ba-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.62rem 0.95rem;
+  color: var(--ink);
+  line-height: 1.35;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+.ba-views a:hover,
+.ba-actions button:hover,
+.ba-periods a:hover {
+  background: var(--ba-tint);
+}
+.ba-atlas .ba-views [aria-current] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.ba-periods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+.ba-atlas .ba-periods a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.8rem 1rem 0.9rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.ba-periods a + a {
+  border-left: 1px solid var(--line);
+}
+.ba-periods b {
+  font: 600 clamp(1.16rem, 2cqi, 1.56rem) / 1.2 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+.ba-atlas .ba-periods a[aria-current] {
+  background: var(--ba-tint);
+  color: var(--red);
+  box-shadow: inset 0 -3px var(--red);
+}
+.ba-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+  gap: clamp(1.4rem, 3cqi, 3rem);
+  margin-block: 1.7rem 0;
+}
+.ba-layout section {
+  min-width: 0;
+}
+.ba-atlas .ba-label,
+.ba-legend,
+.ba-date,
+.ba-field {
+  margin: 0;
+  color: var(--mute);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+.ba-atlas .ba-label {
+  margin-block-end: 0.8rem;
+}
+.ba-comparison {
+  display: flex;
+  gap: 1rem;
+  min-block-size: 4.5rem;
+  flex-wrap: wrap;
+}
+.ba-comparison label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 550;
+  line-height: 1.3;
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+.ba-comparison select {
+  display: block;
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.52rem 0.7rem;
+  margin: 0;
+  border: 1px solid var(--ba-thread);
+  border-radius: 3px;
+  color: var(--ink);
+  background-color: var(--bg);
+  font: 400 1rem/1.3 var(--serif);
+}
+.ba-legend {
+  justify-content: space-between;
+  margin: 1.35rem 0 0.4rem;
+  border-top: 1px solid var(--line);
+  padding-block-start: 0.8rem;
+}
+.ba-diagram {
+  display: grid;
+  position: relative;
+  grid-template-columns: 33% 30% 37%;
+  isolation: isolate;
+}
+.ba-atlas svg.ba-lines {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.ba-lines path {
+  stroke: currentColor;
+  fill: none;
+}
+.ba-lines circle {
+  fill: currentColor;
+}
+.ba-lines .ba-dim {
+  color: var(--ba-thread);
+  stroke-width: 1.1;
+}
+.ba-lines .ba-lit {
+  color: var(--red);
+  stroke-width: 2.25;
+}
+.ba-actors,
+.ba-episodes {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 0.3rem;
+}
+.ba-episodes {
+  grid-column: 3;
+}
+.ba-atlas a.ba-node {
+  display: flex;
+  flex-flow: column nowrap;
+  justify-content: center;
+  row-gap: 0.18rem;
+  color: var(--ink);
+  min-height: 3.34rem;
+  padding: 0.42rem 0.65rem;
+  line-height: 1.25;
+  text-decoration: none;
+  position: relative;
+  overflow-wrap: anywhere;
+  border-radius: 0;
+}
+.ba-node strong {
+  font: 500 clamp(1rem, 1.5cqi, 1.125rem) / 1.35 var(--serif);
+}
+.ba-node small {
+  font-size: 0.8rem;
+  color: var(--mute);
+  line-height: 1.35;
+}
+.ba-atlas .ba-episodes .ba-node {
+  border-block-start: 1px solid var(--line);
+  padding: 0.65rem 0.78rem;
+}
+.ba-atlas .ba-episodes .ba-node small:first-child {
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+}
+.ba-atlas .ba-node:hover {
+  background: var(--soft);
+}
+.ba-atlas .ba-node.ba-linked {
+  color: var(--red);
+}
+.ba-atlas .ba-node.ba-linked strong,
+.ba-atlas .ba-node[aria-current] strong,
+.ba-atlas .ba-node.ba-pair strong {
+  font-weight: 650;
+}
+.ba-atlas .ba-node[aria-current],
+.ba-atlas .ba-node.ba-pair {
+  background: var(--ba-tint);
+  box-shadow: inset 3px 0 var(--red);
+}
+.ba-atlas .ba-node[aria-current] {
+  color: var(--red);
+}
+.ba-atlas .ba-note {
+  font-size: 0.9rem;
+  color: var(--mute);
+  line-height: 1.55;
+  margin: 1rem 0;
+  max-width: 76ch;
+}
+.ba-detail {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: clamp(1.2rem, 2.5cqi, 2rem);
+}
+.ba-detail h3 {
+  margin: 0.3rem 0 1rem;
+  font: 600 clamp(1.2rem, 2.1cqi, 1.65rem) / 1.35 var(--serif);
+}
+.ba-detail h3 a,
+.ba-detail h4 a {
+  color: var(--ink);
+  text-decoration-color: var(--ba-thread);
+}
+.ba-detail h3 a:hover,
+.ba-detail h4 a:hover {
+  text-decoration-color: var(--red);
+}
+.ba-atlas .ba-entry {
+  padding-block: 1rem 0.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.ba-entry h4 {
+  margin: 0 0 0.25rem;
+  font: 550 1.08rem/1.35 var(--serif);
+}
+.ba-entry p,
+.ba-citation p {
+  margin: 0.5rem 0;
+}
+.ba-entry ul {
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+.ba-entry li {
+  margin: 0.4rem 0;
+}
+.ba-entry > a {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+.ba-entry .ba-evidence {
+  color: var(--mute);
+  font-size: 0.86rem;
+  background: transparent;
+  padding: 0;
+  border: none;
+  margin: 0;
+}
+.ba-evidence summary {
+  font-weight: 550;
+  padding: 0.52rem 0;
+  cursor: pointer;
+  color: var(--ink);
+  min-height: 40px;
+}
+.ba-evidence summary::marker {
+  color: var(--red);
+}
+.ba-evidence a {
+  display: inline-block;
+  min-height: 24px;
+}
+.ba-citation {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  background: var(--ba-tint);
+  border-left: 3px solid var(--red);
+  font-size: 0.93rem;
+}
+.ba-citation p {
+  margin-bottom: 0;
+}
+.ba-citation > a {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ba-actions {
+  border-top: 1px solid var(--line);
+  gap: 0.75rem;
+  padding-top: 1rem;
+  margin-top: 1.4rem;
+}
+.ba-actions button,
+.ba-atlas a.ba-save {
+  cursor: pointer;
+  border: 1px solid var(--ba-thread);
+  background: var(--bg);
+  border-radius: 3px;
+}
+.ba-atlas a.ba-save {
+  color: var(--bg);
+  background: var(--ink);
+}
+.ba-atlas a.ba-save:hover {
+  background: var(--red);
+}
+.ba-lesson {
+  max-width: 76ch;
+  overflow-wrap: anywhere;
+}
+.ba-lesson .ba-question {
+  background: var(--soft);
+  border-inline-start: 3px solid var(--red);
+  padding: 1rem;
+}
+.ba-lesson :is(ol, ul) {
+  padding-inline-start: 1.55rem;
+  margin-block: 1rem;
+}
+.ba-lesson li {
+  margin-block: 0.45rem;
+  break-inside: avoid;
+}
+.ba-lesson h3 {
+  margin-top: 1.4rem;
+}
+.ba-lesson ol,
+.ba-credit {
+  font-size: 0.9rem;
+  color: var(--mute);
+}
+.ba-credit {
+  border-top: 1px solid var(--line);
+  padding-block-start: 0.8rem;
+}
+.ba-status {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.ba-atlas .ba-offices {
+  text-align: left;
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+.ba-offices caption {
+  font: 550 1.35rem/1.4 var(--serif);
+  text-align: left;
+  padding: 1rem 0;
+  color: var(--ink);
+}
+.ba-offices th,
+.ba-offices td {
+  border: none;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+  text-align: left;
+  padding: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.ba-offices th {
+  font-weight: 600;
+}
+.ba-offices th:first-child {
+  width: 20%;
+}
+.ba-offices thead th {
+  font-size: 0.85rem;
+  background: var(--soft);
+}
+.ba-offices th:last-child {
+  width: 30%;
+}
+.ba-offices tbody td:nth-child(2) {
+  border-inline-start: 3px solid var(--ba-thread);
+}
+.ba-offices tbody td:nth-child(3) {
+  border-inline-start: 3px solid var(--red);
+}
+.ba-atlas .ba-offices a {
+  color: var(--ink);
+  text-decoration-color: var(--ba-thread);
+}
+.ba-atlas .ba-offices a:hover {
+  color: var(--red);
+}
+.ba-offices b {
+  display: block;
+  font-family: var(--serif);
+  margin-bottom: 0.2rem;
+}
+.ba-split {
+  background: var(--ba-tint);
+}
+.ba-split th {
+  color: var(--red);
+}
+.ba-field {
+  display: none;
+}
+
+@container bnr-atlas (max-width: 920px) {
+  .ba-layout {
+    grid-template-columns: 100%;
+    gap: 0.8rem;
+  }
+  .ba-detail {
+    border-inline-start: none;
+    padding: 1rem 0 0;
+    border-block-start: 1px solid var(--ink);
+  }
+}
+@container bnr-atlas (max-width: 700px) {
+  .ba-periods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ba-periods a:nth-child(odd) {
+    border-inline-start: 0;
+  }
+  .ba-periods a:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .ba-atlas .ba-periods a {
+    padding: 0.6rem;
+    font-size: 0.82rem;
+  }
+  .ba-offices,
+  .ba-offices tbody,
+  .ba-offices th,
+  .ba-offices tr,
+  .ba-offices td {
+    display: block;
+    width: 100%;
+  }
+  .ba-offices caption {
+    display: block;
+  }
+  .ba-offices thead {
+    display: none;
+  }
+  .ba-offices th,
+  .ba-offices td {
+    border: none;
+    padding: 0.55rem 0.75rem;
+  }
+  .ba-offices th:first-child {
+    width: 100%;
+    border-top: 1px solid var(--line);
+    background: var(--soft);
+  }
+  .ba-offices tr {
+    margin-block-end: 0.7rem;
+    break-inside: avoid;
+  }
+  .ba-field {
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+}
+@container bnr-atlas (max-width:530px) {
+  .ba-heading {
+    margin-block-end: 1rem;
+  }
+  .ba-views {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1.35fr 1fr;
+  }
+  .ba-atlas .ba-views a {
+    padding: 0.5rem 0.3rem;
+    text-align: center;
+    font-size: 0.81rem;
+  }
+  .ba-layout {
+    margin-top: 1.1rem;
+  }
+  .ba-diagram {
+    grid-template-columns: 37% 21% 42%;
+  }
+  .ba-legend {
+    font-size: 0.7rem;
+    margin-block-start: 1rem;
+  }
+  .ba-atlas a.ba-node {
+    padding: 0.4rem 0.1rem 0.4rem 0.48rem;
+  }
+  .ba-atlas .ba-episodes .ba-node {
+    padding: 0.45rem 0.1rem 0.45rem 0.52rem;
+  }
+  .ba-node strong {
+    font-size: 0.9rem;
+  }
+  .ba-node small {
+    font-size: 0.77rem;
+  }
+  .ba-comparison {
+    gap: 0.6rem;
+  }
+}
+@media (pointer: coarse) {
+  .ba-evidence summary,
+  .ba-entry > a {
+    min-height: 44px;
+  }
+}
+@media print {
+  .ba-atlas .ba-heading .ba-views,
+  .ba-actions,
+  .ba-comparison,
+  .ba-periods,
+  .ba-note {
+    display: none;
+  }
+  .ba-atlas {
+    padding-block: 0;
+  }
+  .ba-atlas .ba-heading {
+    margin-bottom: 1rem;
+  }
+  .ba-atlas .ba-heading h1 {
+    font-size: 20pt;
+  }
+  .ba-atlas .ba-lesson {
+    max-width: none;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+  .ba-lesson h2 {
+    font-size: 16pt;
+  }
+  .ba-lesson ol,
+  .ba-lesson .ba-credit {
+    font-size: 9pt;
+    color: var(--ink);
+  }
+  .ba-lesson h3,
+  .ba-lesson .ba-credit {
+    break-after: avoid;
+  }
+  .ba-lesson .ba-credit {
+    break-inside: avoid;
+  }
+  .ba-lesson .ba-write {
+    display: block;
+    border-block: 1px solid #bbb;
+    margin-block: 2.4em 0;
+    height: 3.7em;
+  }
+  .ba-write::before {
+    content: '';
+    display: block;
+    height: 50%;
+    border-bottom: 1px solid #bbb;
+  }
+  .ba-layout {
+    display: block;
+  }
+  .ba-detail {
+    border: 0;
+    padding: 0;
+    margin-top: 1rem;
+  }
+  .ba-diagram,
+  .ba-entry {
+    break-inside: avoid;
+  }
+  .ba-atlas details:not([open]) > * {
+    display: block;
+  }
+  .ba-atlas details::details-content {
+    content-visibility: visible;
+  }
+  .ba-atlas a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

@@ -1,0 +1,129 @@
+import { base, date, events, esc, excerpt, name, normalize, people, registry, t, eventTitle } from './archive'
+import essays from '../data/essays.json'
+import atlas from '../data/atlas.json'
+import geography from '../data/locations.json'
+
+type Index = {
+  search: (query: string) => Promise<{ results: { data: () => Promise<{ meta: { hash: string } }> }[] }>
+}
+let index: Promise<Index> | undefined
+function load() {
+  if (!index) {
+    const path = base + 'pagefind/pagefind.js'
+    index = import(/* @vite-ignore */ path)
+  }
+  return index
+}
+function records() {
+  const out = new Map<string, { title: string; body: string; section: string }>()
+  function add(id: string, title: string, section: string, body: string = '') {
+    out.set(id, { title, body: normalize([title, section, body].join(' ')), section })
+  }
+  for (const p of people) add('p-' + p.id, name(p), p.id, JSON.stringify(p))
+  for (const e of events)
+    add('event-' + e.id, excerpt(eventTitle(e)), date(e), [e.id, e.y, e.dB, e.d, e.e, e.eB, e.s].join(' '))
+  for (const [code, s] of Object.entries(registry)) add('source-' + code, excerpt(s.t), code, s.t + ' ' + s.l)
+  for (const era of atlas.periods)
+    for (const e of era.episodes)
+      add('atlas?episode=' + e.id, t(e.title[0], e.title[1]), era.year, e.title.join(' '))
+  for (const [id, p] of Object.entries(geography.places))
+    add('map?city=' + id, t(p.be, p.ru), t('Карта', 'Карта'), p.be + ' ' + p.ru)
+  const story = t('Сюжэты', 'Сюжеты')
+  add('passport', t('Пашпарт БНР', 'Паспорт БНР'), story, 'Пашпарт Паспорт')
+  add(
+    'hymans',
+    t('Перамовы Хіманса', 'Переговоры Хименса'),
+    story,
+    'Перамовы Хіманса Переговоры Хименса 1921',
+  )
+  add('charters', t('Тры Устаўныя граматы', 'Три Уставные грамоты'), story, 'грамота грамата')
+  add('lesson', t('Для настаўнікаў', 'Для учителей'), story)
+  for (const k of ['resume', 'disp'] as const) {
+    const split = (s: string) =>
+      s.split(k === 'resume' ? /^### \d+\. /m : /^\d+\.\s+/m).filter((x) => x.trim())
+    const be = split(essays[k === 'resume' ? 'resumeB' : 'dispB'])
+    split(essays[k]).forEach((ru, i) =>
+      add(
+        (k === 'resume' ? 'r-' : 'issue-') + (i + 1),
+        excerpt(t(be[i], ru).replaceAll('**', '').split('\n')[0]),
+        story,
+        be[i] + ' ' + ru,
+      ),
+    )
+  }
+  return out
+}
+export function attachSearch() {
+  const box = document.querySelector<HTMLDialogElement>('#searchBox')!
+  const input = box.querySelector<HTMLInputElement>('#query')!
+  const hint = box.querySelector<HTMLElement>('#searchHint')!
+  const results = box.querySelector<HTMLElement>('#results')!
+  let listing: ReturnType<typeof records>,
+    version = 0
+  function open() {
+    listing = records()
+    box.showModal()
+    input.placeholder = t('Імя, месца, падзея, крыніца…', 'Имя, место, событие, источник…')
+    input.select()
+    void search()
+  }
+  document.querySelector<HTMLButtonElement>('#find')!.onclick = open
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault()
+      open()
+    }
+  })
+  box.addEventListener('click', (e) => {
+    if (
+      (e.target as Element).closest('a') ||
+      (e.target === box &&
+        !(
+          e.clientX >= box.getBoundingClientRect().left &&
+          e.clientX <= box.getBoundingClientRect().right &&
+          e.clientY >= box.getBoundingClientRect().top &&
+          e.clientY <= box.getBoundingClientRect().bottom
+        ))
+    )
+      box.close()
+  })
+  input.oninput = search
+  async function search() {
+    const stamp = ++version,
+      q = normalize(input.value)
+    function show(hits: string[]) {
+      if (stamp !== version) return
+      hint.textContent = q
+        ? t('Вынікаў', 'Результатов') + ' · ' + hits.length
+        : t('Папулярныя раздзелы', 'Основные разделы')
+      results.innerHTML = hits
+        .map((id) => {
+          const x = listing.get(id)!
+          return `<a href="#${esc(id)}"><small>${esc(x.section)}</small><span>${esc(x.title)}</span></a>`
+        })
+        .join('')
+    }
+    if (!q) {
+      show(['charters', 'passport', 'hymans', 'lesson'])
+      return
+    }
+    const keys = q.split(/\s+/)
+    const matches = [...listing].filter(([, v]) => keys.every((word) => v.body.includes(word)))
+    const rank = (x: (typeof matches)[number][1]) =>
+      normalize(x.section) === q ? 0 : normalize(x.title).includes(q) ? 1 : 2
+    const hits = matches.sort((a, b) => rank(a[1]) - rank(b[1])).map(([k]) => k)
+    show(hits)
+    if (q.length < 3 || !import.meta.env.PROD) return
+    try {
+      const engine = await load()
+      if (stamp !== version) return
+      const response = await engine.search(q)
+      const extra = (await Promise.all(response.results.slice(0, 40).map((r) => r.data())))
+        .map((x) => x.meta.hash)
+        .filter((id) => listing.has(id))
+      show([...new Set([...hits, ...extra])])
+    } catch {
+      /* Direct title, metadata and biography search works even without WebAssembly. */
+    }
+  }
+}
