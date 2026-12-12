@@ -7,6 +7,8 @@ const routes = [
   '#map',
   '#hymans',
   '#passport',
+  '#passports?id=klara&page=5',
+  '#p-P030',
   '#p-P061',
   '#event-E056',
   '#e-44',
@@ -57,6 +59,14 @@ async function checkContent(view: Locator, route: string) {
       break
     case '#passport':
       await expect(view).toContainText('15.03.1922')
+      break
+    case '#passports?id=klara&page=5':
+      await expect(view.locator('.pc-record h2')).toContainText('Клара')
+      await expect(view.locator('.pc-transcript').first()).toContainText('Kovno, le 22 janvier 1923')
+      break
+    case '#p-P030':
+      await expect(link('#passports?id=janka')).toContainText('Янка')
+      await expect(link('#passports?id=anton')).toHaveCount(0)
       break
     case '#p-P061':
       await expect(view).toContainText(/Мікалай|Николай/)
@@ -151,6 +161,61 @@ test('Full text from the 1921 dossier is indexed in both interfaces', async ({ p
     await page.locator('#results a[href="#hymans"]').click()
     await expect(page.locator('#view h1')).toContainText('1921')
   }
+})
+
+test('Passport gallery and zoom share the current page across languages', async ({ page }) => {
+  await page.route('https://nashaniva.com/**', (route) =>
+    route.fulfill({ path: 'public/photos/charter.png', contentType: 'image/png' }),
+  )
+  await page.goto('#passports')
+  await expect(page.locator('.pc-record h2')).toContainText('Лібін')
+  await expect(page.locator('.pc-map')).toBeVisible()
+  const gallery = page.locator('.pc-gallery')
+  const dialog = gallery.locator('dialog')
+  const transcript = page.locator('.pc-transcript').first()
+  await gallery.locator('[data-next]:visible').click()
+  await expect(transcript).toContainText('K. Libin')
+  await gallery.locator('[data-zoom]:visible').click()
+  await expect(dialog).toBeVisible()
+  await dialog.locator('[data-next]').click()
+  await dialog.locator('[data-close]').click()
+  await expect(dialog).toBeHidden()
+  await expect(transcript).toContainText('Amerika')
+  await page.locator('[data-lang="ru"]').click()
+  await expect(page.locator('.pc-record h2')).toContainText('Либин')
+  await expect(transcript).toContainText('Amerika')
+  await expect(page).toHaveURL(/#passports\?.*\bpage=3\b/)
+  await checkLayout(page)
+})
+
+test('A transcribed line in the search index leads to the right leaf', async ({ page }) => {
+  await page.goto('#home')
+  await page.locator('#find').click()
+  await page.locator('#query').fill('joining my cousin')
+  await page.locator('#results a[href="#passports?id=libin&page=4"]').click()
+  await expect(page.locator('.pc-transcript')).toContainText('joining my cousin')
+})
+
+test('Selecting Kovno leads to the extension record even if the image is unavailable', async ({ page }) => {
+  await page.route('https://upload.wikimedia.org/**', (route) => route.abort())
+  await page.goto('#passports?id=klara')
+  await page.locator('.pm-item').filter({ hasText: 'Коўна' }).click()
+  await page.locator('.pm-info button').click()
+  await expect(page).toHaveURL(/#passports\?id=klara&page=5$/)
+  await expect(page.locator('.pc-transcript')).toContainText('Kovno, le 22 janvier 1923')
+  await expect(page.locator('.pc-reader')).toContainText('не ўдалося')
+  await expect(page.locator('.pc-credit a').first()).toHaveAttribute(
+    'href',
+    /^https:\/\/commons\.wikimedia\.org/,
+  )
+})
+
+test('Searching a passport number opens the collection record', async ({ page }) => {
+  await page.goto('#home')
+  await page.locator('#find').click()
+  await page.locator('#query').fill('1009')
+  await page.locator('#results a[href="#passports?id=klara"]').click()
+  await expect(page.locator('.pc-record h2')).toContainText('Клара')
 })
 
 test('Libin passport has a stable link, credited image and separate visa application', async ({ page }) => {

@@ -31,7 +31,7 @@ function routeHeader(key: string) {
       ? 'persons'
       : key.startsWith('source-')
         ? 'sources'
-        : /^(r-|issue-|hymans|passport|charters|lesson)/.test(key)
+        : /^(r-|issue-|hymans|passport$|charters|lesson)/.test(key)
           ? 'stories'
           : key
   for (const a of document.querySelectorAll<HTMLAnchorElement>('#mainnav a')) {
@@ -75,6 +75,10 @@ async function route(keep = false) {
       const { renderMap } = await import('./map')
       if (seq !== revision) return
       cleanup = renderMap(view, lang, params)
+    } else if (key === 'passports') {
+      const { renderPassports } = await import('./passports')
+      if (seq !== revision) return
+      cleanup = renderPassports(view, params)
     } else if (key === 'passport' || key === 'hymans') {
       const stories = await import('./stories')
       if (seq !== revision) return

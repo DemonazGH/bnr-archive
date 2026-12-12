@@ -2,6 +2,7 @@ import { base, date, events, esc, excerpt, name, normalize, people, registry, t,
 import essays from '../data/essays.json'
 import atlas from '../data/atlas.json'
 import geography from '../data/locations.json'
+import { passportIndex, passportRoute, passportTitle } from './passport-index'
 
 type Index = {
   search: (query: string) => Promise<{ results: { data: () => Promise<{ meta: { hash: string } }> }[] }>
@@ -29,6 +30,13 @@ function records() {
   for (const [id, p] of Object.entries(geography.places))
     add('map?city=' + id, t(p.be, p.ru), t('Карта', 'Карта'), p.be + ' ' + p.ru)
   const story = t('Сюжэты', 'Сюжеты')
+  const collection = t('Пашпарты БНР', 'Паспорта БНР')
+  add('passports', collection, story, 'Пашпарты БНР Паспорта БНР passports')
+  for (const p of passportIndex) {
+    const body = ['Пашпарт Пашпарты Паспорт Паспорта passport БНР', ...p.holder, p.keywords, ...p.links]
+    if (p.number) body.push('№' + p.number)
+    add(passportRoute(p), passportTitle(p), collection, body.join(' '))
+  }
   add('passport', t('Пашпарт БНР', 'Паспорт БНР'), story, 'Пашпарт Паспорт')
   add(
     'passport?document=libin',
@@ -110,7 +118,7 @@ export function attachSearch() {
         .join('')
     }
     if (!q) {
-      show(['charters', 'passport', 'hymans', 'lesson'])
+      show(['charters', 'passports', 'passport', 'hymans', 'lesson'])
       return
     }
     const keys = q.split(/\s+/)
@@ -124,9 +132,24 @@ export function attachSearch() {
       const engine = await load()
       if (stamp !== version) return
       const response = await engine.search(q)
-      const extra = (await Promise.all(response.results.slice(0, 40).map((r) => r.data())))
-        .map((x) => x.meta.hash)
-        .filter((id) => listing.has(id))
+      const extra: string[] = []
+      const pages = await Promise.all(response.results.slice(0, 40).map((r) => r.data()))
+      if (stamp !== version) return
+      for (const {
+        meta: { hash },
+      } of pages) {
+        const page = /^(passports\?id=[a-z-]+)&page=(\d+)$/.exec(hash)
+        if (page) {
+          const record = listing.get(page[1])
+          if (!record || hits.includes(page[1])) continue
+          listing.set(hash, {
+            ...record,
+            body: '',
+            section: record.section + ' · ' + t('выява', 'изображение') + ' ' + page[2],
+          })
+        }
+        if (listing.has(hash)) extra.push(hash)
+      }
       show([...new Set([...hits, ...extra])])
     } catch {
       /* Direct title, metadata and biography search works even without WebAssembly. */

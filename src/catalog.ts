@@ -35,6 +35,7 @@ import relationships from '../data/relationships.json'
 import papers from '../data/essays.json'
 import passport from '../data/passport.json'
 import hymans from '../data/hymans.json'
+import { passportIndex, passportRoute, passportTitle } from './passport-index'
 
 const count = (n: number, total: number) => t('Паказана ', 'Показано ') + n + t(' з ', ' из ') + total
 const wideSearch = (s: string, q: string) =>
@@ -314,6 +315,15 @@ const titleFields: [string, string, string][] = [
   ['варианты_написания', 'Варыянты імя', 'Варианты имени'],
   ['псевдонимы', 'Псеўданімы', 'Псевдонимы'],
 ]
+function passportLinks(ref: string) {
+  return passportIndex
+    .filter((p) => p.links.includes(ref))
+    .map(
+      (p) =>
+        `<a class="textlink" href="#${passportRoute(p)}">${t('Пашпарт БНР', 'Паспорт БНР')} · ${esc(passportTitle(p))} →</a>`,
+    )
+    .join(' ')
+}
 export function profile(p: Person) {
   const bio = lang === 'be' && p.bioB ? p.bioB : p.bio,
     card = lang === 'be' && p.cardB ? p.cardB : p.card
@@ -350,6 +360,7 @@ export function profile(p: Person) {
  ${navTitle(name(p), p.id + ' · ' + years(p))}
  <p class="lede">${esc(name(p, lang === 'be' ? 'ru' : 'be'))} · ${badge(p.достоверность)}</p>
  ${panel ? `<div class="actions"><b>${t('Сувязі', 'Связи')}</b> ${panel}</div>` : ''}
+ ${passportLinks(p.id)}
  ${places.length ? `<ol class="route">${places.map((s) => '<li>' + esc(s) + '</li>').join('')}</ol>` : ''}
  <div class="columns"><div class="prose">${details ? `<h2>${bio ? t('Біяграфія', 'Биография') : t('Кароткая картка', 'Краткая карточка')}</h2>${details}` : ''}
  ${group.length ? `<h2>${t('Згадкі ў храналогіі', 'Упоминания в хронологии')}</h2><ul class="related">${group.map(itemLink).join('')}</ul>` : ''}
@@ -394,6 +405,7 @@ export function eventPage(e: Entry) {
   return `<a class="back" href="#timeline?year=${e.y}">← ${t('Храналогія', 'Хронология')} · ${e.y}</a>
  ${navTitle(date(e), e.id + ' · ' + t(...topics[e.c]))}
  <div class="document">${row(e, true)}
+ ${passportLinks(e.id)}
  ${aid ? `<a class="textlink" href="#atlas?episode=${aid.id}">${t('Ролі ўдзельнікаў', 'Роли участников')} ↗</a>` : ''}
  ${nearby ? `<h2>${t('Сувязі падзей', 'Связанные события')}</h2>${nearby}` : ''}
  ${e.id === 'E010' ? `<a class="textlink" href="#charters">${t('Паглядзець грамату', 'Посмотреть грамоту')} →</a>` : ''}
@@ -434,7 +446,7 @@ export function sourcePage(id: string) {
   ].filter(([, obj]) => sourceCodes(JSON.stringify(obj)).includes(id))
   return `<a class="back" href="#sources">← ${t('Усе крыніцы', 'Все источники')}</a>
  ${navTitle(id, source.l || t('Крыніца', 'Источник'))}
- <div class="document"><p class="lede">${inline(source.t)}</p>${reply(id + ' · ' + source.t)}
+ <div class="document"><p class="lede">${inline(source.t)}</p>${passportLinks(id)}${reply(id + ' · ' + source.t)}
  ${matches.length ? `<h2>${t('Падзеі', 'События')}</h2><ul class="related">${matches.map(itemLink).join('')}</ul>` : ''}
  ${linked.length ? `<h2>${t('Асобы', 'Люди')}</h2><div class="actions">${linked.map((p) => `<a class="pl" href="#p-${p.id}">${esc(name(p))}</a>`).join('')}</div>` : ''}
  ${other.length ? `<h2>${t('Матэрыялы', 'Материалы')}</h2><div class="actions">${other.map(([route, , title]) => `<a class="pl" href="#${route}">${title}</a>`).join('')}</div>` : ''}</div>`
