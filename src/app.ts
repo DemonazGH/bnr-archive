@@ -75,6 +75,10 @@ async function route(keep = false) {
       const { renderMap } = await import('./map')
       if (seq !== revision) return
       cleanup = renderMap(view, lang, params)
+    } else if (key === 'league') {
+      const { renderLeague } = await import('./league')
+      if (seq !== revision) return
+      cleanup = renderLeague(view, params)
     } else if (key === 'passports') {
       const { renderPassports } = await import('./passports')
       if (seq !== revision) return

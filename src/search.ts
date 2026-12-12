@@ -30,6 +30,38 @@ function records() {
   for (const [id, p] of Object.entries(geography.places))
     add('map?city=' + id, t(p.be, p.ru), t('Карта', 'Карта'), p.be + ' ' + p.ru)
   const story = t('Сюжэты', 'Сюжеты')
+  const league = t('Ліга Нацый', 'Лига Наций')
+  const leagueTerms = 'Ліга Нацый Лігі Нацый Лігу Нацый Лига Наций Лиги Наций Лигу Наций League of Nations'
+  add('league', t('Звароты ў Лігу Нацый', 'Обращения в Лигу Наций'), story, leagueTerms + ' БНР')
+  async function addLeague() {
+    const { default: correspondence } = await import('../data/league.json')
+    for (const r of correspondence.records) {
+      const names = people
+        .filter((p) => r.people.some((id) => id === p.id))
+        .flatMap((p) => [p.id, name(p, 'be'), name(p, 'ru'), p.варианты_написания])
+      const terms = [
+        leagueTerms,
+        r.id,
+        r.year,
+        ...r.title,
+        ...r.date,
+        ...r.actor,
+        ...r.to,
+        ...r.summary,
+        ...r.evidence,
+        ...names,
+        r.quote,
+        ...(r.translation ?? []),
+        ...r.refs.map((ref) => ref.label),
+      ]
+      add(
+        'league?id=' + r.id,
+        t(r.title[0], r.title[1]),
+        league + ' · ' + t(r.date[0], r.date[1]),
+        terms.join(' ').replace(/№\s+(\d+)/g, '№$1'),
+      )
+    }
+  }
   const collection = t('Пашпарты БНР', 'Паспорта БНР')
   add('passports', collection, story, 'Пашпарты БНР Паспорта БНР passports')
   for (const p of passportIndex) {
@@ -65,21 +97,31 @@ function records() {
       ),
     )
   }
-  return out
+  return { out, addLeague }
 }
 export function attachSearch() {
   const box = document.querySelector<HTMLDialogElement>('#searchBox')!
   const input = box.querySelector<HTMLInputElement>('#query')!
   const hint = box.querySelector<HTMLElement>('#searchHint')!
   const results = box.querySelector<HTMLElement>('#results')!
-  let listing: ReturnType<typeof records>,
+  let listing: ReturnType<typeof records>['out'],
     version = 0
   function open() {
-    listing = records()
+    const current = records()
+    listing = current.out
     box.showModal()
     input.placeholder = t('Імя, месца, падзея, крыніца…', 'Имя, место, событие, источник…')
     input.select()
     void search()
+    // Keep local search responsive while the optional correspondence index loads.
+    void current.addLeague().then(
+      () => {
+        if (box.open && listing === current.out && input.value.trim()) void search()
+      },
+      () => {
+        /* Other collections remain searchable offline. */
+      },
+    )
   }
   document.querySelector<HTMLButtonElement>('#find')!.onclick = open
   document.addEventListener('keydown', (e) => {
@@ -118,7 +160,7 @@ export function attachSearch() {
         .join('')
     }
     if (!q) {
-      show(['charters', 'passports', 'passport', 'hymans', 'lesson'])
+      show(['charters', 'passports', 'passport', 'league', 'hymans', 'lesson'])
       return
     }
     const keys = q.split(/\s+/)

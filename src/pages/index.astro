@@ -13,7 +13,7 @@ const sitters = [
 ].map(([i,x,y])=>({p:people.find(p=>p.id==='P'+String(i).padStart(3,'0'))!,x,y}))
 const sections = [
  ['atlas','Сувязі','Связи'],['timeline','Храналогія','Хронология'],['persons','Асобы','Люди'],['map','Карта','Карта'],
- ['passports','Пашпарты','Паспорта'],['stories','Сюжэты','Сюжеты'],['sources','Крыніцы','Источники']
+ ['passports','Пашпарты','Паспорта'],['league','Ліга Нацый','Лига Наций'],['stories','Сюжэты','Сюжеты'],['sources','Крыніцы','Источники']
 ]
 const counts = [['persons',people.length,'Асобы','Люди'],['timeline',events.length,'Падзеі','События'],['sources',Object.keys(registry).length,'Крыніцы','Источники']]
 const picSource="https://commons.wikimedia.org/wiki/File:Dziejačy_BNR._Дзеячы_БНР_(1918).jpg"
@@ -88,7 +88,7 @@ const picSource="https://commons.wikimedia.org/wiki/File:Dziejačy_BNR._Дзея
 <footer class="siteFoot">
  <div class="wrap">
   <div><b data-ru="БНР · Цифровой архив">БНР · Лічбавы архіў</b><span data-ru="Материалы 1917–1970 годов">Матэрыялы 1917–1970 гадоў</span></div>
-  <div><a href="#passport" data-ru="Паспорт БНР">Пашпарт БНР</a><a href="#hymans" data-ru="Переговоры 1921">Перамовы 1921</a><a href="#r-disp" data-ru="Спорные вопросы">Спрэчныя пытанні</a></div>
+  <div><a href="#passport" data-ru="Паспорт БНР">Пашпарт БНР</a><a href="#league" data-ru="Лига Наций">Ліга Нацый</a><a href="#hymans" data-ru="Переговоры 1921">Перамовы 1921</a><a href="#r-disp" data-ru="Спорные вопросы">Спрэчныя пытанні</a></div>
   <div><a href="#lesson" data-ru="Для учителей">Для настаўнікаў</a><a href="#about" data-ru="Об архиве">Пра архіў</a><a href="#contribute" data-ru="Предложить уточнение">Прапанаваць удакладненне</a></div>
   <a href="https://github.com/DemonazGH/bnr-archive" target="_blank" rel="noopener">GitHub ↗</a>
  </div>

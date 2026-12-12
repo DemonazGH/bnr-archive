@@ -32,6 +32,7 @@ import {
 } from './archive'
 import atlas from '../data/atlas.json'
 import relationships from '../data/relationships.json'
+import league from '../data/league.json'
 import papers from '../data/essays.json'
 import passport from '../data/passport.json'
 import hymans from '../data/hymans.json'
@@ -340,6 +341,7 @@ export function profile(p: Person) {
     })
     .join('')
   const group = related(p.id)
+  const correspondence = league.records.filter((row) => row.people.some((id) => id === p.id))
   const details = bio
     ? prose(bio.b)
     : card
@@ -361,6 +363,7 @@ export function profile(p: Person) {
  <p class="lede">${esc(name(p, lang === 'be' ? 'ru' : 'be'))} · ${badge(p.достоверность)}</p>
  ${panel ? `<div class="actions"><b>${t('Сувязі', 'Связи')}</b> ${panel}</div>` : ''}
  ${passportLinks(p.id)}
+ ${correspondence.length ? `<a class="textlink" href="#league?person=${p.id}">${t('Ліга Нацый · згадкі ў дакументах', 'Лига Наций · упоминания в документах')} (${correspondence.length}) →</a>` : ''}
  ${places.length ? `<ol class="route">${places.map((s) => '<li>' + esc(s) + '</li>').join('')}</ol>` : ''}
  <div class="columns"><div class="prose">${details ? `<h2>${bio ? t('Біяграфія', 'Биография') : t('Кароткая картка', 'Краткая карточка')}</h2>${details}` : ''}
  ${group.length ? `<h2>${t('Згадкі ў храналогіі', 'Упоминания в хронологии')}</h2><ul class="related">${group.map(itemLink).join('')}</ul>` : ''}
@@ -400,6 +403,12 @@ export function eventPage(e: Entry) {
     .flatMap<{ id: string; event: string | null }>((s) => s.episodes)
     .find((ep) => ep.event === e.id)
   const nearby = relatedEvents(e.id)
+  const documents = league.records
+    .filter((record) => record.event === e.id)
+    .map(
+      (record) =>
+        `<li><a href="#league?id=${esc(record.id)}"><b>${esc(t(record.date[0], record.date[1]))}</b> ${esc(t(record.title[0], record.title[1]))}</a></li>`,
+    )
   const idx = Object.keys(legacy.current).find((k) => legacy.current[k] === e.id)
   const other = idx && legacy['695d21d'][idx]
   return `<a class="back" href="#timeline?year=${e.y}">← ${t('Храналогія', 'Хронология')} · ${e.y}</a>
@@ -410,6 +419,7 @@ export function eventPage(e: Entry) {
  ${nearby ? `<h2>${t('Сувязі падзей', 'Связанные события')}</h2>${nearby}` : ''}
  ${e.id === 'E010' ? `<a class="textlink" href="#charters">${t('Паглядзець грамату', 'Посмотреть грамоту')} →</a>` : ''}
  ${e.id === 'E069' ? `<a class="textlink" href="#hymans">${t('Перамовы 1921', 'Переговоры 1921')} →</a>` : ''}
+ ${documents.length ? `<h2>${t('Ліга Нацый · дакументы', 'Лига Наций · документы')}</h2><ul class="related">${documents.join('')}</ul>` : ''}
  ${reply(date(e) + ' · ' + eventTitle(e) + ' · ' + e.id + ' · ' + e.s)}
  ${other && other !== e.id ? `<details><summary>${t('Спасылка са старой версіі?', 'Ссылка из старой версии?')}</summary><p>${t('8 снежня 2026 года адрас', '8 декабря 2026 года адрес')} #e-${idx} ${t('вёў да іншага запісу', 'вёл к другой записи')}.</p><ul class="related">${itemLink(eventById.get(other)!)}</ul></details>` : ''}</div>`
 }

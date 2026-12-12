@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 
 const comparison = '#atlas?era=1918&person=P001&with=P002'
 const routes = [
@@ -6,6 +7,8 @@ const routes = [
   comparison,
   '#map',
   '#hymans',
+  '#league?id=presidium-1932',
+  '#league?id=protection',
   '#passport',
   '#passports?id=klara&page=5',
   '#p-P030',
@@ -56,6 +59,14 @@ async function checkContent(view: Locator, route: string) {
       break
     case '#hymans':
       await expect(view).toContainText('24.05.1921')
+      break
+    case '#league?id=presidium-1932':
+      await expect(view.locator('.ln-detail h2').first()).toBeVisible()
+      await expect(view.locator('.ln-detail a[href*="belhistory.eu/archives/6471"]').first()).toBeVisible()
+      break
+    case '#league?id=protection':
+      await expect(view.locator('.ln-detail')).toContainText(/№\s*428/)
+      await expect(view.locator('.ln-detail blockquote')).toContainText('sous sa protection')
       break
     case '#passport':
       await expect(view).toContainText('15.03.1922')
@@ -129,6 +140,50 @@ for (const route of routes) {
     expect(errors).toEqual([])
   })
 }
+
+test('League filters distinguish the Rada from other petitioners across views', async ({ page }) => {
+  await page.goto('#league?id=presidium-1932')
+  const group = page.locator('select#ln-group')
+  const rada = page.locator('.ln-entry[data-id="presidium-1932"]')
+  const prague = page.locator('.ln-entry[data-id="prague-followup"]')
+  await group.selectOption('bnr')
+  await expect(rada).toBeVisible()
+  await expect(prague).toBeHidden()
+  await group.selectOption('other')
+  await expect(prague).toBeVisible()
+  await expect(rada).toBeHidden()
+  await group.selectOption('all')
+  await expect(rada).toBeVisible()
+  await expect(prague).toBeVisible()
+  await page.locator('button[data-mode="map"]').click()
+  await expect(page.locator('.ln-map svg').first()).toBeVisible()
+  await checkLayout(page)
+  await page.locator('button[data-mode="network"]').click()
+  await expect(page.locator('.ln-network a[href="#p-P006"]').first()).toBeVisible()
+  await checkLayout(page)
+})
+
+test('Find League correspondence by reference and export only the selected year', async ({ page }) => {
+  await page.goto('#home')
+  await page.locator('#find').click()
+  await page.locator('#query').fill('4/28052/15354')
+  await page.locator('#results a[href="#league?id=prague-petition"]').click()
+  await expect(page.locator('.ln-detail')).toContainText('7 мая')
+  await page.locator('#ln-year').selectOption('1926')
+  await expect(page.locator('.ln-detail')).toContainText('P. Kretchevsky')
+  await page.locator('[data-lang="ru"]').click()
+  await expect(page.locator('#ln-year')).toHaveValue('1926')
+  const pending = page.waitForEvent('download')
+  await page.locator('[data-csv]').click()
+  const download = await pending
+  expect(download.suggestedFilename()).toBe('bnr-league-ru.csv')
+  const csv = await readFile(await download.path(), 'utf8')
+  expect(csv).toContain('#league?id=prague-1926')
+  expect(csv).not.toContain('prague-petition')
+  await page.locator('.ln-detail a[href="#league?id=recognition"]').click()
+  await expect(page.locator('.ln-detail')).toContainText('I–50/2')
+  await expect(page.locator('#ln-year')).toHaveValue('all')
+})
 
 test('Overview includes years without records and opens one full year', async ({ page }) => {
   await page.goto('#timeline')

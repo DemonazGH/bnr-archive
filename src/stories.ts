@@ -180,6 +180,11 @@ export function passport() {
 export function hymans() {
   const X = hy[lang]
   let h = '<h1>' + esc(X.h1) + '</h1><p class="lede">' + esc(X.lede) + '</p>'
+  h += `<div class="actions">
+    <a class="secondary" href="#league">${t('Звароты ў Лігу Нацый', 'Обращения в Лигу Наций')} →</a>
+    <a class="textlink" href="#league?id=hymans-reply">${t('Адказ Хіманса ад 24 мая', 'Ответ Хименса от 24 мая')} →</a>
+    <a class="textlink" href="#league?id=protection">${t('Пратэст № 428 ад 16 чэрвеня', 'Протест № 428 от 16 июня')} →</a>
+  </div>`
   h +=
     '<div class="keys k2">' +
     X.facts

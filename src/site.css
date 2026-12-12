@@ -170,7 +170,7 @@ main {
 }
 #mainnav {
   align-self: stretch;
-  gap: clamp(14px, 5vw - 37px, 30px);
+  gap: clamp(13px, 3vw - 20px, 24px);
 }
 #mainnav a {
   font-size: 14px;
@@ -1069,7 +1069,7 @@ dialog button {
   color: var(--bg);
   padding: 12px 22px;
 }
-@media (max-width: 1050px) {
+@media (max-width: 1180px) {
   .topbar {
     min-height: 65px;
     gap: 12px;
@@ -1102,6 +1102,8 @@ dialog button {
   .miniTools {
     gap: 4px;
   }
+}
+@media (max-width: 1050px) {
   .cover {
     gap: 3%;
     grid-template-columns: 0.94fr 1.06fr;
