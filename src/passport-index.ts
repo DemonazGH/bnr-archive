@@ -44,7 +44,7 @@ export const passportIndex: Passport[] = [
     holder: ['Хаім Нахман Бялік і яго жонка', 'Хаим Нахман Бялик и его жена'],
     number: '61',
     keywords:
-      'Хаіма Бяліка Хаима Бялика Chaim Haim Nachman Nahman Bialik Канстанцінопаль Константинополь Стамбул 1921 Ермачэнка Ермаченко',
+      'Хаіма Бяліка Хаима Бялика Chaim Haim Hayim Nachman Nahman Bialik Маня Menia Manya Канстанцінопаль Константинополь Стамбул 1921 Ермачэнка Ермаченко',
     links: ['P023', 'S124', 'E071'],
   },
   {

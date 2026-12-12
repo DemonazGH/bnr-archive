@@ -1,7 +1,8 @@
-import { esc, t } from './archive'
+import { base, esc, t } from './archive'
 
 export type Page = {
   title: string[]
+  shortTitle?: string[]
   description: string[]
   transcript: string
   source: string
@@ -15,7 +16,8 @@ export const local = (value: string[]) => esc(t(value[0], value[1]))
 export const external = (url: string, label: string) =>
   `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span></a>`
 
-const photo = (page: Page) => page.image || page.remote
+const isLocal = (page: Page) => page.image.startsWith('photos/')
+const photo = (page: Page) => (isLocal(page) ? base + page.image : page.image || page.remote)
 const controls = (total: number) => `
   <button type="button" data-prev aria-label="${t('Папярэдняя старонка', 'Предыдущая страница')}">←</button>
   <span class="pc-counter" aria-live="polite"><b></b> / ${total}</span>
@@ -28,10 +30,22 @@ export function mountGallery(root: HTMLElement, id: string, pages: Page[], reque
   const images = pages.some(photo)
   const zoomLabel = t('Павялічыць', 'Увеличить')
   const navigation = total > 1 ? controls(total) : ''
+  // Only preload the archive's own small facsimiles. Third-party images load one at a time.
+  const previews =
+    total > 1 && pages.every(isLocal)
+      ? `<div class="pc-previews" role="group" aria-label="${t('Мініяцюры старонак', 'Миниатюры страниц')}">
+        ${pages
+          .map(
+            (p) => `<button type="button" aria-label="${local(p.title)}" title="${local(p.title)}">
+          <img alt="" src="${esc(base + p.image)}" fetchpriority="low"></button>`,
+          )
+          .join('')}
+      </div>`
+      : ''
   const toolbar =
     total > 1
       ? `<div class="pc-toolbar">${navigation}
-    <select aria-label="${t('Выбраць старонку', 'Выбрать страницу')}">${pages.map((p, i) => `<option value="${i}">${local(p.title)}</option>`).join('')}</select>
+    <select aria-label="${t('Выбраць старонку', 'Выбрать страницу')}">${pages.map((p, i) => `<option value="${i}">${local(p.shortTitle ?? p.title)}</option>`).join('')}</select>
   </div>`
       : ''
   panel.innerHTML = `${toolbar}<div class="pc-stage">
@@ -41,6 +55,7 @@ export function mountGallery(root: HTMLElement, id: string, pages: Page[], reque
     </button>
     <div class="pc-reader" hidden></div>
   </div>
+  ${previews}
   <div class="pc-credit"></div>
   <dialog aria-label="${t('Павялічаная выява', 'Увеличенное изображение')}">
     <div class="pc-tools">
@@ -61,6 +76,7 @@ export function mountGallery(root: HTMLElement, id: string, pages: Page[], reque
   const viewport = get('.pc-viewport')
   const reader = get('.pc-reader')
   const select = get<HTMLSelectElement>('select')
+  const thumbs = panel.querySelectorAll<HTMLButtonElement>('.pc-previews button')
   const zoomSteps = [1, 1.5, 2, 3, 4]
   let scale = 0
   let index = Number.isInteger(requested) && requested > 0 && requested <= total ? requested - 1 : 0
@@ -97,11 +113,14 @@ export function mountGallery(root: HTMLElement, id: string, pages: Page[], reque
       : ''
     const citation = external(
       page.source,
-      src ? t('Публікацыя', 'Публикация') : t('Адкрыць ілюстрацыю ў PDF', 'Открыть иллюстрацию в PDF'),
+      src && !isLocal(page)
+        ? t('Публікацыя', 'Публикация')
+        : t('Адкрыць ілюстрацыю ў PDF', 'Открыть иллюстрацию в PDF'),
     )
     caption.innerHTML = `<h3>${title}</h3><p>${local(page.description)}</p>${src ? transcription : ''}`
+    const file = src && !isLocal(page) ? ' · ' + external(src, 'Файл') : ''
     get('.pc-credit').innerHTML =
-      `<div>${esc(page.credit)}${src ? ' · ' + citation + ' · ' + external(src, 'Файл') : ''}</div>${local(page.rights)}`
+      `<div>${esc(page.credit)}${src ? ' · ' + citation + file : ''}</div>${local(page.rights)}`
     stage.hidden = !src
     reader.hidden = !!src
     if (src) {
@@ -118,6 +137,7 @@ export function mountGallery(root: HTMLElement, id: string, pages: Page[], reque
       reader.innerHTML = `${transcription}<p>${citation}</p>`
     }
     if (select) select.selectedIndex = index
+    thumbs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)))
     panel.querySelectorAll('.pc-counter b').forEach((el) => (el.textContent = String(index + 1)))
     if (update) {
       const hash = `passports?id=${id}&page=${index + 1}`
@@ -130,6 +150,7 @@ export function mountGallery(root: HTMLElement, id: string, pages: Page[], reque
     display((index + delta + total) % total, true)
   }
   if (select) select.onchange = () => display(select.selectedIndex, true)
+  thumbs.forEach((b, i) => (b.onclick = () => display(i, true)))
   panel.querySelectorAll<HTMLButtonElement>('[data-next]').forEach((b) => (b.onclick = () => turn(1)))
   panel.querySelectorAll<HTMLButtonElement>('[data-prev]').forEach((b) => (b.onclick = () => turn(-1)))
   if (images)

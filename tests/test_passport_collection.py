@@ -75,13 +75,32 @@ class PassportCollectionTest(unittest.TestCase):
                     self.assertIsInstance(page["credit"], str)
                     self.assertTrue(page["credit"].strip())
                     self.https(page["source"])
-                    if page["image"] != "":
+                    if page["image"].startswith("photos/"):
+                        self.assertRegex(page["image"], rf"^photos/{key}/[a-z0-9-]+\.(jpg|png)$")
+                        self.assertTrue((DATA.parent / "public" / page["image"]).is_file())
+                    elif page["image"]:
                         self.https(page["image"])
                     if "remote" in page:
                         self.https(page["remote"])
                     if key in self.commons:
                         self.assertEqual(urlsplit(page["source"]).hostname, "commons.wikimedia.org")
                         self.assertEqual(self.https(page["remote"]), "upload.wikimedia.org")
+
+    def test_bialik_facsimiles_keep_the_published_figure_order(self):
+        record = self.by_id["bialik"]
+        pages = record["pages"]
+        files = ["cover-1.jpg", "page-5.png", "page-6.jpg", "page-4.png", "page-7.png", "page-2.png"]
+        self.assertEqual([p["image"] for p in pages], ["photos/bialik/" + f for f in files])
+        journal = record["source"].split("#")[0]
+        for i, page in enumerate(pages, 1):
+            with self.subTest(figure=i):
+                self.bilingual(page["shortTitle"])
+                self.assertIn("НАРБ", page["credit"])
+                self.assertIn(f"Ил. {i} ·", page["title"][1])
+                if i in (1, 3):
+                    self.assertEqual(page["source"], record["more"] + ("#page=2" if i == 1 else "#page=1"))
+                else:
+                    self.assertEqual(page["source"], journal + ("#page=3" if i == 2 else "#page=4"))
 
     def test_places(self):
         for record in self.records:

@@ -341,6 +341,38 @@ test('Passport gallery and zoom share the current page across languages', async 
   await checkLayout(page)
 })
 
+test('Bialik passport shows six local illustrations with original PDF links', async ({ page }) => {
+  await page.goto('#passports?id=bialik')
+  const gallery = page.locator('.pc-gallery')
+  const previews = gallery.locator('.pc-previews button')
+  const picture = gallery.locator('[data-zoom] img')
+  const caption = page.locator('.pc-caption')
+  await expect(previews).toHaveCount(6)
+  const widths = [860, 327, 459, 335, 330, 354]
+  for (const [i, width] of widths.entries()) {
+    await previews.nth(i).click()
+    await expect(previews.nth(i)).toHaveAttribute('aria-pressed', 'true')
+    await expect(gallery.locator('.pc-credit a')).toHaveAttribute('href', /#page=[1-4]$/)
+    await expect(picture).toHaveAttribute('src', /^\/bnr-archive\/photos\/bialik\//)
+    await expect(picture).toHaveJSProperty('naturalWidth', width)
+    await expect(caption).toContainText('Іл. ' + (i + 1))
+    await checkLayout(page)
+  }
+  await previews.nth(2).click()
+  await page.locator('[data-lang="ru"]').click()
+  await expect(page).toHaveURL(/#passports\?id=bialik&page=3$/)
+  await expect(caption).toContainText('Фотография супругов')
+  await gallery.locator('[data-zoom]').click()
+  await expect(gallery.locator('dialog img')).toHaveJSProperty('naturalWidth', 459)
+  await gallery.locator('[data-plus]').click()
+  await expect(gallery.locator('[data-fit]')).toHaveText('150%')
+  await gallery.locator('dialog [data-next]').click()
+  await gallery.locator('[data-close]').click()
+  await expect(previews.nth(3)).toHaveAttribute('aria-pressed', 'true')
+  await expect(caption).toContainText('Frau Menia')
+  await checkLayout(page)
+})
+
 test('A transcribed line in the search index leads to the right leaf', async ({ page }) => {
   await page.goto('#home')
   await page.locator('#find').click()
