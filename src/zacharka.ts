@@ -197,6 +197,7 @@ export function renderZacharka(view: HTMLElement) {
      </div>
     </section>
     <footer class="z-related">
+     <a href="#zacharka-1928">${t('Форма A ў справе 1928 года', 'Форма A в деле 1928 года')} →</a>
      <a href="#event-E127">${t('Падзея ў храналогіі', 'Событие в хронологии')} →</a>
      <a href="#atlas?era=1928&amp;episode=zacharka-memorandum">${t('Захарка ў атласе', 'Захарка в атласе')} →</a>
      <a href="#documents?id=presidium-1932">${t('Запіс у каталогу', 'Запись в каталоге')} →</a>

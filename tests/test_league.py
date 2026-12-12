@@ -19,7 +19,7 @@ class LeagueTest(unittest.TestCase):
         cls.by_id = {row["id"]: row for row in cls.records}
         cls.people = {p["id"] for p in load("persons")}
         cls.events = {e["id"] for e in load("events")}
-        cls.cities = set(load("locations")["places"]) | {"lausanne", "warsaw", "bern"}
+        cls.cities = set(load("locations")["places"]) | {"lausanne", "warsaw", "bern", "london", "hague", "lugano"}
 
     def text(self, value):
         self.assertIsInstance(value, str)
@@ -74,10 +74,13 @@ class LeagueTest(unittest.TestCase):
             "lausanne": ("other", "returned", set()),
             "mediation": ("bnr", "received", {"P006", "P031"}),
             "schools": ("bnr", "draft", {"P008", "P006"}),
-            "hymans-reply": ("other", "reply", {"P006"}),
+            "hymans-reply": ("other", "reply", {"P006", "P008"}),
             "protection": ("bnr", "sent", {"P017"}),
-            "mandate": ("bnr", "sent", {"P007", "P015", "P017"}),
-            "lastouski": ("other", "sent", {"P006"}),
+            "mandate": ("bnr", "received", {"P007", "P015", "P017", "P031", "P006"}),
+            "vilna-mandate": ("bnr", "received", {"P008"}),
+            "lastouski": ("other", "received", {"P006"}),
+            "committee-1924": ("other", "received", {"P006"}),
+            "zacharka-1928": ("bnr", "received", {"P010", "P007"}),
             "signature": ("bnr", "draft", {"P008"}),
             "recognition": ("bnr", "copy", {"P007"}),
             "prague-1926": ("bnr", "copy", {"P007"}),
@@ -95,6 +98,32 @@ class LeagueTest(unittest.TestCase):
         self.assertEqual(self.by_id["hymans-reply"]["event"], "E069")
         # The treaty dates from 1920. Its translation was forwarded in 1927.
         self.assertEqual((self.by_id["treaty"]["year"], self.by_id["treaty"]["event"]), (1927, "E059"))
+
+    def test_geneva_dossier_and_distinct_registrations(self):
+        labels = [r["label"] for d in self.records for r in d["refs"]]
+        for n in (9659, 9682, 13247, 14310, 15124, 15304, 15752, 15987, 22126, 23337,
+                  27200, 29545, 38457, 38576, 39005, 40886, 57851, 63284):
+            self.assertTrue(any(label.startswith(f"R586/11/{n}/9659 · PDF ") for label in labels), n)
+        for key, code in (("autonomy", "R579/11/13768/6596"), ("hague", "R1588/40/13669/13669"),
+                          ("committee-1924", "R1619/41/39058/1153"), ("lastouski", "R1619/41/39058/1153")):
+            self.assertTrue(any(r["label"].startswith(code) for r in self.by_id[key]["refs"]), key)
+        for key, number in (("mandate", 38457), ("vilna-mandate", 38576), ("lastouski", 39005)):
+            self.assertIn(str(number), self.by_id[key]["refs"][0]["label"])
+            self.assertEqual(self.by_id[key]["date"][1], "1 сентября 1924")
+        self.assertIn("committee-1924", self.by_id["lastouski"]["related"])
+        self.assertEqual(self.by_id["london-plan"]["status"], "draft")
+        self.assertEqual(self.by_id["london-telegram"]["status"], "received")
+
+    def test_lugano_letter_and_registry(self):
+        row = self.by_id["zacharka-1928"]
+        self.assertEqual(row["places"], ["prague", "lugano"])
+        ref = row["refs"][0]
+        self.assertIn("R1829/1A/781/173 · PDF 61–63, 129 · № 35", ref["label"])
+        self.assertIn("krechevsky-1927", row["related"])
+        event = next(e for e in load("events") if e["id"] == row["event"])
+        self.assertEqual((event["id"], event["y"], event["s"]), ("E128", 1928, "S140"))
+        self.assertEqual([m["id"] for m in event["mentions"]], row["people"])
+        self.assertIn(ref["url"], load("sources")[event["s"]]["t"])
 
     def test_zacharka_registry_and_archive_links(self):
         row = self.by_id["presidium-1932"]

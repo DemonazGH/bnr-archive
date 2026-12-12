@@ -141,6 +141,8 @@ function detail({ doc: d, request: r }: Row) {
  <div class="dc-sources">${d.refs.map((s) => `<a class="pl" href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.label)} ↗</a>`).join('')}</div>
  <button type="button" class="copy textlink" data-cite="${heading} · ${show(d.date)}">${t('Скапіяваць назву і спасылку', 'Скопировать название и ссылку')}</button>
  </div><aside>
+ ${d.id === 'hague' || d.id === 'krechevsky-1927' ? `<a class="dc-target" href="#geneva-1923${d.id === 'hague' ? '' : '?step=7'}">${t('Чаму з адказу знікла пасада?', 'Почему из ответа исчезла должность?')} →</a>` : ''}
+ ${d.id === 'zacharka-1928' ? `<a class="dc-target" href="#zacharka-1928">${t('Ліст у Лугана і яго датаванне', 'Письмо в Лугано и его датировка')} →</a>` : ''}
  ${d.id === 'presidium-1932' ? `<a class="dc-target" href="#zacharka-1932">${t('Фрагменты мемарандума, карта і рэакцыя Сакратарыята', 'Фрагменты меморандума, карта и реакция Секретариата')} →</a>` : ''}
  ${r ? `<a class="dc-target" href="${pathTo(d)}">${t('Запіс у каталогу', 'Запись в каталоге')} →</a>` : ''}
  ${d.source ? `<a class="dc-target" href="${d.source}">${passport ? t('Паглядзець у калекцыі пашпартоў', 'Открыть в коллекции паспортов') : t('Паглядзець у раздзеле Лігі', 'Открыть в разделе Лиги')} →</a>` : ''}
