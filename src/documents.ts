@@ -15,6 +15,7 @@ type RecordItem = {
   actor: Pair
   to: Pair
   summary: Pair
+  verse?: string
   evidence: Pair
   people: string[]
   events: string[]
@@ -134,6 +135,7 @@ function detail({ doc: d, request: r }: Row) {
  <div class="dc-columns"><div>${description}
  ${r ? ' <h2>' + t('Што ўжо вядома', 'Что уже известно') + '</h2>' : ''}
  <p class="dc-summary">${show(d.summary)}</p>
+ ${d.verse ? `<blockquote class="dc-verse" lang="be">${esc(d.verse)}</blockquote>` : ''}
  ${!r ? `<h2>${passport ? t('Месца захоўвання', 'Место хранения') : t('Што пацвярджаюць крыніцы', 'Что подтверждают источники')}</h2>` : ''}
  <p>${show(d.evidence)}</p>
  ${scans}
@@ -181,6 +183,7 @@ function searchText({ doc: d, request: r }: Row) {
       ...d.actor,
       ...d.to,
       ...d.summary,
+      d.verse,
       ...d.evidence,
       ...d.events,
       ...people,
