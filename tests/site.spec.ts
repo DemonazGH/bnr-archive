@@ -229,6 +229,32 @@ test('Document catalogue includes the League collection and filters by archival 
   await expect(page.locator('#view a[href="#documents?id=presidium-1932"]').first()).toBeVisible()
 })
 
+test('The 1922 appeal is searchable in both languages and keeps the original verse', async ({ page }) => {
+  const route = '#documents?id=prisoners-1922'
+  await page.goto('#documents?q=палітвязням')
+  await page.locator(`.dc-row[href="${route}"]`).click()
+  const card = page.locator('.dc-detail')
+  await expect(card.locator('h1')).toHaveText('Дапамога палітвязням. 1922 год')
+  await expect(card.locator('.dc-sources a')).toHaveCount(2)
+  await expect(card.locator('.dc-sources a').first()).toHaveAttribute('href', /page=94$/)
+  await expect(card.locator('.dc-sources a').last()).toHaveAttribute('href', /page=95$/)
+  await expect(card).toContainText('582.1.43:155–156')
+  const verse = card.locator('blockquote[lang="be"]')
+  await expect(verse).toContainText('Па турмам польскім і другім.')
+  await checkLayout(page)
+  await page.locator('[data-lang="ru"]').click()
+  await expect(card.locator('h1')).toHaveText('Помощь политзаключённым. 1922 год')
+  await expect(verse).toContainText('Злажыць хоць трохі грошы тым')
+  await checkLayout(page)
+  await card.locator('a[href="#p-P007"]').click()
+  await expect(page.locator(`#view a[href="${route}"]`)).toBeVisible()
+  await page.locator('#find').click()
+  for (const q of ['деньги для политзаключенных', '3086', 'Пара сынам і на чужыне']) {
+    await page.locator('#query').fill(q)
+    await expect(page.locator(`#results a[href="${route}"]`)).toBeVisible()
+  }
+})
+
 test('A shelf mark opens both Baltic documents and the correct event', async ({ page }) => {
   await page.goto('#documents?q=ERA.957.11.435')
   await expect(page.locator('.dc-row')).toHaveCount(2)

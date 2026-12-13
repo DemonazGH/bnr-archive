@@ -75,7 +75,7 @@ function records() {
         r,
         route: 'documents',
         section: documents,
-        keywords: [documentTerms, ...r.events],
+        keywords: [documentTerms, r.verse, ...r.events],
       })),
     ]
     for (const { r, route, section, keywords } of rows) {
