@@ -1,4 +1,4 @@
-import { base, date, events, esc, excerpt, name, normalize, people, registry, t, eventTitle } from './archive'
+import { base, date, events, esc, excerpt, name, normalize, people, referenceTerms, registry, t, eventTitle } from './archive'
 import essays from '../data/essays.json'
 import atlas from '../data/atlas.json'
 import geography from '../data/locations.json'
@@ -74,7 +74,7 @@ function records() {
       ...(archive?.records ?? []).map((r) => ({
         r,
         route: 'documents',
-        section: documents,
+        section: r.format === 'press' ? t('Прэса', 'Пресса') : documents,
         keywords: [documentTerms, r.verse, ...r.events],
       })),
     ]
@@ -93,7 +93,7 @@ function records() {
         ...r.summary,
         ...r.evidence,
         ...names,
-        ...r.refs.map((ref) => ref.label),
+        ...r.refs.flatMap(referenceTerms),
       ]
       add(
         route + '?id=' + r.id,

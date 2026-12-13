@@ -324,7 +324,10 @@ function documentLinks(field: 'people' | 'events', id: string) {
     (r) =>
       `<li><a href="#documents?id=${esc(r.id)}"><b>${esc(t(r.date[0], r.date[1]))}</b> ${esc(t(r.title[0], r.title[1]))}</a></li>`,
   )
-  return `<h2>${t('Дыпламатыя і ліставанне', 'Дипломатия и переписка')}</h2><ul class="related">${links.join('')}</ul>`
+  const heading = rows.every((r) => r.format === 'press')
+    ? t('Прэса', 'Пресса')
+    : t('Дыпламатыя і ліставанне', 'Дипломатия и переписка')
+  return `<h2>${heading}</h2><ul class="related">${links.join('')}</ul>`
 }
 function passportLinks(ref: string) {
   return passportIndex

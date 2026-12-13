@@ -45,7 +45,7 @@ class DocumentsTest(unittest.TestCase):
             with self.subTest(id=row["id"]):
                 self.assertIs(type(row["year"]), int)
                 self.assertIn(row["year"], range(1000, 10000))
-                self.assertIn(row["format"], {"scan", "text", "reference"})
+                self.assertIn(row["format"], {"scan", "text", "reference", "press"})
                 for field, allowed in targets.items():
                     ids = row[field]
                     self.assertIsInstance(ids, list)
@@ -54,11 +54,28 @@ class DocumentsTest(unittest.TestCase):
                 self.assertTrue(row["refs"])
                 for ref in row["refs"]:
                     self.assertTrue(ref["label"].strip())
+                    if "note" in ref:
+                        self.assertEqual(len(ref["note"]), 2)
+                        self.assertTrue(all(s.strip() for s in ref["note"]))
+                    if "quoteBe" in ref:
+                        self.assertTrue(ref["quoteBe"].strip())
+                        self.assertIn("note", ref)
                     self.assertNotRegex(ref["url"], r'[\s<>"\\\x00-\x1f]')
                     url = urlsplit(ref["url"])
                     self.assertEqual(url.scheme, "https")
                     self.assertTrue(url.hostname)
                     self.assertIsNone(url.username)
+
+    def test_hramada_press(self):
+        trial = next(row for row in self.records if row["id"] == "hramada-1928")
+        self.assertEqual(trial["format"], "press")
+        self.assertEqual(trial["events"], ["E095"])
+        self.assertEqual(trial["year"], 1928)
+        scans = {urlsplit(ref["url"]).hostname: ref for ref in trial["refs"]}
+        self.assertTrue(scans["files.knihi.com"]["url"].endswith("224945-1928-5.pdf#page=1"))
+        self.assertIn("часьць грошы", scans["files.knihi.com"]["quoteBe"])
+        self.assertTrue(scans["jbc.bj.uj.edu.pl"]["url"].endswith("70409527.pdf#page=3"))
+        self.assertNotIn("quoteBe", scans["jbc.bj.uj.edu.pl"])
 
     def test_wanted_targets(self):
         self.check_entries(self.wanted, ("title", "need", "where"))

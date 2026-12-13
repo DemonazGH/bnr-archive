@@ -2,10 +2,11 @@ import archive from '../data/documents.json'
 import league from '../data/league.json'
 import passports from '../data/passport-collection.json'
 import { esc, t, normalize, name, personById, eventById, eventTitle, excerpt } from './archive'
+import { type DocumentRef, referenceTerms } from './archive'
 import { passportIndex } from './passport-index'
 import './documents.css'
 
-type Section = 'diplomacy' | 'league' | 'passports'
+type Section = 'diplomacy' | 'league' | 'passports' | 'press'
 type Pair = string[]
 type RecordItem = {
   id: string
@@ -19,7 +20,7 @@ type RecordItem = {
   evidence: Pair
   people: string[]
   events: string[]
-  refs: { label: string; url: string }[]
+  refs: DocumentRef[]
   section: Section
   format: string
   pages?: string[]
@@ -34,6 +35,7 @@ const labels = (): Record<Section, string> => ({
   diplomacy: t('Дыпламатыя', 'Дипломатия'),
   league: t('Ліга Нацый', 'Лига Наций'),
   passports: t('Пашпарты', 'Паспорта'),
+  press: t('Прэса', 'Пресса'),
 })
 const types = (): Record<string, string> => ({
   scan: t('Фота дакумента', 'Фото документа'),
@@ -41,6 +43,7 @@ const types = (): Record<string, string> => ({
   reference: t('Апісанне', 'Описание'),
   file: t('Матэрыялы справы', 'Материалы дела'),
   passport: t('Картка пашпарта', 'Карточка паспорта'),
+  press: t('Судовая хроніка', 'Судебная хроника'),
 })
 const personName = (p: string) => esc(name(personById.get(p)!))
 const routeTo = (route: Route, id: string) => `#${route}?id=${id}`
@@ -51,7 +54,7 @@ const requestTitle = () => t('Шукаем дакументы', 'Ищем док
 
 // The League and passport collections own their text and reference IDs.
 const items: RecordItem[] = [
-  ...archive.records.map((d) => ({ ...d, section: 'diplomacy' as const })),
+  ...archive.records.map((d): RecordItem => ({ ...d, section: d.format === 'press' ? 'press' : 'diplomacy' })),
   ...league.records.map((d) => ({
     ...d,
     section: 'league' as const,
@@ -91,6 +94,13 @@ function pathways(d: RecordItem) {
  <ol>${entries.map((other) => `<li><a href="${pathTo(other)}" ${d.id === other.id ? 'aria-current="page"' : ''}><small>${show(other.date)}</small>${show(other.title)}</a></li>`).join('')}</ol></nav>`
 }
 
+function citation(ref: DocumentRef) {
+  const link = `<a class="pl" href="${esc(ref.url)}" rel="noopener noreferrer" target="_blank">${esc(ref.label)} ↗</a>`
+  if (!ref.note) return link
+  return `<div class="dc-citation">${link}<p>${show(ref.note)}</p>
+ ${ref.quoteBe ? `<blockquote lang="be" cite="${esc(ref.url)}">${esc(ref.quoteBe)}</blockquote>` : ''}</div>`
+}
+
 function detail({ doc: d, request: r }: Row) {
   const passport = d.section === 'passports'
   const people = d.people.map((id) => `<a href="#p-${id}">${personName(id)}</a>`)
@@ -104,16 +114,13 @@ function detail({ doc: d, request: r }: Row) {
       ?.ids.map((id) => docs.get(id)!)
       .filter((a) => a.id !== d.id && a.source && a.section !== d.section) ?? []
   const heading = show(r?.title ?? d.title)
-  const prefix = d.bilateral
-    ? t('Першы бок', 'Первая сторона')
+  const [prefix, suffix] = d.bilateral
+    ? [t('Першы бок', 'Первая сторона'), t('Другі бок', 'Вторая сторона')]
     : passport
-      ? t('Выдача', 'Выдача')
-      : t('Ад каго', 'От кого')
-  const suffix = d.bilateral
-    ? t('Другі бок', 'Вторая сторона')
-    : passport
-      ? t('Уладальнік', 'Владелец')
-      : t('Каму', 'Кому')
+      ? [t('Выдача', 'Выдача'), t('Уладальнік', 'Владелец')]
+      : d.section === 'press'
+        ? [t('Сведка', 'Свидетель'), t('Пасяджэнне', 'Заседание')]
+        : [t('Ад каго', 'От кого'), t('Каму', 'Кому')]
   const description = r
     ? `<section class="dc-question">
  <h2>${t('Што дапаможа ў пошуку', 'Что поможет в поиске')}</h2><p>${show(r.need)}</p>
@@ -140,7 +147,7 @@ function detail({ doc: d, request: r }: Row) {
  <p>${show(d.evidence)}</p>
  ${scans}
  <h2>${t('Крыніцы', 'Источники')}</h2>
- <div class="dc-sources">${d.refs.map((s) => `<a class="pl" href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.label)} ↗</a>`).join('')}</div>
+ <div class="dc-sources">${d.refs.map(citation).join('')}</div>
  <button type="button" class="copy textlink" data-cite="${heading} · ${show(d.date)}">${t('Скапіяваць назву і спасылку', 'Скопировать название и ссылку')}</button>
  </div><aside>
  ${d.id === 'hague' || d.id === 'krechevsky-1927' ? `<a class="dc-target" href="#geneva-1923${d.id === 'hague' ? '' : '?step=7'}">${t('Чаму з адказу знікла пасада?', 'Почему из ответа исчезла должность?')} →</a>` : ''}
@@ -163,8 +170,8 @@ function listing({ doc: d, request: r }: Row) {
  <span class="dc-stamp">${section} · ${show(d.date)}</span>
  <h2>${show(r.title)}</h2><p>${show(r.need)}</p>
  <strong>${t('Дзе шукаць', 'Где искать')} →</strong></a>`
-  const subject =
-    d.section === 'passports' ? show(d.actor) : `${show(d.actor)} ${d.bilateral ? '↔' : '→'} ${show(d.to)}`
+  const separator = d.section === 'press' ? '·' : d.bilateral ? '↔' : '→'
+  const subject = d.section === 'passports' ? show(d.actor) : `${show(d.actor)} ${separator} ${show(d.to)}`
   return `<a class="dc-row" href="${pathTo(d)}">
  <span class="dc-date">${show(d.date)}</span><div><h2>${show(d.title)}</h2><span>${subject}</span></div>
  <span class="dc-class">${section}<small>${types()[d.format]}</small></span><i aria-hidden="true">→</i></a>`
@@ -187,7 +194,7 @@ function searchText({ doc: d, request: r }: Row) {
       ...d.evidence,
       ...d.events,
       ...people,
-      ...d.refs.map((s) => s.label),
+      ...d.refs.flatMap(referenceTerms),
       ...(r ? [...r.title, ...r.where, ...r.need] : []),
     ].join(' '),
   )
@@ -218,8 +225,8 @@ export function renderDocuments(view: HTMLElement, route: Route, params: URLSear
         'В каждой карточке есть известные свидетельства и вопрос, на который мы ищем ответ. Даже шифр дела или ссылка на опись могут помочь.',
       )
     : t(
-        'Дамовы, лісты, матэрыялы Лігі Нацый і пашпарты. Адзін запіс можа ахопліваць некалькі дакументаў, у тым ліку праекты і згадкі.',
-        'Договоры, письма, материалы Лиги Наций и паспорта. Одна запись может охватывать несколько документов, в том числе проекты и упоминания.',
+        'Дамовы, лісты, матэрыялы Лігі Нацый, пашпарты і прэса. Адзін запіс можа ахопліваць некалькі дакументаў, у тым ліку праекты і згадкі.',
+        'Договоры, письма, материалы Лиги Наций, паспорта и пресса. Одна запись может охватывать несколько документов, в том числе проекты и упоминания.',
       )
   const years = [...new Set(rows.map((r) => r.doc.year))].sort((a, b) => a - b)
   const pathField = !wanted
