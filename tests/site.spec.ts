@@ -255,6 +255,36 @@ test('The 1922 appeal is searchable in both languages and keeps the original ver
   }
 })
 
+test('Trial coverage links both newspaper reports to E095 in both languages', async ({ page }) => {
+  const route = '#documents?id=hramada-1928'
+  await page.goto('#event-E095')
+  await page.locator(`#view a[href="${route}"]`).click()
+  const card = page.locator('.dc-detail')
+  await expect(card.locator('.eyebrow')).toContainText('Прэса')
+  await expect(card.locator('h1')).toContainText('Грошы для палітвязняў')
+  await expect(card.locator('.dc-parties')).toContainText('Сведка')
+  await expect(card.locator('.dc-citation a[href$="#page=1"]')).toContainText('Воля Працы')
+  await expect(card.locator('.dc-citation a[href$="#page=3"]')).toContainText('Robotnik')
+  await expect(card.locator('blockquote[lang="be"]')).toContainText('часьць грошы')
+  await expect(card).toContainText('нельга пацвердзіць')
+  await checkLayout(page)
+  await page.locator('[data-lang="ru"]').click()
+  await expect(card.locator('h1')).toContainText('Деньги для политзаключённых')
+  await expect(card).toContainText('не подтверждают сам перевод')
+  await expect(card.locator('.dc-citation').filter({ hasText: 'Robotnik' })).toContainText('пятой колонке')
+  await checkLayout(page)
+  await card.locator('a[href="#event-E095"]').click()
+  await expect(page.locator(`#view a[href="${route}"]`)).toBeVisible()
+  await page.goto('#documents?section=press')
+  await page.locator('#doc-query').fill('Сьлізь КПЗБ')
+  await expect(page.locator(`.dc-row[href="${route}"]`)).toBeVisible()
+  await page.locator('#find').click()
+  for (const q of ['Józef Śliz', 'нецелевое расходование', 'пераказаў КПЗБ']) {
+    await page.locator('#query').fill(q)
+    await expect(page.locator(`#results a[href="${route}"]`)).toBeVisible()
+  }
+})
+
 test('A shelf mark opens both Baltic documents and the correct event', async ({ page }) => {
   await page.goto('#documents?q=ERA.957.11.435')
   await expect(page.locator('.dc-row')).toHaveCount(2)

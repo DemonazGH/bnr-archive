@@ -190,7 +190,16 @@
 .dc-summary {
   font: 470 1.11rem/1.76 var(--serif);
 }
-.dc-verse {
+.dc-citation {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  break-inside: avoid;
+}
+.dc-citation p {
+  margin: 6px 0;
+}
+.dc-verse,
+.dc-citation blockquote {
   margin: 22px 0;
   padding: 14px clamp(12px, 2vw, 24px);
   border-inline-start: 3px solid var(--red);
@@ -198,6 +207,10 @@
   font: 470 clamp(1rem, 2vw, 1.2rem)/1.8 var(--serif);
   white-space: pre-line;
   break-inside: avoid;
+}
+.dc-citation blockquote {
+  margin: 12px 0 6px;
+  font-size: 1.06rem;
 }
 .dc-question {
   padding: clamp(16px, 2.4vw, 27px);

@@ -4,6 +4,8 @@ import sources from '../data/sources.json'
 import older from '../data/legacy.json'
 
 export type Language = 'be' | 'ru'
+export type DocumentRef = { label: string; url: string; note?: string[]; quoteBe?: string }
+export const referenceTerms = (ref: DocumentRef) => [ref.label, ...(ref.note ?? []), ref.quoteBe]
 export let lang: Language = 'be'
 export function setLanguage(next: Language) {
   lang = next
