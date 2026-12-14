@@ -1,5 +1,4 @@
 .pc-heading,
-.pc-tabs,
 .pc-toolbar,
 .pc-type,
 .pc-tools,
@@ -19,44 +18,131 @@
   margin: 0;
   font-size: clamp(2rem, 4vw, 3rem);
 }
-.pc-tabs {
+.pc-catalogue {
+  margin: 22px 0 30px;
   border-block: 1px solid var(--line);
-  margin: 26px 0 30px;
 }
-.pc-tabs a {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  gap: 2px;
-  min-height: 74px;
-  padding: 12px 2px 9px;
-  font-size: clamp(12px, 1.22vw, 15px);
-  line-height: 1.35;
+.pc-catalogue summary {
+  padding: 13px 0;
+  color: var(--red);
   font-weight: 600;
-  background: transparent;
-  text-decoration: none;
-  border-bottom: 3px solid transparent;
 }
-.pc-tabs small,
-.pc-meta,
-.pc-counter {
-  font-variant-numeric: tabular-nums;
-}
-.pc-tabs small {
-  font-weight: 450;
+.pc-trail {
   color: var(--mute);
-  font-size: 13px;
+  font-size: 0.88rem;
+  font-weight: 450;
+  margin-inline-start: 1rem;
 }
-.pc-tabs a[aria-current] {
-  background: var(--redsoft);
-  border-color: var(--red);
+.pc-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 1rem;
+  padding: 4px 0 14px;
+}
+.pc-filters label,
+.pc-found {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--mute);
+  margin-bottom: 4px;
+}
+.pc-filters input,
+.pc-filters select,
+.pc-filters [aria-controls] {
+  height: 46px;
+}
+.pc-filters [aria-controls] {
+  border: 1px solid var(--red);
+  border-radius: 3px;
+  padding: 0 1rem;
+  font-size: 0.91rem;
+  font-weight: 600;
   color: var(--red);
 }
-.pc-tabs a:hover {
-  border-color: var(--red);
+.pc-filters [aria-controls]:is(:hover, [aria-expanded="true"]) {
+  background: var(--redsoft);
 }
-.pc-picker {
-  display: none;
+.pc-filters [data-reset] {
+  justify-content: center;
+}
+#pc-locations {
+  margin-bottom: 1rem;
+}
+#pc-locations .pm-map {
+  /* Leave room for both nearby issue offices in Hrodna and Kaunas. */
+  min-height: 23rem;
+}
+.pc-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 1.5rem 2rem;
+  padding: 0.5rem 0 1.35rem;
+}
+.pc-groups h2 {
+  font-size: 1.32rem;
+  margin-bottom: 0.65rem;
+}
+.pc-groups h2 small {
+  margin-inline-start: 0.3rem;
+  color: var(--red);
+  font: 550 0.94rem var(--sans);
+}
+.pc-city {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 27%) 1fr;
+  border-top: 1px solid var(--line);
+}
+.pc-city h3 {
+  font: 600 0.87rem/1.35 var(--sans);
+  letter-spacing: normal;
+  padding: 13px 0.5rem 0 0;
+  margin: 0;
+}
+.pc-city ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pc-city li + li {
+  border-top: 1px dotted var(--line);
+}
+.pc-city a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  min-height: 44px;
+  font: 520 0.91rem/1.45 var(--sans);
+  text-decoration: none;
+}
+.pc-city a:hover {
+  background: var(--soft);
+  text-decoration: underline;
+}
+.pc-city a[aria-current] {
+  color: var(--red);
+  background: var(--redsoft);
+  box-shadow: inset 3px 0 var(--red);
+}
+.pc-meta,
+.pc-counter,
+.pc-city time,
+.pc-city small {
+  font-variant-numeric: tabular-nums;
+}
+.pc-city time,
+.pc-city small {
+  color: var(--mute);
+  white-space: nowrap;
+  font-size: 0.82rem;
+  font-weight: 450;
+}
+.pc-city .pc-undated {
+  white-space: normal;
+  text-align: end;
 }
 .pc-record,
 .pc-provenance {
@@ -348,14 +434,6 @@ body:has(.pc-gallery dialog[open]) {
   margin-bottom: 20px;
 }
 @media (max-width: 900px) {
-  .pc-tabs {
-    display: none;
-  }
-  .pc-picker {
-    display: block;
-    margin: 20px 0;
-    font-weight: 550;
-  }
   .pc-record,
   .pc-provenance {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -368,10 +446,26 @@ body:has(.pc-gallery dialog[open]) {
   .pc-heading .textlink {
     margin: 0;
   }
-  .pc-picker {
-    margin: 4px 0 20px;
-    font-size: 15px;
-    text-overflow: ellipsis;
+  .pc-trail {
+    display: block;
+    margin: 4px 0 0;
+  }
+  .pc-filters {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+  .pc-filters > div {
+    grid-column: 1 / -1;
+  }
+  .pc-city {
+    grid-template-columns: 1fr;
+  }
+  .pc-city h3 {
+    color: var(--mute);
+    padding-top: 0.6rem;
+  }
+  .pc-city a {
+    padding-block: 0.55rem;
   }
   .pc-record,
   .pc-provenance {
@@ -451,8 +545,7 @@ body:has(.pc-gallery dialog[open]) {
   }
 }
 @media print {
-  .pc-tabs,
-  .pc-picker,
+  .pc-catalogue,
   .pc-heading .textlink,
   .pc-toolbar,
   .pc-previews,

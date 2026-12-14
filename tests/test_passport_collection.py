@@ -1,5 +1,6 @@
 """Offline checks for passport records, their provenance and map markers."""
 
+from datetime import date
 import json
 import unittest
 from urllib.parse import urlsplit
@@ -56,6 +57,33 @@ class PassportCollectionTest(unittest.TestCase):
                 self.https(record["source"])
                 if record["person"] is not None:
                     self.assertIn(record["person"], self.people)
+
+    def test_catalogue_issue_dates_and_kinds(self):
+        for record in self.records:
+            with self.subTest(record=record["id"]):
+                self.assertIn(record["kind"], {"civil", "diplomatic"})
+                places = [p for p in record["places"] if p["role"] == "issue"]
+                self.assertLessEqual(len(places), 1)
+                issued = record["issued"]
+                if issued is not None:
+                    self.assertRegex(issued, r"^19\d{2}(-\d{2}-\d{2})?$")
+                    self.assertIn(issued[:4], record["year"][0])
+                    if len(issued) == 10:
+                        self.assertEqual(record["date"], [date.fromisoformat(issued).strftime("%d.%m.%Y")] * 2)
+                if not record["pages"] and record["id"] not in self.commons:
+                    self.bilingual(record["notice"])
+                if "relative" in record:
+                    self.assertIn(record["relative"], self.by_id)
+                    self.bilingual(record["relation"])
+
+        # A signature, a licence, or a later extension must not become an issue date.
+        self.assertIsNone(self.by_id["duseuski-19"]["issued"])
+        self.assertFalse(self.by_id["duseuski-19"]["places"])
+        self.assertEqual(self.by_id["duseuski-474"]["issued"], "1920-10-25")
+        self.assertEqual(self.by_id["halavinski"]["issued"], "1919-04-19")
+        self.assertEqual(self.by_id["klara"]["issued"], "1920-11-04")
+        self.assertEqual(self.by_id["janka"]["issued"], "1922")
+        self.assertIn("1920", self.by_id["janka"]["notice"][0])
 
     def test_page_sources_and_credits(self):
         for key in ("libin", "anton"):
@@ -125,7 +153,9 @@ class PassportCollectionTest(unittest.TestCase):
         # Compare with the atlas to catch reversed axes as well as wrong cities.
         cities = load("locations")["places"]
         expected = {"libin": "berlin", "anton": "tallinn", "klara": "berlin",
-                    "leonard": "minsk", "bialik": "istanbul", "halavinski": "hrodna"}
+                    "leonard": "minsk", "bialik": "istanbul", "halavinski": "hrodna",
+                    "bernstein": "berlin", "achramovic": "berlin", "janka": "kaunas",
+                    "kreceuskaja": "kaunas", "duseuski-474": "riga"}
         for key, city in expected.items():
             with self.subTest(record=key, city=city):
                 issues = [p["point"] for p in self.by_id[key]["places"] if p["role"] == "issue"]

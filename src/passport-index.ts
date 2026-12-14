@@ -21,8 +21,9 @@ export const passportIndex: Passport[] = [
   },
   {
     id: 'anton',
+    number: '721',
     holder: ['Антон Чарапук', 'Антон Чарапук'],
-    keywords: 'Антон Черепук Антона Чарапука Anton Czarapuk Рэвель Ревель Revel Reval Талін Таллин 1920',
+    keywords: 'Антон Черепук Чэрэпук Tcherepuk Антона Чарапука Anton Czarapuk Рэвель Ревель Revel Reval Талін Таллин 1920',
     links: [],
   },
   {
@@ -49,16 +50,52 @@ export const passportIndex: Passport[] = [
   },
   {
     id: 'janka',
+    number: '516',
     holder: ['Янка Чарапук', 'Янка Черепук'],
-    keywords: 'Янка Чарапук-Змагар Черепук-Змагар Янкі Чарапука Янки Черепука Janka Yanka Czarapuk 1920',
+    keywords: 'Янка Чарапук-Змагар Черепук-Змагар Янкі Чарапука Янки Черепука Janka Yanka Czarapuk 1920 1922 Ян Чэрэпук Коўна Ковно Каўнас Каунас Kovno',
     links: ['P030'],
   },
   {
     id: 'halavinski',
+    number: '81',
     holder: ['Аляксандр Галавінскі', 'Александр Головинский'],
     keywords:
       'Аляксандра Галавінскага Александра Головинского Aliaksandr Halavinski Гродна Гродно Hrodna 1919 дыпламатычны дипломатический',
     links: ['S134'],
+  },
+  {
+    id: 'achramovic',
+    holder: ['Васіль Ахрамовіч', 'Василий Ахрамович'],
+    keywords: 'Васіля Василия Ахрамовіча Ахрамовича Wasil Achramowitsch Берлін Берлин Berlin 1920',
+    links: [],
+  },
+  {
+    id: 'bernstein',
+    holder: ['Самуэл Бэрнштэйн', 'Самуэль Бернштейн'],
+    number: '428/234',
+    keywords: 'Samuel Bernstein Самуіл Бернштэйн Самуил Берлін Берлин Berlin 1923 Мінск Минск Minsk',
+    links: [],
+  },
+  {
+    id: 'kreceuskaja',
+    holder: ['Марыя Крэчэўская', 'Мария Кречевская'],
+    number: '9/167',
+    keywords: 'Марыі Крачэўская Кречевской Marie Коўна Ковно Каўнас Каунас Kowno 1922 Ластоўскі Ластовский',
+    links: ['P006'],
+  },
+  {
+    id: 'duseuski-19',
+    holder: ['Клаўдзій Дуж-Душэўскі', 'Клавдий Дуж-Душевский'],
+    number: '19',
+    keywords: 'Кляўдуш Клаўдус Душэўскі Дуж-Душевского Duž-Dušeŭski Duz-Duszewski 1919 Луцкевіч Луцкевич',
+    links: ['P017'],
+  },
+  {
+    id: 'duseuski-474',
+    holder: ['Клаўдзій Дуж-Душэўскі', 'Клавдий Дуж-Душевский'],
+    number: '474',
+    keywords: 'Кляўдуш Клаўдус Душэўскі Дуж-Душевского Duž-Dušeŭski Duz-Duszewski Рыга Рига Riga 1920',
+    links: ['P017'],
   },
 ]
 
