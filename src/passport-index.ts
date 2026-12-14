@@ -98,6 +98,26 @@ export const passportIndex: Passport[] = [
     keywords: 'Кляўдуш Клаўдус Душэўскі Дуж-Душевского Duž-Dušeŭski Duz-Duszewski Рыга Рига Riga 1920',
     links: ['P017'],
   },
+  {
+    id: 'jakubiecki',
+    holder: ['Андрэй Якубецкі', 'Андрей Якубецкий'],
+    number: '52',
+    keywords: 'Андрэя Якубецкага Андрея Якубецкого Andrzej Jakubiecki Andrei Yakubetski Вільня Вильня Вільнюс Вильнюс Vilnius 1919',
+    links: ['P037', 'S141'],
+  },
+  {
+    id: 'lastouski',
+    holder: ['Вацлаў Ластоўскі', 'Вацлав Ластовский'],
+    keywords: 'Вацлава Ластоўскага Ластовского Wacław Łastowski Vaclau Lastouski Власт Мінск Минск Менск Minsk 1919',
+    links: ['P006', 'S142', 'E060'],
+  },
+  {
+    id: 'vasilkouski',
+    holder: ['Алег Васількоўскі', 'Олег Васильковский'],
+    number: '302',
+    keywords: 'Алега Васількоўскага Олега Васильковского Карчак-Крыніца-Васількоўскі Корчак-Крыница-Васильковский Oleg Vasilkovsky Aleh Vasilkouski 1920',
+    links: ['P053', 'S143', 'E051'],
+  },
 ]
 
 export const passportRoute = (p: Passport) => 'passports?id=' + p.id

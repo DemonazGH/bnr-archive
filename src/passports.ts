@@ -68,8 +68,8 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
           ? `<div class="pc-gallery" tabindex="-1" role="group" aria-label="${local(record.name)}"></div>
         <div class="pc-caption" aria-live="polite" aria-atomic="true"></div>`
           : `
-        <aside class="pc-note"><h3>${t('Пра выяву', 'О снимке')}</h3>
-          <p>${local(record.notice!)}</p>${citation}
+        <aside class="pc-note"><h3>${record.noticeTitle ? local(record.noticeTitle) : t('Пра выяву', 'О снимке')}</h3>
+          <p>${local(record.notice!)}</p>${record.noticeSource === 'more' ? extra : citation}
         </aside>`
       }
     </article>
