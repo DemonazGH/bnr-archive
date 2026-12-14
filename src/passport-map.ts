@@ -12,6 +12,7 @@ type Place = {
   url: string
   reveal?: () => void
 }
+type Point = Pick<Place, 'lon' | 'lat'>
 type Box = { x: number; y: number; w: number; h: number }
 
 // Keep the anchor fixed, even when two entries refer to the same city.
@@ -38,7 +39,7 @@ function fitLabel(x: number, y: number, w: number, h: number, W: number, H: numb
   return best
 }
 
-function draw(canvas: HTMLElement, markers: HTMLButtonElement[], places: Place[]) {
+function draw(canvas: HTMLElement, markers: HTMLButtonElement[], places: Point[]) {
   const W = canvas.clientWidth
   const H = canvas.clientHeight
   if (W < 70 || H < 70 || !markers.length) return
@@ -49,7 +50,7 @@ function draw(canvas: HTMLElement, markers: HTMLButtonElement[], places: Place[]
     .rotate([-(Math.max(...lons) + Math.min(...lons)) / 2, 0])
     .scale(1)
     .translate([0, 0])
-  const point = (p: Place) => projection([p.lon, p.lat])!
+  const point = (p: Point) => projection([p.lon, p.lat])!
   const bounds = sites.map(point)
   const xs = bounds.map(([x]) => x)
   const ys = bounds.map(([, y]) => y)
@@ -112,6 +113,40 @@ function draw(canvas: HTMLElement, markers: HTMLButtonElement[], places: Place[]
     <path class="pm-leaders" d="${leaders.join(' ')}"/>`
 }
 
+function observeMap(canvas: HTMLElement, points: Point[]) {
+  const markers = Array.from(canvas.querySelectorAll<HTMLButtonElement>('.pm-pin'))
+  const observer = new ResizeObserver(() => draw(canvas, markers, points))
+  observer.observe(canvas)
+  return () => observer.disconnect()
+}
+
+function pin(i: number, role: Place['role'], label: string, title: string) {
+  return `<button class="pm-pin" type="button" data-place="${i}" data-role="${role}"
+    aria-label="${esc(title)}">
+    <span class="pm-sign"></span><span class="pm-label">${esc(label)}</span>
+  </button>`
+}
+
+// The catalogue map only filters by issue place. Visas and destinations belong to the record map.
+export function mountIssueMap(
+  canvas: HTMLElement,
+  cities: (Point & { label: string })[],
+  choose: (label: string) => void,
+) {
+  canvas.innerHTML = '<svg aria-hidden="true" width="100%" height="100%"></svg>' +
+    cities.map((city, i) => pin(i, 'issue', city.label, city.label)).join('')
+  const markers = Array.from(canvas.querySelectorAll<HTMLButtonElement>('.pm-pin'))
+  markers.forEach((marker, i) => {
+    marker.onclick = () => choose(cities[i].label)
+  })
+  return {
+    select(label: string) {
+      markers.forEach((marker, i) => marker.setAttribute('aria-pressed', String(cities[i].label === label)))
+    },
+    destroy: observeMap(canvas, cities),
+  }
+}
+
 export function renderPassportMap(root: HTMLElement, lang: Language, places: Place[]): () => void {
   const t = (be: string, ru: string) => (lang === 'be' ? be : ru)
   const roles = {
@@ -131,13 +166,7 @@ export function renderPassportMap(root: HTMLElement, lang: Language, places: Pla
       )
     : ''
   const marker = (p: Place, i: number) =>
-    !onMap(p)
-      ? ''
-      : `
-    <button class="pm-pin" type="button" data-place="${i}" data-role="${p.role}"
-      aria-label="${esc(p.label)} · ${roles[p.role]}">
-      <span class="pm-sign"></span><span class="pm-label">${esc(p.label)}</span>
-    </button>`
+    onMap(p) ? pin(i, p.role, p.label, p.label + ' · ' + roles[p.role]) : ''
   const item = (p: Place, i: number) => `
     <button type="button" class="pm-item" data-place="${i}" data-role="${p.role}">
       <span class="pm-sign"></span><span>${esc(p.label)}
@@ -199,8 +228,5 @@ export function renderPassportMap(root: HTMLElement, lang: Language, places: Pla
   )
   const canvas = root.querySelector<HTMLElement>('.pm-map')
   if (!canvas) return () => {}
-  const markers = buttons.filter((button) => button.classList.contains('pm-pin'))
-  const observer = new ResizeObserver(() => draw(canvas, markers, places))
-  observer.observe(canvas)
-  return () => observer.disconnect()
+  return observeMap(canvas, places)
 }

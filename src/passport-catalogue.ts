@@ -1,0 +1,115 @@
+import { esc, lang, normalize, t } from './archive'
+import { local } from './passport-gallery'
+import { passportIndex } from './passport-index'
+import { mountIssueMap } from './passport-map'
+import collection from '../data/passport-collection.json'
+
+type RecordData = (typeof collection.records)[number]
+const kinds = ['civil', 'diplomatic'] as const
+const title = (kind: string) => kind === 'civil'
+  ? t('Агульнаграмадзянскія', 'Общегражданские')
+  : t('Дыпламатычныя', 'Дипломатические')
+
+export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordData) {
+  const unknown = t('Месца не ўдакладненае', 'Место не уточнено')
+  const rows = collection.records.map((record) => {
+    const issue = record.places.find((p) => p.role === 'issue')
+    const city = issue ? t(issue.label[0], issue.label[1]) : unknown
+    const index = passportIndex.find((p) => p.id === record.id)
+    const terms = normalize([...record.name, record.number, ...record.office, index?.keywords].join(' '))
+    return { record, city, issue, terms }
+  })
+  // Keep the archival year separate from the date of issue (e.g. a signature or extension).
+  const cities = [...new Set(rows.map((row) => row.city))]
+    .sort((a, b) => Number(a === unknown) - Number(b === unknown) || a.localeCompare(b, lang))
+  const points = cities.flatMap((label) => {
+    const issue = rows.find((row) => row.city === label)?.issue
+    return issue ? [{ label, lon: issue.point[0], lat: issue.point[1] }] : []
+  })
+  const choose = t('Выбраць пашпарт', 'Выбрать паспорт')
+  const cityLabel = t('Месца выдачы', 'Место выдачи')
+  const mapLabel = t('Карта выдачы', 'Карта выдачи')
+  const current = rows.find((row) => row.record === active)!
+  root.innerHTML = `<summary>
+    <span>${choose}</span>
+    <span class="pc-trail">${title(active.kind)} · ${esc(current.city)} · ${local(active.short)}${active.number ? ' № ' + esc(active.number) : ''}</span>
+  </summary>
+  <search class="pc-filters" aria-label="${choose}">
+    <div><label for="pc-name">${t('Імя ці нумар пашпарта', 'Имя или номер паспорта')}</label>
+      <input id="pc-name" type="search" placeholder="${t('Напрыклад, Заяц', 'Например, Заяц')}"></div>
+    <div><label for="pc-city">${cityLabel}</label>
+      <select id="pc-city"><option value="">${t('Усе месцы', 'Все места')}</option>
+      ${cities.map((city) => `<option value="${esc(city)}">${esc(city)}</option>`).join('')}</select></div>
+    <button type="button" aria-expanded="false" aria-controls="pc-locations">${mapLabel}</button>
+    <button type="button" class="textlink" data-reset>${t('Скінуць', 'Сбросить')}</button>
+  </search>
+  <div id="pc-locations" class="pm-widget" hidden>
+    <div class="pm-map" role="group" aria-label="${mapLabel}"></div>
+    <div class="pm-note">${t('Націсні на горад, каб адабраць пашпарты па месцы выдачы.', 'Нажми на город, чтобы отобрать паспорта по месту выдачи.')}
+      · <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a></div>
+  </div>
+  <div class="pc-found" role="status"></div>
+  <nav class="pc-groups" aria-label="${choose}"></nav>`
+  const input = root.querySelector<HTMLInputElement>('#pc-name')!
+  const select = root.querySelector<HTMLSelectElement>('#pc-city')!
+  const panel = root.querySelector<HTMLElement>('#pc-locations')!
+  const toggle = root.querySelector<HTMLButtonElement>('[aria-controls="pc-locations"]')!
+  const list = root.querySelector<HTMLElement>('nav')!
+  const status = root.querySelector<HTMLElement>('[role="status"]')!
+  const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!
+  const map = mountIssueMap(panel.querySelector<HTMLElement>('.pm-map')!, points, (label) => {
+    select.value = label === select.value ? '' : label
+    filter()
+  })
+  function link(r: RecordData) {
+    const date = r.issued?.length === 4 ? local(r.year) : local(r.date)
+    return `<li><a href="#passports?id=${r.id}" ${r === active ? 'aria-current="page"' : ''}>
+      <span>${local(r.name)}${r.number ? ` <small>№ ${esc(r.number)}</small>` : ''}</span>
+      ${r.issued ? `<time datetime="${r.issued}">${date}</time>` : `<small class="pc-undated">${date}</small>`}
+    </a></li>`
+  }
+  function filter() {
+    const terms = normalize(input.value).replace(/№\s*/g, '№').split(/\s+/)
+    const matchesTerm = (row: typeof rows[number], part: string) => {
+      if (part === '№') return Boolean(row.record.number)
+      if (part.startsWith('№')) return row.record.number === part.slice(1)
+      if (/^[\d/]+$/.test(part) && !/^19\d{2}$/.test(part)) return row.record.number.includes(part)
+      return row.terms.includes(part)
+    }
+    const matches = rows.filter((row) =>
+      (!select.value || select.value === row.city) && terms.every((part) => matchesTerm(row, part)),
+    )
+    map.select(select.value)
+    status.textContent = matches.length
+      ? t('Знойдзена', 'Найдено') + ' · ' + matches.length + ' / ' + rows.length
+      : t('Нічога не знойдзена. Змяні запыт або скінь фільтры.', 'Ничего не найдено. Измени запрос или сбрось фильтры.')
+    list.innerHTML = kinds.map((kind) => {
+      const group = matches.filter((row) => row.record.kind === kind)
+      if (!group.length) return ''
+      const places = cities.map((city) => {
+        const records = group.filter((row) => row.city === city).map((row) => row.record)
+          .sort((a, b) => (a.issued ?? '9999').localeCompare(b.issued ?? '9999'))
+        return records.length ? `<div class="pc-city"><h3>${esc(city)}</h3>
+          <ul>${records.map(link).join('')}</ul></div>` : ''
+      })
+      return `<section data-kind="${kind}"><h2>${title(kind)} <small>${group.length}</small></h2>
+        ${places.join('')}</section>`
+    }).join('')
+  }
+  toggle.onclick = () => {
+    panel.hidden = !panel.hidden
+    toggle.setAttribute('aria-expanded', String(!panel.hidden))
+  }
+  reset.onclick = () => {
+    input.value = select.value = ''
+    filter()
+    input.focus()
+  }
+  select.onchange = filter
+  input.oninput = filter
+  list.onclick = (event) => {
+    if (event.target instanceof Element && event.target.closest('a[aria-current]')) root.open = false
+  }
+  filter()
+  return map.destroy
+}

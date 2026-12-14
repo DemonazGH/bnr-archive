@@ -1,5 +1,6 @@
 import { esc, t, lang, name, personById } from './archive'
 import { passportIndex } from './passport-index'
+import { mountPassportCatalogue } from './passport-catalogue'
 import { renderPassportMap } from './passport-map'
 import { external, local, mountGallery, type Page } from './passport-gallery'
 import collection from '../data/passport-collection.json'
@@ -40,7 +41,6 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
   )
   const extra = record.more && record.moreName ? external(record.more, local(record.moreName)) : ''
   const libin = record.id === 'libin'
-  const picker = t('Выбраць пашпарт', 'Выбрать паспорт')
   const description = t('Апісанне', 'Описание')
   const type = !pages.length
     ? description
@@ -55,12 +55,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
       </div>
       <a class="textlink" href="#passport">${t('Як выдавалі пашпарты', 'Как выдавали паспорта')} →</a>
     </div>
-    <nav class="pc-tabs" aria-label="${picker}">
-      ${records.map((r) => `<a href="${route(r.id)}" ${r === record ? 'aria-current="page"' : ''}><span>${local(r.short)}</span><small>${local(r.year)}</small></a>`).join('')}
-    </nav>
-    <select class="pc-picker" aria-label="${picker}">
-      ${records.map((r) => `<option value="${r.id}" ${r === record ? 'selected' : ''}>${local(r.name)} · ${local(r.year)}</option>`).join('')}
-    </select>
+    <details class="pc-catalogue" ${params.has('id') ? '' : 'open'}></details>
     <article class="pc-record ${pages.length ? '' : 'pc-text'}">
       <div class="pc-details">
         <div class="pc-type">${record.number ? `<b>№ ${esc(record.number)}</b>` : ''} ${type}</div>
@@ -98,8 +93,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
         : ''
     }
   </section>`
-  const pickerSelect = root.querySelector<HTMLSelectElement>('.pc-picker')!
-  pickerSelect.onchange = () => (location.hash = route(pickerSelect.value))
+  const destroyCatalogue = mountPassportCatalogue(root.querySelector<HTMLDetailsElement>('.pc-catalogue')!, record)
   const gallery = pages.length ? mountGallery(root, record.id, pages, Number(params.get('page'))) : null
   const map = root.querySelector<HTMLElement>('.pc-map')
   const destroyMap =
@@ -118,6 +112,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
       })),
     )
   return () => {
+    destroyCatalogue()
     gallery?.destroy()
     destroyMap?.()
   }
