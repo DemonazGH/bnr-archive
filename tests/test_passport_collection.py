@@ -69,7 +69,7 @@ class PassportCollectionTest(unittest.TestCase):
                     self.assertRegex(issued, r"^19\d{2}(-\d{2}-\d{2})?$")
                     self.assertIn(issued[:4], record["year"][0])
                     if len(issued) == 10:
-                        self.assertEqual(record["date"], [date.fromisoformat(issued).strftime("%d.%m.%Y")] * 2)
+                        self.assertEqual(record["date"], [date.fromisoformat(issued).isoformat()] * 2)
                 if not record["pages"] and record["id"] not in self.commons:
                     self.bilingual(record["notice"])
                 if "relative" in record:
@@ -79,6 +79,9 @@ class PassportCollectionTest(unittest.TestCase):
         # A signature, a licence, or a later extension must not become an issue date.
         self.assertIsNone(self.by_id["duseuski-19"]["issued"])
         self.assertFalse(self.by_id["duseuski-19"]["places"])
+        self.assertEqual(self.by_id["duseuski-19"]["date"], ["Падпісаны 1919-11-05", "Подписан 1919-11-05"])
+        self.assertEqual(self.by_id["achramovic"]["number"], "126")
+        self.assertEqual(self.by_id["achramovic"]["issued"], "1920")
         self.assertEqual(self.by_id["duseuski-474"]["issued"], "1920-10-25")
         self.assertEqual(self.by_id["halavinski"]["issued"], "1919-04-19")
         self.assertEqual(self.by_id["klara"]["issued"], "1920-11-04")
