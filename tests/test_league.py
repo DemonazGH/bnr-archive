@@ -148,6 +148,27 @@ class LeagueTest(unittest.TestCase):
         for label in ("2271 · 14–27", "2271 · 12 · 4/14354/14354", "2271 · 93", "2270 · 10–12"):
             self.assertTrue(any(label in scan["label"] for scan in scans), label)
 
+    def test_parliamentary_review_and_prague_files(self):
+        registration = {
+            "deputies": ["R2169/4/14354/14354", "R2169/4/16128/14354"],
+            "deputies-review": ["R2170/4/16987/14354"],
+            "prague-petition": ["R2170/4/28052/14354"],
+            "prague-followup": ["R2170/4/30626/14354", "R2170/4/32885/14354"],
+            "examination": ["R2170/4/33421/14354"],
+        }
+        for key, codes in registration.items():
+            row = self.by_id[key]
+            geneva = [r["label"].split()[0] for r in row["refs"]
+                      if urlsplit(r["url"]).hostname == "archives.ungeneva.org"]
+            self.assertCountEqual(geneva, codes, key)
+        review = self.by_id["deputies-review"]
+        self.assertIn("deputies-review", self.by_id["deputies"]["related"])
+        self.assertIn("prague-followup", review["related"])
+        self.assertIn("C.221.1931.I", review["evidence"][0])
+        self.assertIn("C.221.1931.I", review["evidence"][1])
+        self.assertTrue(any("Mironowicz" in r["label"] for r in review["refs"]))
+        self.assertNotIn("C.315.1932.I", str(review["refs"]))
+
     def test_lugano_letter_and_registry(self):
         row = self.by_id["zacharka-1928"]
         self.assertEqual(row["places"], ["prague", "lugano"])
@@ -182,6 +203,7 @@ class LeagueTest(unittest.TestCase):
         for key, year, status in (
             ("arrests", 1922, "reply"),
             ("deputies", 1929, "received"),
+            ("deputies-review", 1931, "reply"),
             ("prague-petition", 1931, "reply"),
             ("prague-followup", 1931, "received"),
             ("examination", 1932, "reply"),
