@@ -4,6 +4,8 @@ import { mapMarkup, bindMap } from './zacharka-map'
 import './zacharka.css'
 
 const fileUrl = 'https://archives.ungeneva.org/petitions-for-the-independence-of-bielorussia'
+const formsUrl =
+  'https://archives.ungeneva.org/acknowledgment-of-receipt-of-correspondence-dossier-concerning-forms-to-be-used-in-acknowledging-correspondence'
 const shelfmark = 'R1876/1A/39922/39922'
 const local = (pair: string[]) => esc(t(pair[0], pair[1]))
 const number = (n: number) => new Intl.NumberFormat('ru-RU').format(n)
@@ -77,6 +79,51 @@ function chronology() {
     .join('')}</ol>`
 }
 
+function registryForms() {
+  return `<section class="z-chapter z-forms" aria-labelledby="z-form-a">
+    <h2 tabindex="-1" id="z-form-a">${t('Што азначала Form A?', 'Что означала Form A?')}</h2>
+    <p class="z-intro">${t(
+      'Form A — пацвярджэнне атрымання звароту. У асобнай справе Лігі Нацый захаваліся два ўзоры бланкаў і інструкцыя для рэгістратуры.',
+      'Form A — подтверждение получения обращения. В отдельном деле Лиги Наций сохранились два образца бланков и инструкция для регистратуры.',
+    )}</p>
+    <div class="z-form-pair">
+      <figure class="z-form-sheet">
+        <figcaption>${t('Тэкставая рэканструкцыя ўзору', 'Текстовая реконструкция образца')} · PDF 15</figcaption>
+        <blockquote lang="en" cite="${formsUrl}">
+          <div>Form A.</div>
+          <p>LEAGUE OF NATIONS.<br>Registry</p>
+          <p>No. ……………</p>
+          <p>The Registry of the Secretariat of the League of Nations has the honour to acknowledge the receipt of M……………’s communication dated ……………</p>
+          <div>GENEVA, the …… of ……</div>
+        </blockquote>
+        <small>${t('Пераклад асноўнага тэксту', 'Перевод основного текста')}</small>
+        <p>${t(
+          'Рэгістратура Сакратарыята Лігі Нацый мае гонар пацвердзіць атрыманне звароту спадара … ад …',
+          'Регистратура Секретариата Лиги Наций имеет честь подтвердить получение обращения господина … от …',
+        )}</p>
+      </figure>
+      <div>
+        <h3>${t('Як выбіралі бланк', 'Как выбирали бланк')}</h3>
+        <p>${t(
+          '9 сакавіка 1927 года генеральны сакратар выдаў цыркуляр № 11. Калі секцыя даручала рэгістратуры пацвердзіць атрыманне ліста і не ўказвала, які бланк узяць, рэгістратура мусіла выбраць Form A (п. 2, PDF 10).',
+          '9 марта 1927 года генеральный секретарь издал циркуляр № 11. Если секция поручала регистратуре подтвердить получение письма и не указывала, какой бланк взять, регистратура должна была выбрать Form A (п. 2, PDF 10).',
+        )}</p>
+        <p>${t(
+          'У французскім узоры Form B (PDF 16) ёсць дадатковая фраза пра тое, што пытанне выходзіць за межы дзейнасці Сакратарыята. У тэксце Form A такой фразы няма.',
+          'Во французском образце Form B (PDF 16) есть дополнительная фраза о том, что вопрос выходит за пределы деятельности Секретариата. В тексте Form A такой фразы нет.',
+        )}</p>
+        <h3>${t('Як выглядаў бланк у 1932 годзе?', 'Как выглядел бланк в 1932 году?')}</h3>
+        <p>${t(
+          'У запісцы ад 22 сакавіка 1927 года (PDF 7) ухвалілі прапанову прыбраць з бланкаў надпісы «Form A» і «Form B». Як выглядаў асобнік, які адправілі Захарку, невядома.',
+          'В записке от 22 марта 1927 года (PDF 7) одобрили предложение убрать с бланков надписи «Form A» и «Form B». Как выглядел экземпляр, который отправили Захарке, неизвестно.',
+        )}</p>
+        <small>R1458/29/16250/16250 · Scope ID 227175</small><br>
+        ${external(formsUrl, t('Узоры бланкаў у архіве ААН', 'Образцы бланков в архиве ООН'))}
+      </div>
+    </div>
+  </section>`
+}
+
 function reading() {
   const labels = [
     t('Мэта', 'Цель'),
@@ -138,9 +185,10 @@ function estimates() {
 export function renderZacharka(view: HTMLElement) {
   const part = view.querySelector<HTMLButtonElement>('[data-zpart][aria-pressed="true"]')?.dataset.zpart
   const city = view.querySelector<HTMLSelectElement>('[data-zpick]')?.value
-  const parts = ['z-trail', 'z-quotes', 'z-geography', 'z-notes']
+  const parts = ['z-trail', 'z-form-a', 'z-quotes', 'z-geography', 'z-notes']
   const nav = [
     t('Храналогія', 'Хронология'),
+    'Form A',
     t('Чытаць фрагменты', 'Читать фрагменты'),
     t('Карта і лічбы', 'Карта и цифры'),
     t('Крыніцы', 'Источники'),
@@ -172,6 +220,7 @@ export function renderZacharka(view: HTMLElement) {
         <p>${t('Пазнака сведчыць пра адпраўку пацвярджэння. Копіі формы ў справе няма. Калі яе адправілі і ці атрымаў яе Захарка, невядома. Рашэння Лігі па сутнасці звароту ў справе не выяўлена.', 'Пометка свидетельствует об отправке подтверждения. Копии формы в деле нет. Когда её отправили и получил ли её Захарка, неизвестно. Решения Лиги по существу обращения в деле не найдено.')}</p></div>
       </aside>
     </section>
+    ${registryForms()}
     <section class="z-chapter">
       <h2 tabindex="-1" id="z-quotes">${t('Пра што прасіў Захарка', 'О чём просил Захарка')}</h2>
       <p class="z-intro">${t('Калі адразу аб’яднаць усе землі немагчыма, Захарка прапаноўваў пачаць з Заходняй Беларусі са сталіцай у Вільні. Ён таксама прасіў накіраваць у Польшчу сталага міжнароднага прадстаўніка для нагляду за выкананнем абавязацельстваў перад меншасцямі і абараніць беларускія школы.', 'Если объединить все земли сразу невозможно, Захарка предлагал начать с Западной Беларуси со столицей в Вильне. Он также просил направить в Польшу постоянного международного представителя для наблюдения за соблюдением прав меньшинств и защитить белорусские школы.')}</p>
@@ -218,6 +267,11 @@ export function renderZacharka(view: HTMLElement) {
   story.querySelectorAll<HTMLButtonElement>('[data-zjump]').forEach((b) => {
     b.onclick = () => {
       const target = story.querySelector<HTMLElement>('#' + b.dataset.zjump)!
+      const hash = b.dataset.zjump === 'z-form-a' ? '#zacharka-1932?part=form-a' : '#zacharka-1932'
+      if (location.hash !== hash) {
+        history.replaceState(null, '', hash)
+        document.querySelector('#proposal')?.setAttribute('href', '#contribute?ref=' + encodeURIComponent(hash.slice(1)))
+      }
       target.focus({ preventScroll: true })
       target.scrollIntoView({ block: 'start' })
     }

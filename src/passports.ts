@@ -53,7 +53,10 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
         <div class="eyebrow"><span class="rule"></span>${t('Лічбавая калекцыя', 'Цифровая коллекция')} · ${records.length} ${t('дакументаў', 'документов')}</div>
         <h1>${t('Пашпарты БНР', 'Паспорта БНР')}</h1>
       </div>
-      <a class="textlink" href="#passport">${t('Як выдавалі пашпарты', 'Как выдавали паспорта')} →</a>
+      <div class="pc-guides">
+        <a class="textlink" href="#passport-issuance">${t('Як выдавалі пашпарты', 'Как выдавали паспорта')} →</a>
+        <a class="textlink" href="#passport">${t('Агляд і геаграфія', 'Обзор и география')} →</a>
+      </div>
     </div>
     <details class="pc-catalogue" ${params.has('id') ? '' : 'open'}></details>
     <article class="pc-record ${pages.length ? '' : 'pc-text'}">

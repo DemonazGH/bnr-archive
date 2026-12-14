@@ -33,6 +33,8 @@ try {
   for (const event of events) await add('event-' + event.id, event)
   for (const [code, source] of Object.entries(sources)) await add('source-' + code, [code, source])
   for (const [key, doc] of Object.entries({ passport, hymans })) await add(key, doc)
+  for (const { id, date, title, body, source, rates } of (await read('passport-issuance')).steps)
+    await add('passport-issuance?id=' + id, [date, title, body, source, rates])
   for (const record of collection.records) {
     const hash = 'passports?id=' + record.id
     await add(hash, [

@@ -138,6 +138,16 @@ class LeagueTest(unittest.TestCase):
         self.assertIn("schools-poland", self.by_id["recognition"]["related"])
         self.assertEqual(self.by_id["recognition"]["date"][1], "7 марта 1925")
 
+    def test_parliamentary_petition_in_polish_files(self):
+        row = self.by_id["deputies"]
+        self.assertEqual(row["group"], "other")
+        self.assertEqual(row["places"], ["vilnius", "geneva"])
+        for summary in row["summary"]:
+            self.assertIn("4/14354/14354", summary)
+        scans = [r for r in row["refs"] if urlsplit(r["url"]).hostname == "www.szukajwarchiwach.gov.pl"]
+        for label in ("2271 · 14–27", "2271 · 12 · 4/14354/14354", "2271 · 93", "2270 · 10–12"):
+            self.assertTrue(any(label in scan["label"] for scan in scans), label)
+
     def test_lugano_letter_and_registry(self):
         row = self.by_id["zacharka-1928"]
         self.assertEqual(row["places"], ["prague", "lugano"])
