@@ -88,6 +88,29 @@ class PassportCollectionTest(unittest.TestCase):
         self.assertEqual(self.by_id["janka"]["issued"], "1922")
         self.assertIn("1920", self.by_id["janka"]["notice"][0])
 
+    def test_archivy_diplomatic_passports(self):
+        registry = load("sources")
+        for key, person, number, issued, source in (
+            ("jakubiecki", "P037", "52", "1919-08-20", "S141"),
+            ("lastouski", "P006", "", "1919-12-15", "S142"),
+            ("vasilkouski", "P053", "302", "1920-06-25", "S143"),
+        ):
+            with self.subTest(record=key):
+                record = self.by_id[key]
+                self.assertEqual(record["kind"], "diplomatic")
+                self.assertEqual(record["person"], person)
+                self.assertEqual(record["number"], number)
+                self.assertEqual(record["issued"], issued)
+                self.assertIn(record["source"], registry[source]["t"])
+                self.bilingual(record["noticeTitle"])
+
+        # The circular was written in Riga. It does not specify the place of issue.
+        record = self.by_id["vasilkouski"]
+        self.assertNotIn("issue", [p["role"] for p in record["places"]])
+        self.assertEqual(record["noticeSource"], "more")
+        self.assertIn("2608", record["moreName"][0])
+        self.https(record["more"])
+
     def test_page_sources_and_credits(self):
         for key in ("libin", "anton"):
             self.assertEqual(len(self.by_id[key]["pages"]), 4, key)
@@ -158,7 +181,8 @@ class PassportCollectionTest(unittest.TestCase):
         expected = {"libin": "berlin", "anton": "tallinn", "klara": "berlin",
                     "leonard": "minsk", "bialik": "istanbul", "halavinski": "hrodna",
                     "bernstein": "berlin", "achramovic": "berlin", "janka": "kaunas",
-                    "kreceuskaja": "kaunas", "duseuski-474": "riga"}
+                    "kreceuskaja": "kaunas", "duseuski-474": "riga",
+                    "jakubiecki": "vilnius", "lastouski": "minsk"}
         for key, city in expected.items():
             with self.subTest(record=key, city=city):
                 issues = [p["point"] for p in self.by_id[key]["places"] if p["role"] == "issue"]
