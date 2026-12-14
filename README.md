@@ -6,6 +6,8 @@
 
 ## Як чытаць
 
+- [Беларусы ў Польшчы, 1923–1925](https://demonazgh.github.io/bnr-archive/#documents?q=R1692) аб’ядноўвае шэсць спраў Секцыі меншасцяў Лігі Нацый. У [лісце ад 7 сакавіка 1925 года](https://demonazgh.github.io/bnr-archive/#league?id=recognition) ёсць подпіс Крачэўскага. Рэгістратура адзначыла атрыманне 9 сакавіка.
+
 - [Ліст Васіля Захаркі ў Лугана](https://demonazgh.github.io/bnr-archive/#zacharka-1928) паказвае, як удакладніць год на бланку паводле вопісу і запіскі рэгістратуры. Справа R1829/1A/781/173, старонкі PDF 61–63 і 129.
 
 - [З Гаагі ў Жэневу](https://demonazgh.github.io/bnr-archive/#geneva-1923) паказвае ў сем крокаў шлях ліста старшыні Рады, абмеркаванне ў Сакратарыяце і адказ Крачэўскаму ў 1927 годзе. [Запісы з шыфрам R586](https://demonazgh.github.io/bnr-archive/#documents?q=R586) спасылаюцца на старонкі PDF ад першай вокладкі. [Агульны зварот 1924 года](https://demonazgh.github.io/bnr-archive/#league?id=committee-1924) захоўваецца ў R1619 разам з другім асобнікам мемарандума Ластоўскага. Крыніца — United Nations Archives at Geneva.

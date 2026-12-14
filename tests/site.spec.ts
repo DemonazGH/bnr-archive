@@ -285,6 +285,20 @@ test('Trial coverage links both newspaper reports to E095 in both languages', as
   }
 })
 
+test('R1692 connects the signed petition and the Polish school memorandum', async ({ page }) => {
+  await page.goto('#league?id=recognition')
+  await expect(page.locator('.ln-detail .ln-tag')).toHaveClass(/ln-received/)
+  await page.locator('.ln-detail a[href="#league?id=schools-poland"]').click()
+  await expect(page.locator('.ln-detail')).toContainText('R1692/41/40089/31544')
+  await page.locator('#view a[href="#documents?q=R1692"]').click()
+  await expect(page.locator('.dc-row')).toHaveCount(6)
+  await page.locator('.dc-row[href="#documents?id=bialystok-1924"]').click()
+  await page.locator('.dc-path a[href="#documents?id=prisoners"]').click()
+  await page.locator('[data-lang="ru"]').click()
+  await expect(page.locator('.dc-detail')).toContainText('23 августа')
+  await checkLayout(page)
+})
+
 test('A shelf mark opens both Baltic documents and the correct event', async ({ page }) => {
   await page.goto('#documents?q=ERA.957.11.435')
   await expect(page.locator('.dc-row')).toHaveCount(2)
