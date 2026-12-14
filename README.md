@@ -6,7 +6,7 @@
 
 ## Як чытаць
 
-- [Петыцыя Беларускага пасольскага клуба](https://demonazgh.github.io/bnr-archive/#league?id=deputies) ад 15 жніўня 1929 года. Польскія справы MSZ 2271 і 2270 паказваюць, як Ліга пераслала петыцыю ўраду Польшчы і якія пытанні паставіў камітэт у 1930 годзе.
+- [Петыцыя Беларускага пасольскага клуба](https://demonazgh.github.io/bnr-archive/#league?id=deputies) ад 15 жніўня 1929 года і [вынікі яе разгляду](https://demonazgh.github.io/bnr-archive/#league?id=deputies-review). У [жэнеўскай серыі 14354](https://archives.ungeneva.org/minorities-in-poland-white-russians/informationobject/inventory) тры справы датычацца гэтай петыцыі, яшчэ чатыры — зваротаў з Прагі. Камітэт трох завяршыў абмеркаванне 20 студзеня 1931 года. Запіска Генеральнага сакратара датаваная 7 красавіка, а адказ Польшчы наконт публікацыі ліста — 24 жніўня.
 
 - [Як выдавалі пашпарты БНР](https://demonazgh.github.io/bnr-archive/#passport-issuance) аб’ядноўвае дзевяць дакументаў за 1919–1922 гады. [Часовы тарыф](https://demonazgh.github.io/bnr-archive/#passport-issuance?id=fees) і [справаздача з Канстанцінопаля](https://demonazgh.github.io/bnr-archive/#passport-issuance?id=receipts) паказваюць, як адрозніваліся ўстаноўленыя і фактычныя зборы.
 
