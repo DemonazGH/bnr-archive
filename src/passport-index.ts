@@ -66,6 +66,7 @@ export const passportIndex: Passport[] = [
   {
     id: 'achramovic',
     holder: ['Васіль Ахрамовіч', 'Василий Ахрамович'],
+    number: '126',
     keywords: 'Васіля Василия Ахрамовіча Ахрамовича Wasil Achramowitsch Берлін Берлин Berlin 1920',
     links: [],
   },

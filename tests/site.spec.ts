@@ -108,7 +108,7 @@ async function checkContent(view: Locator, route: string) {
       await expect(view.locator('.dc-detail a[href="#league?id=presidium-1932"]').first()).toBeVisible()
       break
     case '#passport':
-      await expect(view).toContainText('15.03.1922')
+      await expect(view).toContainText('1922-03-15')
       break
     case '#passports?id=klara&page=5':
       await expect(view.locator('.pc-record h2')).toContainText('Клара')
@@ -504,6 +504,19 @@ test('Searching a passport number opens the collection record', async ({ page })
   await page.locator('#query').fill('1009')
   await page.locator('#results a[href="#passports?id=klara"]').click()
   await expect(page.locator('.pc-record h2')).toContainText('Клара')
+  await page.locator('#find').click()
+  await page.locator('#query').fill('126')
+  const result = page.locator('#results a[href="#passports?id=achramovic"]')
+  await expect(result).toContainText('№ 126')
+  await result.click()
+  for (const language of ['be', 'ru']) {
+    await page.locator('[data-lang="' + language + '"]').click()
+    await expect(page.locator('.pc-type b')).toHaveText('№ 126')
+    await expect(page.locator('.pc-meta')).toHaveText(language === 'be' ? '1920 · Берлін' : '1920 · Берлин')
+    await expect(page.locator('.pc-note p')).not.toContainText('126')
+  }
+  await page.locator('.pc-provenance a[href="#documents?id=passport-achramovic"]').click()
+  await expect(page.locator('.dc-detail h1')).toContainText('Ахрамович № 126')
 })
 
 test('Libin passport has a stable link, credited image and separate visa application', async ({ page }) => {
@@ -566,9 +579,13 @@ test('Passport catalogue groups by kind and city, then orders by issue date', as
   await expect(diplomatic.locator('a')).toHaveCount(5)
   await expect(diplomatic.locator('h3').last()).toContainText('не ўдакладненае')
   const berlin = civil.locator('.pc-city').filter({ hasText: 'Берлін' })
-  await expect(berlin.locator('time')).toHaveText(['1920', '04.11.1920', '15.03.1923', '22.06.1923'])
+  await expect(berlin.locator('time')).toHaveText(['1920', '1920-11-04', '1923-03-15', '1923-06-22'])
   await checkLayout(page)
   const search = catalogue.getByRole('searchbox')
+  await search.fill('№ 126')
+  await expect(catalogue.locator('nav a')).toHaveCount(1)
+  await expect(civil.locator('a')).toHaveAttribute('href', '#passports?id=achramovic')
+  await expect(civil.locator('a')).toContainText('Ахрамовіч № 126')
   await search.fill('Антон Чэрэпук')
   await expect(civil.locator('a')).toContainText('721')
   await search.fill('№ 19')
