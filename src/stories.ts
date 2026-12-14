@@ -80,7 +80,10 @@ export function passport() {
     esc(X.cover[3]) +
     '</text></svg>'
   let h = '<div class="pp-top"><div><h1>' + esc(X.h1) + '</h1><p class="lede">' + esc(X.lede) + '</p>'
-  h += `<div class="actions"><a class="secondary" href="#passports">${t('Адкрыць калекцыю пашпартоў', 'Открыть коллекцию паспортов')} →</a></div>`
+  h += `<div class="actions">
+    <a class="secondary" href="#passports">${t('Адкрыць калекцыю пашпартоў', 'Открыть коллекцию паспортов')} →</a>
+    <a class="textlink" href="#passport-issuance">${t('Як выдавалі пашпарты БНР', 'Как выдавали паспорта БНР')} →</a>
+  </div>`
   h +=
     '<div class="keys k2">' +
     X.facts

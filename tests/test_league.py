@@ -19,7 +19,7 @@ class LeagueTest(unittest.TestCase):
         cls.by_id = {row["id"]: row for row in cls.records}
         cls.people = {p["id"] for p in load("persons")}
         cls.events = {e["id"] for e in load("events")}
-        cls.cities = set(load("locations")["places"]) | {"lausanne", "warsaw", "bern", "london", "hague", "lugano"}
+        cls.cities = set(load("locations")["places"]) | {"lausanne", "warsaw", "bern", "london", "hague", "lugano", "rome"}
 
     def text(self, value):
         self.assertIsInstance(value, str)
@@ -82,7 +82,7 @@ class LeagueTest(unittest.TestCase):
             "committee-1924": ("other", "received", {"P006"}),
             "zacharka-1928": ("bnr", "received", {"P010", "P007"}),
             "signature": ("bnr", "draft", {"P008"}),
-            "recognition": ("bnr", "copy", {"P007"}),
+            "recognition": ("bnr", "received", {"P007"}),
             "prague-1926": ("bnr", "copy", {"P007"}),
             "presidium-1932": ("bnr", "received", {"P010"}),
         }
@@ -113,6 +113,40 @@ class LeagueTest(unittest.TestCase):
         self.assertIn("committee-1924", self.by_id["lastouski"]["related"])
         self.assertEqual(self.by_id["london-plan"]["status"], "draft")
         self.assertEqual(self.by_id["london-telegram"]["status"], "received")
+
+    def test_minority_dossier_and_distinct_correspondents(self):
+        ids = {
+            "commission-1923": (31544, "bnr"),
+            "bialystok-1924": (38129, "other"),
+            "petition-184": (38829, "bnr"),
+            "schools-poland": (40089, "other"),
+            "recognition": (42844, "bnr"),
+            "committee-1925": (46695, "other"),
+        }
+        files = [r for r in self.records if r["refs"][0]["label"].startswith("R1692/")]
+        self.assertEqual([r["id"] for r in files], list(ids))
+        for r in files:
+            number, group = ids[r["id"]]
+            self.assertEqual(r["group"], group)
+            self.assertTrue(r["refs"][0]["label"].startswith(f"R1692/41/{number}/31544 · PDF "))
+            self.assertEqual(urlsplit(r["refs"][0]["url"]).hostname, "archives.ungeneva.org")
+        for key, letter in (("prisoners", "bialystok-1924"), ("government-statement", "commission-1923")):
+            self.assertEqual(self.by_id[key]["status"], "copy")
+            self.assertIn(letter, self.by_id[key]["related"])
+            self.assertEqual(self.by_id[letter]["status"], "received")
+        self.assertEqual(self.by_id["petition-184"]["status"], "reply")
+        self.assertIn("schools-poland", self.by_id["recognition"]["related"])
+        self.assertEqual(self.by_id["recognition"]["date"][1], "7 марта 1925")
+
+    def test_parliamentary_petition_in_polish_files(self):
+        row = self.by_id["deputies"]
+        self.assertEqual(row["group"], "other")
+        self.assertEqual(row["places"], ["vilnius", "geneva"])
+        for summary in row["summary"]:
+            self.assertIn("4/14354/14354", summary)
+        scans = [r for r in row["refs"] if urlsplit(r["url"]).hostname == "www.szukajwarchiwach.gov.pl"]
+        for label in ("2271 · 14–27", "2271 · 12 · 4/14354/14354", "2271 · 93", "2270 · 10–12"):
+            self.assertTrue(any(label in scan["label"] for scan in scans), label)
 
     def test_lugano_letter_and_registry(self):
         row = self.by_id["zacharka-1928"]

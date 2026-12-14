@@ -55,13 +55,27 @@ function records() {
     story + ' · 1932',
     leagueTerms + ' R1876/1A/39922/39922 R1876-1A-39922-39922 V. Zacharko Васіль Захарка Василий Захарко мемарандум меморандум Вільня Вильна форма A Form A Sent Женева Прага',
   )
+  add(
+    'zacharka-1932?part=form-a',
+    t('Што азначала Form A?', 'Что означала Form A?'),
+    story + ' · 1927 / 1932',
+    leagueTerms + ' R1458/29/16250/16250 R1458-29-16250-16250 227175 Form A Form B форма A форма А форма B форма В цыркуляр циркуляр №11 пацвярджэнне атрымання подтверждение получения Захарка Захарко',
+  )
   add('documents', documents, story, documentTerms)
   add('wanted', wanted, story, wantedTerms)
   async function addCollections() {
-    const [ln, docs] = await Promise.allSettled([
+    const [ln, docs, issuance] = await Promise.allSettled([
       import('../data/league.json'),
       import('../data/documents.json'),
+      import('../data/passport-issuance.json'),
     ])
+    if (issuance.status === 'fulfilled') {
+      for (const s of issuance.value.steps) {
+        add('passport-issuance?id=' + s.id, t(s.title[0], s.title[1]), guide + ' · ' + s.date,
+          ['Архівы БНР Архивы БНР', s.source, s.source.replace('№ ', '№'), ...s.title, ...s.body, ...s.people,
+            ...(s.rates ?? []).flatMap((r) => [r.marks, ...r.label])].join(' '))
+      }
+    }
     const correspondence = ln.status === 'fulfilled' ? ln.value.default.records : []
     const archive = docs.status === 'fulfilled' ? docs.value.default : undefined
     const rows = [
@@ -117,6 +131,8 @@ function records() {
   }
   const collection = t('Пашпарты БНР', 'Паспорта БНР')
   add('passports', collection, story, 'Пашпарты БНР Паспорта БНР passports')
+  const guide = t('Як выдавалі пашпарты БНР', 'Как выдавали паспорта БНР')
+  add('passport-issuance', guide, story, 'Як выдавалі пашпарты БНР Как выдавали паспорта БНР консульства бланкі бланки тарыф тариф 1919 1920 1921 1922')
   for (const p of passportIndex) {
     const body = ['Пашпарт Пашпарты Паспорт Паспорта passport БНР', ...p.holder, p.keywords, ...p.links]
     if (p.number) body.push('№' + p.number)

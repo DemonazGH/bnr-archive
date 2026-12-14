@@ -4,6 +4,7 @@
 }
 .z-hero,
 .z-reply,
+.z-form-pair,
 .z-notes,
 .z-passage > div {
   display: grid;
@@ -172,6 +173,45 @@
 .z-reply p:last-child {
   margin-bottom: 0;
 }
+.z-form-pair {
+  align-items: start;
+  font-size: 0.95rem;
+}
+.z-form-pair p + h3 {
+  margin-top: 1.3em;
+}
+.z-form-sheet {
+  border: 1px solid var(--line);
+  background: #fffdf9;
+  padding: clamp(18px, 3vw, 32px);
+}
+.z-form-sheet figcaption,
+.z-form-sheet small {
+  color: var(--red);
+  font: 600 0.83rem/1.5 var(--sans);
+}
+.z-form-sheet blockquote {
+  color: #334e52;
+  font: 1rem/1.65 'Courier New', monospace;
+  margin: 14px 0;
+  border-block: 1px solid var(--line);
+  padding-block: 18px;
+}
+.z-form-sheet blockquote div {
+  text-align: right;
+}
+.z-form-sheet blockquote div:first-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.z-form-sheet blockquote p:first-of-type {
+  text-align: center;
+  margin-top: 0.5em;
+}
+.z-form-sheet > p {
+  margin: 6px 0 0;
+  font: 1.05rem/1.65 var(--serif);
+}
 .z-index {
   gap: 8px;
   margin-bottom: 16px;
@@ -279,6 +319,7 @@
 .z-notes h2 {
   font-size: 1.5rem;
 }
+.z-forms a,
 .z-notes a,
 .z-related a {
   display: inline-flex;
@@ -299,6 +340,7 @@
   .z-hero,
   .z-notes,
   .z-reply,
+  .z-form-pair,
   .z-passage > div {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -372,6 +414,7 @@
   .z-passage,
   .z-steps li,
   .z-reply,
+  .z-form-sheet,
   .z-table {
     break-inside: avoid;
   }

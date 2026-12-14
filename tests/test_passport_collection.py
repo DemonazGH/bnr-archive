@@ -37,6 +37,29 @@ class PassportCollectionTest(unittest.TestCase):
         self.assertIsNone(parsed.username, url)
         return parsed.hostname
 
+    def test_issuance_records(self):
+        steps = load("passport-issuance")["steps"]
+        by_id = {s["id"]: s for s in steps}
+        self.assertEqual(len(by_id), len(steps))
+        dates = [date.fromisoformat(s["date"]) for s in steps]
+        self.assertEqual(dates, sorted(dates))
+        for s in steps:
+            with self.subTest(step=s["id"]):
+                self.assertRegex(s["id"], r"^[a-z][a-z0-9-]*$")
+                self.bilingual(s["title"])
+                self.bilingual(s["body"])
+                self.assertRegex(s["source"], r"^№ \d+ · Т. I, кн. [12], с. \d+")
+                self.assertEqual(self.https(s["url"]), "knihi-online.com")
+                self.assertFalse(set(s["people"]) - self.people.keys())
+                if "passport" in s:
+                    self.assertIn(s["passport"], self.by_id)
+        fees = by_id["fees"]
+        self.assertIn("1365", fees["source"])
+        self.assertEqual([r["marks"] for r in fees["rates"]], [50, 25, 5])
+        for rate in fees["rates"]:
+            self.bilingual(rate["label"])
+        self.assertEqual(by_id["renewal"]["passport"], "lastouski")
+
     def test_records_and_people(self):
         self.assertEqual(len(self.by_id), len(self.records), "Duplicate passport ID")
         # A profile can identify the issuing official rather than the holder.

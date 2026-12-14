@@ -33,9 +33,11 @@ function routeHeader(key: string) {
         ? 'sources'
         : /^(r-|issue-|hymans|passport$|charters|lesson|geneva-1923$|zacharka-(1928|1932)$)/.test(key)
           ? 'stories'
-          : key === 'wanted'
-            ? 'documents'
-            : key
+          : key === 'passport-issuance'
+            ? 'passports'
+            : key === 'wanted'
+              ? 'documents'
+              : key
   for (const a of document.querySelectorAll<HTMLAnchorElement>('#mainnav a')) {
     if (a.hash === '#' + grouping) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
@@ -97,6 +99,10 @@ async function route(keep = false) {
       const { renderZacharka } = await import('./zacharka')
       if (seq !== revision) return
       renderZacharka(view)
+    } else if (key === 'passport-issuance') {
+      const { issuance } = await import('./passport-issuance')
+      if (seq !== revision) return
+      view.innerHTML = issuance(params.get('id'))
     } else if (key === 'passports') {
       const { renderPassports } = await import('./passports')
       if (seq !== revision) return
@@ -133,10 +139,14 @@ async function route(keep = false) {
   const brand = t('БНР · Лічбавы архіў', 'БНР · Цифровой архив')
   const title = view.querySelector('h1')?.textContent
   document.title = isHome || !title ? brand : title + ' — ' + brand
-  if (key === 'passport' && params.get('document') === 'libin') {
-    const record = get('#libin')
+  const record =
+    key === 'passport' && params.get('document') === 'libin' ? get('#libin')
+    : key === 'zacharka-1932' && params.get('part') === 'form-a' ? get('#z-form-a')
+    : key === 'passport-issuance' && params.has('id') ? view.querySelector<HTMLElement>('.pi-current')
+    : null
+  if (record) {
     record.scrollIntoView({ block: 'start' })
-    if (!keep) record.focus({ preventScroll: true })
+    if (!keep) (record.querySelector<HTMLElement>('.pi-entry h2 a') ?? record).focus({ preventScroll: true })
   } else if (switching) {
     window.scrollTo(0, 0)
     if (seq > 1) get('#content').focus({ preventScroll: true })
