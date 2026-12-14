@@ -150,7 +150,7 @@ class LeagueTest(unittest.TestCase):
 
     def test_parliamentary_review_and_prague_files(self):
         registration = {
-            "deputies": ["R2169/4/14354/14354", "R2169/4/16128/14354"],
+            "deputies": ["R2169/4/14354/14354", "R2169/4/16128/14354", "R2170/4/16987/14354"],
             "deputies-review": ["R2170/4/16987/14354"],
             "prague-petition": ["R2170/4/28052/14354"],
             "prague-followup": ["R2170/4/30626/14354", "R2170/4/32885/14354"],
@@ -164,8 +164,13 @@ class LeagueTest(unittest.TestCase):
         review = self.by_id["deputies-review"]
         self.assertIn("deputies-review", self.by_id["deputies"]["related"])
         self.assertIn("prague-followup", review["related"])
-        self.assertIn("C.221.1931.I", review["evidence"][0])
-        self.assertIn("C.221.1931.I", review["evidence"][1])
+        self.assertEqual(review["date"], ["20 студзеня 1931", "20 января 1931"])
+        self.assertIn("sans la signaler à l'attention du Conseil", review["quote"])
+        for evidence in review["evidence"]:
+            self.assertIn("C.221.1931.I", evidence)
+            self.assertIn("2704/31", evidence)
+        for pages in ("19–23", "24–28", "7–10"):
+            self.assertIn(pages, review["refs"][0]["label"])
         self.assertTrue(any("Mironowicz" in r["label"] for r in review["refs"]))
         self.assertNotIn("C.315.1932.I", str(review["refs"]))
 
