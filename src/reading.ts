@@ -66,6 +66,7 @@ function stories() {
       return `<div class="passportStory">${story}<a class="textlink" href="#hymans">${t('Перамовы Хіманса', 'Переговоры Хименса')} · 1921 →</a><br>
       <a class="textlink" href="#geneva-1923">${t('З Гаагі ў Жэневу', 'Из Гааги в Женеву')} · 1923 →</a><br>
       <a class="textlink" href="#zacharka-1928">${t('Ліст у Лугана', 'Письмо в Лугано')} · 1928 →</a><br>
+      <a class="textlink" href="#prague-1931">${t('Дзве петыцыі з Прагі', 'Две петиции из Праги')} · 1931–1932 →</a><br>
       <a class="textlink" href="#zacharka-1932">${t('Мемарандум Захаркі', 'Меморандум Захарки')} · 1932 →</a></div>`
     if (id !== 'passport') return story
     return `<div class="passportStory">${story}
