@@ -9,6 +9,7 @@ const routes = [
   '#hymans',
   '#league?id=presidium-1932',
   '#geneva-1923?step=6',
+  '#prague-1931',
   '#zacharka-1928',
   '#zacharka-1932',
   '#league?id=protection',
@@ -72,6 +73,12 @@ async function checkContent(view: Locator, route: string) {
     case '#geneva-1923?step=6':
       await expect(view.locator('[data-gn-step="6"]')).toHaveAttribute('aria-current', 'step')
       await expect(view.locator('.gn-refs')).toContainText('R1588/40/13669/13669')
+      break
+    case '#prague-1931':
+      await expect(view.locator('.pg-entry')).toHaveCount(4)
+      await expect(view.locator('.pg-head')).toContainText('1931–1932')
+      await expect(link('#league?id=prague-petition')).toBeVisible()
+      await expect(link('#league?id=examination')).toBeVisible()
       break
     case '#zacharka-1928':
       await expect(view.locator('h1')).toContainText('Луган')
@@ -370,6 +377,50 @@ test('A League registration leads to both Polish Foreign Ministry files', async 
   await expect(detail).toContainText('4 октября 1929')
   await expect(detail).toContainText('4 июня')
   await expect(detail).toContainText('4 октября 1930')
+  await checkLayout(page)
+})
+
+test('Follow both Prague petitions through the Polish reply to the committee', async ({ page }) => {
+  await page.goto('#stories')
+  await page.locator('#view a[href="#prague-1931"]').click()
+  const article = page.locator('.pg-story')
+  await expect(article.locator('h1')).toHaveText('Дзве петыцыі з Прагі')
+  await expect(page.locator('#mainnav [aria-current="page"]')).toHaveAttribute('href', '#stories')
+  await expect(article.locator('.pg-head img')).toHaveJSProperty('complete', true)
+  await expect.poll(() => article.locator('.pg-head img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  const files = article.locator('.pg-id')
+  await expect(files).toHaveCount(4)
+  for (const [i, code] of ['28052', '30626', '32885', '33421'].entries()) {
+    await expect(files.nth(i)).toContainText(`R2170/4/${code}/14354`)
+    await expect(files.nth(i)).toHaveAttribute('href', /^https:\/\/archives\.ungeneva\.org\/[^?]+$/)
+  }
+  await article.locator('.pg-track a').nth(1).click()
+  await expect(article.locator('#prague-august')).toBeFocused()
+  await page.locator('[data-lang="ru"]').click()
+  await expect(page).toHaveURL(/#prague-1931\?part=august$/)
+  await expect(article.locator('h1')).toHaveText('Две петиции из Праги')
+  const august = article.locator('.pg-entry').nth(1)
+  await august.locator('summary').click()
+  await expect(august.locator('details p')).toContainText('24 августа')
+  await expect(august.locator('figure')).toContainText('АТКРЫТА')
+  await checkLayout(page)
+  await article.locator('.pg-track a').nth(2).click()
+  await expect(article.locator('#prague-reply')).toBeFocused()
+  await expect(article).toContainText('4405/31')
+  await expect(article).toContainText('9 декабря')
+  await article.locator('.pg-track a').nth(3).click()
+  await expect(article.locator('#prague-outcome')).toBeFocused()
+  await article.locator('a[href="#league?id=examination"]').click()
+  const detail = page.locator('.ln-detail')
+  await expect(detail).toContainText('C.315.1932.I')
+  await detail.locator('a[href="#documents?id=examination"]').click()
+  await page.locator('.dc-detail a[href="#prague-1931"]').click()
+  await article.locator('a[href="#wanted?id=prague-date"]').click()
+  await expect(page.locator('.dc-detail')).toContainText('75–77')
+  await page.locator('#find').click()
+  await page.locator('#query').fill('4405/31')
+  await page.locator('#results a[href="#prague-1931"]').click()
+  await expect(article.locator('h1')).toBeVisible()
   await checkLayout(page)
 })
 

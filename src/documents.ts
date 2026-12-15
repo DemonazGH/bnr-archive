@@ -152,6 +152,7 @@ function detail({ doc: d, request: r }: Row) {
  </div><aside>
  ${d.id === 'hague' || d.id === 'krechevsky-1927' ? `<a class="dc-target" href="#geneva-1923${d.id === 'hague' ? '' : '?step=7'}">${t('Чаму з адказу знікла пасада?', 'Почему из ответа исчезла должность?')} →</a>` : ''}
  ${d.id === 'zacharka-1928' ? `<a class="dc-target" href="#zacharka-1928">${t('Ліст у Лугана і яго датаванне', 'Письмо в Лугано и его датировка')} →</a>` : ''}
+ ${['prague-petition', 'prague-followup', 'examination'].includes(d.id) ? `<a class="dc-target" href="#prague-1931">${t('Дзве петыцыі з Прагі · чытаць гісторыю', 'Две петиции из Праги · читать историю')} →</a>` : ''}
  ${d.id === 'presidium-1932' ? `<a class="dc-target" href="#zacharka-1932">${t('Фрагменты мемарандума, карта і рэакцыя Сакратарыята', 'Фрагменты меморандума, карта и реакция Секретариата')} →</a>` : ''}
  ${r ? `<a class="dc-target" href="${pathTo(d)}">${t('Запіс у каталогу', 'Запись в каталоге')} →</a>` : ''}
  ${d.source ? `<a class="dc-target" href="${d.source}">${passport ? t('Паглядзець у калекцыі пашпартоў', 'Открыть в коллекции паспортов') : t('Паглядзець у раздзеле Лігі', 'Открыть в разделе Лиги')} →</a>` : ''}

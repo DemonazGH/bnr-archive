@@ -174,6 +174,72 @@ class LeagueTest(unittest.TestCase):
         self.assertTrue(any("Mironowicz" in r["label"] for r in review["refs"]))
         self.assertNotIn("C.315.1932.I", str(review["refs"]))
 
+    def test_prague_story_sources_and_translations(self):
+        story = load("prague")
+        for field in ("title", "subtitle", "lead"):
+            self.bilingual(story[field])
+        self.assertEqual([c["part"] for c in story["chapters"]], ["may", "august", "reply", "outcome"])
+        for chapter in story["chapters"]:
+            with self.subTest(part=chapter["part"]):
+                record = self.by_id[chapter["record"]]
+                prefix = f'R2170/4/{chapter["file"]}/14354 '
+                refs = [ref for ref in record["refs"] if ref["label"].startswith(prefix)]
+                self.assertEqual(len(refs), 1)
+                self.assertEqual(urlsplit(refs[0]["url"]).hostname, "archives.ungeneva.org")
+                for field in ("date", "step", "heading", "result", "check", "note"):
+                    self.bilingual(chapter[field])
+                if "excerpt" in chapter:
+                    self.bilingual(chapter["excerpt"])
+                    self.bilingual(chapter["caption"])
+                self.assertTrue(chapter["body"])
+                for paragraph in chapter["body"]:
+                    self.bilingual(paragraph)
+                self.assertTrue(chapter["leaves"])
+                for pages, *labels in chapter["leaves"]:
+                    self.text(pages)
+                    self.bilingual(labels)
+
+    def test_prague_originals_and_polish_reply(self):
+        may = self.by_id["prague-petition"]
+        august = self.by_id["prague-followup"]
+        self.assertEqual(may["actor"], august["actor"])
+        self.assertEqual(august["date"], ["21 жніўня 1931", "21 августа 1931"])
+        for row in (may, august):
+            self.assertIn("Васіль Русак", row["summary"][0])
+            self.assertIn("Мікалай Вяршынін", row["summary"][0])
+            self.assertIn("Василий Русак", row["summary"][1])
+            self.assertIn("Николай Вершинин", row["summary"][1])
+        # The August petition misquotes the number on the Secretariat's May letter.
+        self.assertIn("R2170/4/28052/14354 · PDF 3–5", may["refs"][0]["label"])
+        for evidence, error in zip(may["evidence"], ("памылкова", "ошибочно")):
+            self.assertIn("7 мая", evidence)
+            self.assertRegex(evidence, rf"№ 4/28052/14354.*{error}.*4/28052/15354.*30626, с\. 42")
+        for ref, number, pages in zip(august["refs"], (30626, 32885), ("50–54", "29–32")):
+            self.assertTrue(ref["label"].startswith(f"R2170/4/{number}/14354 · PDF "))
+            self.assertIn(pages, ref["label"])
+        for evidence, november, december in zip(august["evidence"], ("лістапада", "ноября"),
+                                               ("снежня", "декабря")):
+            self.assertRegex(evidence, rf"4/30626/14354.*3192/31.*28 {november}.*4405/31")
+            self.assertRegex(evidence, rf"C\.905\.1931\.I.*8 {december}.*9 {december}")
+
+    def test_prague_examination_and_publication(self):
+        row = self.by_id["examination"]
+        self.assertEqual(row["date"], ["12 лютага 1932", "12 февраля 1932"])
+        self.assertEqual(row["places"], ["geneva"])
+        self.assertIn("clore l'examen de la pétition sans la signaler à l'attention du Conseil", row["quote"])
+        label = row["refs"][0]["label"]
+        self.assertTrue(label.startswith("R2170/4/33421/14354 · PDF "))
+        for pages in ("7–8", "16–18", "23", "25–27"):
+            self.assertIn(pages, label)
+        # Council members received the letter before Poland declined publication.
+        for evidence, february, march in zip(row["evidence"], ("лютага", "февраля"), ("сакавіка", "марта")):
+            self.assertIn(f"19 {february}", evidence)
+            for name in ("Massigli", "Fotitch", "Andvord", "Gwiazdowski"):
+                self.assertIn(name, evidence)
+            self.assertRegex(evidence, rf"C\.315\.1932\.I.*5 {march}.*7 {march}.*17 {march}")
+            self.assertIn("Journal officiel", evidence)
+            self.assertIn("1151/32", evidence)
+
     def test_lugano_letter_and_registry(self):
         row = self.by_id["zacharka-1928"]
         self.assertEqual(row["places"], ["prague", "lugano"])
