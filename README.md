@@ -4,6 +4,10 @@
 
 Двухмоўны гістарычны атлас і энцыклапедыя. Беларуская мова асноўная, ёсць руская версія. Матэрыялы ахопліваюць 1917–1970 гады, ад Усебеларускага з’езда да эпілогу пра Міколу Абрамчыка. Гэта межы калекцыі.
 
+The [BNR Digital Archive](https://demonazgh.github.io/bnr-archive/) explores the history of the Belarusian Democratic Republic through documents, maps and a timeline in Belarusian and Russian. [Compare two leaders in 1918](https://demonazgh.github.io/bnr-archive/#atlas?era=1918&person=P001&with=P002) to see which events they both took part in and check the sources for each person’s role.
+
+Astro and TypeScript turn linked JSON records into a static site with full-text search powered by Pagefind. Before publishing to GitHub Pages, GitHub Actions runs Python checks for duplicate IDs and broken references, then uses Playwright to test both languages on desktop and mobile layouts.
+
 ## Як чытаць
 
 - [Петыцыя Беларускага пасольскага клуба](https://demonazgh.github.io/bnr-archive/#league?id=deputies) ад 15 жніўня 1929 года і [вынікі яе разгляду](https://demonazgh.github.io/bnr-archive/#league?id=deputies-review). У [жэнеўскай серыі 14354](https://archives.ungeneva.org/minorities-in-poland-white-russians/informationobject/inventory) тры справы датычацца гэтай петыцыі, яшчэ чатыры — зваротаў з Прагі. Камітэт трох завяршыў абмеркаванне 20 студзеня 1931 года. Запіска Генеральнага сакратара датаваная 7 красавіка, а адказ Польшчы наконт публікацыі ліста — 24 жніўня.
