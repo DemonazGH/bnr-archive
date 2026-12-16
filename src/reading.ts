@@ -34,7 +34,7 @@ function stories() {
     ],
     [
       'league',
-      '1920–1932',
+      '1920–1934',
       t('Звароты ў Лігу Нацый', 'Обращения в Лигу Наций'),
       t(
         'Хто пісаў у Жэневу ад імя БНР і на якія лісты адказала Ліга?',
@@ -67,7 +67,8 @@ function stories() {
       <a class="textlink" href="#geneva-1923">${t('З Гаагі ў Жэневу', 'Из Гааги в Женеву')} · 1923 →</a><br>
       <a class="textlink" href="#zacharka-1928">${t('Ліст у Лугана', 'Письмо в Лугано')} · 1928 →</a><br>
       <a class="textlink" href="#prague-1931">${t('Дзве петыцыі з Прагі', 'Две петиции из Праги')} · 1931–1932 →</a><br>
-      <a class="textlink" href="#zacharka-1932">${t('Мемарандум Захаркі', 'Меморандум Захарки')} · 1932 →</a></div>`
+      <a class="textlink" href="#zacharka-1932">${t('Мемарандум Захаркі', 'Меморандум Захарки')} · 1932 →</a><br>
+      <a class="textlink" href="#vilna-1934">${t('Пратэст з Вільні', 'Протест из Вильны')} · 1934 →</a></div>`
     if (id !== 'passport') return story
     return `<div class="passportStory">${story}
       <a class="textlink" href="#passport-issuance">${t('Як выдавалі пашпарты БНР', 'Как выдавали паспорта БНР')} →</a><br>

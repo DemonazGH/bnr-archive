@@ -551,6 +551,26 @@ test('Find League correspondence by reference and export only the selected year'
   await expect(page.locator('#ln-year')).toHaveValue('all')
 })
 
+test('The Vilna committee links the 1918 act, the 1934 League record and the catalogue', async ({ page }) => {
+  await page.goto('#event-E010')
+  await page.locator('#view a[href="#league?id=vilna-1934"]').click()
+  await expect(page.locator('.ln-head')).toContainText('1920–1934')
+  await page.locator('#ln-year').selectOption('1934')
+  await page.locator('#ln-group').selectOption('other')
+  const card = page.locator('.ln-detail')
+  await expect(card.locator('.ln-received')).toBeVisible()
+  await expect(card.locator('a[href="#vilna-1934"]')).toBeVisible()
+  await expect(card).toContainText('8 кастрычніка 1934')
+  await checkLayout(page)
+  await page.locator('[data-lang="ru"]').click()
+  await expect(card).toContainText('8 октября 1934')
+  await expect(card.locator('a[href="#event-E010"]')).toBeVisible()
+  await card.locator('a[href="#documents?id=vilna-1934"]').click()
+  await expect(page.locator('.dc-detail a[href="#vilna-1934"]')).toBeVisible()
+  await expect(page.locator('.dc-detail')).toContainText('R3637/1/10502/10502/Jacket1')
+  await checkLayout(page)
+})
+
 test('Overview includes years without records and opens one full year', async ({ page }) => {
   await page.goto('#timeline')
   await page.locator('.yearOverview summary').click()

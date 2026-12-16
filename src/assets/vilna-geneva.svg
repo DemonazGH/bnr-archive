@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320">
+  <defs>
+    <pattern id="ridge" width="6" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0v9" stroke="#355957" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="lake" width="60" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 1h22m5 0h8M14 5h25m4 0h15" stroke="#4a726e" stroke-width="1.25"/>
+    </pattern>
+    <g id="tower">
+      <path fill="#243f42" d="M-19 0v-47h-4l6-8 1-30h-4l7-9 2-23 4-5c-10-19 5-18 7-35 2 17 17 16 7 35l4 5 2 23 7 9h-4l1 30 6 8h-4V0Z"/>
+      <path d="M0-167v17m-5-12h10" stroke="#243f42" stroke-width="2.5"/>
+      <path fill="#e1ae6c" d="M-16 0v-45h16V0h-16Zm3-56v-26H0v26Zm5-40v-20H0v20Zm-8 8h30l2 3h-34Zm-2 36h36l2 3h-40Z"/>
+      <path d="M-10-11v-24m4-26v-14m2-26v-10" stroke="#243f42" stroke-width="4" stroke-linecap="round"/>
+      <path d="M9-11v-24m-2-26v-14m-2-26v-10" stroke="#fbf4df" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <circle cx="147" cy="148" r="103" fill="#f3e7d4"/>
+  <path d="m242 239 70-56 34 10 54-57 24 14 29-19 23 8 30-28 79 120Z" fill="#bfd0c5"/>
+  <path d="m279 225 89-62 32-27-12 36 34-10 42 17 43-68-8 44 24 32 8-7 54 51Z" fill="url(#ridge)"/>
+  <path d="m365 171 35-35 24 14-17-2-15 10 5-15Zm105-26 36-34 25 38-23-20-10 12 4-16Z" fill="#faf8f3"/>
+  <path d="M278 231q60-53 121-37t77 7q58-33 108 30Z" fill="#71918a"/>
+  <path d="m35 225 33-14 40 4 25-42 17-11 20 12 23 41 61 19H35Z" fill="#b34b36"/>
+  <use href="#tower" transform="translate(114 235) scale(.92)"/>
+  <use href="#tower" transform="translate(184 235) scale(.92)"/>
+  <path fill="#f6cf92" d="M129 235v-43l20-12 20 12v43Z"/>
+  <path fill="#26373b" d="M142 235v-24a7 7 0 1 1 14 0v24Zm-124 0v-24l20-16 27 16v-10l26 10v24Zm180 0v-33l17-12 14 11 22-4 32 32 27-9 30-12 21 9 23-19 11 11 13-21 7 8v-13l9-22 8 22v23l36 6 3-9 11 4 42-7 34 13 32 22Z"/>
+  <path d="M27 213h4m9 0h4m9 0h4m154-3h4m6 0h4m174 3h5m8-24h4m-4 6h4m19 21h7m8 0h6m-15 6h6" stroke="#f8d398" stroke-width="4"/>
+  <path d="M18 238h564l-85 28H80Z" fill="url(#lake)"/>
+  <path d="M491 244q2-133-19-159 28 11 22 159Zm-6-27q-4-95-20-111 16 6 20 111Z" fill="#faf8f3" stroke="#71918a" stroke-width="1.6"/>
+  <path d="M195 97Q334-2 465 119" fill="none" stroke="#992633" stroke-width="2" stroke-dasharray="6 6"/>
+  <g transform="translate(322 65) rotate(-8)" stroke="#992633" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="-45" y="-27" width="90" height="54" fill="#fffdf5"/>
+    <path d="m-45 27 45-34 45 34Z" fill="#f2d7cd"/>
+    <path d="M-45-27 0 8 45-27Z" fill="#992633"/>
+  </g>
+  <g fill="#992633"><circle cx="196" cy="97" r="5"/><circle cx="465" cy="119" r="5"/></g>
+  <g fill="#26373b" text-anchor="middle" font-family="Georgia, serif" font-size="21" letter-spacing="3">
+    <text x="146" y="299">VILNA</text><text x="451" y="299">GENÈVE</text>
+  </g>
+  <path d="M212 292h176m-6-5 7 5-7 5" fill="none" stroke="#992633" stroke-width="1.6"/>
+</svg>
