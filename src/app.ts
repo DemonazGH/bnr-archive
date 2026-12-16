@@ -31,7 +31,7 @@ function routeHeader(key: string) {
       ? 'persons'
       : key.startsWith('source-')
         ? 'sources'
-        : /^(r-|issue-|hymans|passport$|charters|lesson|geneva-1923$|prague-1931$|zacharka-(1928|1932)$)/.test(key)
+        : /^(r-|issue-|hymans|passport$|charters|lesson|geneva-1923$|prague-1931$|vilna-1934$|zacharka-(1928|1932)$)/.test(key)
           ? 'stories'
           : key === 'passport-issuance'
             ? 'passports'
@@ -87,6 +87,10 @@ async function route(keep = false) {
       const { renderLeague } = await import('./league')
       if (seq !== revision) return
       cleanup = renderLeague(view, params)
+    } else if (key === 'vilna-1934') {
+      const { vilna } = await import('./vilna')
+      if (seq !== revision) return
+      view.innerHTML = vilna()
     } else if (key === 'prague-1931') {
       const { prague } = await import('./prague')
       if (seq !== revision) return
@@ -146,6 +150,7 @@ async function route(keep = false) {
   const record =
     key === 'passport' && params.get('document') === 'libin' ? get('#libin')
     : key === 'zacharka-1932' && params.get('part') === 'form-a' ? get('#z-form-a')
+    : key === 'vilna-1934' && params.has('part') ? document.getElementById('vilna-' + params.get('part'))
     : key === 'prague-1931' && params.has('part') ? document.getElementById('prague-' + params.get('part'))
     : key === 'passport-issuance' && params.has('id') ? view.querySelector<HTMLElement>('.pi-current')
     : null

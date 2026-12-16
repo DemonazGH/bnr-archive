@@ -29,6 +29,7 @@ async function add(hash, body) {
 }
 try {
   await add('prague-1931', await read('prague'))
+  await add('vilna-1934', ['R3637/1/10502/10502/Jacket1 XXVI', await read('vilna')])
   await add('zacharka-1932', ['Мемарандум Захаркі Меморандум Захарки 1932 R1876/1A/39922/39922', await read('zacharka-passages')])
   for (const person of persons) await add('p-' + person.id, person)
   for (const event of events) await add('event-' + event.id, event)

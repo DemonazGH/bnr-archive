@@ -269,8 +269,28 @@ class LeagueTest(unittest.TestCase):
         self.assertEqual((episode["start"], episode["end"]), ("1932-11-20", "1932-11-23"))
         self.assertIn("P010", episode["roles"])
 
+    def test_vilna_protest_and_internal_note(self):
+        row = self.by_id["vilna-1934"]
+        self.assertEqual(row["date"], ["24 верасня 1934", "24 сентября 1934"])
+        self.assertEqual(row["topic"], "mandate")
+        self.assertEqual(row["places"], ["vilnius", "geneva"])
+        # The 1934 committee explicitly referred to the 1918 declaration.
+        self.assertEqual(row["event"], "E010")
+        for summary in row["summary"]:
+            self.assertIn("Рада БНР", summary)
+            self.assertIn("1918", summary)
+        for evidence, month in zip(row["evidence"], ("кастрычніка", "октября")):
+            self.assertIn(f"8 {month} 1934", evidence)
+            self.assertIn(f"11 {month}", evidence)
+        ref = row["refs"][0]
+        self.assertTrue(ref["label"].startswith("R3637/1/10502/10502/Jacket1 · XXVI"))
+        self.assertIn("30–34", ref["label"])
+        self.assertIn("425", ref["label"])
+        self.assertEqual(urlsplit(ref["url"]).hostname, "archives.ungeneva.org")
+        self.assertTrue(ref["url"].endswith("-associations-and-individuals"))
+
     def test_petitions_are_distinct_from_the_rada_memorandum(self):
-        # The parliamentary group and the Prague committee acted in their own names.
+        # The parliamentary group and both committees acted in their own names.
         for key, year, status in (
             ("arrests", 1922, "reply"),
             ("deputies", 1929, "received"),
@@ -278,6 +298,7 @@ class LeagueTest(unittest.TestCase):
             ("prague-petition", 1931, "reply"),
             ("prague-followup", 1931, "received"),
             ("examination", 1932, "reply"),
+            ("vilna-1934", 1934, "received"),
         ):
             with self.subTest(record=key):
                 row = self.by_id[key]
