@@ -152,6 +152,7 @@ async function route(keep = false) {
     : key === 'zacharka-1932' && params.get('part') === 'form-a' ? get('#z-form-a')
     : key === 'vilna-1934' && params.has('part') ? document.getElementById('vilna-' + params.get('part'))
     : key === 'prague-1931' && params.has('part') ? document.getElementById('prague-' + params.get('part'))
+    : key === 'passports' && params.has('stop') ? view.querySelector<HTMLElement>('.pc-geo:has(.pm-journey)')
     : key === 'passport-issuance' && params.has('id') ? view.querySelector<HTMLElement>('.pi-current')
     : null
   if (record) {

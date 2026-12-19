@@ -179,6 +179,62 @@ class PassportCollectionTest(unittest.TestCase):
                 else:
                     self.assertEqual(page["source"], journal + ("#page=3" if i == 2 else "#page=4"))
 
+    def test_luckevic_passport_and_route(self):
+        record = self.by_id["luckevic"]
+        self.assertEqual(record["kind"], "diplomatic")
+        self.assertEqual(record["person"], "P004")
+        self.assertEqual(record["signer"], "P009")
+        self.assertEqual(record["number"], "43")
+        self.assertEqual(record["issued"], "1919-04-10")
+        self.assertEqual(record["source"], "https://eais.archyvai.lt/repo-ext/view/313527749")
+
+        pages = record["pages"]
+        self.assertEqual(len(pages), 4)
+        for i, leaf in enumerate(("12", "12v", "13", "13v"), 1):
+            with self.subTest(leaf=leaf):
+                page = pages[i - 1]
+                self.assertEqual(page["image"], f"photos/luckevic/leaf-{i}.jpg")
+                self.assertEqual(page["source"], record["source"])
+                self.assertIn(f"F. 582, ap. 2, b. 87, l. {leaf} · EAIS {12 + i:05d}", page["credit"])
+                self.bilingual(page["shortTitle"])
+                for rights in page["rights"]:
+                    self.assertIn("Viešoji sritis", rights)
+                    self.assertIn("2026-12-19", rights)
+        self.assertIn("№ 43", pages[0]["transcript"])
+        self.assertIn("six mois", pages[1]["transcript"])
+        self.assertIn("sechs Monate", pages[2]["transcript"])
+
+        # Grodno is the place of issue. The two Berlin permits concern different trips.
+        supa = "https://docs.rferl.org/be-BY/2018/03/23/f485be28-9988-40ec-9f9a-9416f8a09a84.pdf#page=183"
+        letter = "https://sd.usd.cas.cz/pdfs/sod/2007/01/03.pdf#page=6"
+        warsaw = "https://knihi-online.com/archivy-bielaruskaj-narodnaj-respubliki-tom-1-kniha-1.html?page=103"
+        route = [
+            ("1919-04-10", "Гродно", "issue", 1, []),
+            ("1919-04-24", "Берлин", "visa", 4, [supa]),
+            ("1919-04-26", "Шандау", "record", 4, []),
+            ("1919-04-29", "Прага", "record", None, [supa, letter]),
+            ("1919-05-03", "Шандау", "record", 4, []),
+            ("1919-05-17", "Берлин", "visa", 4, []),
+            ("1919-08-18", "Париж", "visa", 4, []),
+            ("1919-08-29", "Делль", "record", 2, []),
+            ("1919-09-01", "Варшава", "record", None, [warsaw]),
+            ("1919-10-03", "Вильно", "record", 3, []),
+        ]
+        self.assertEqual(len(record["places"]), len(route))
+        for place, (day, city, role, page, refs) in zip(record["places"], route):
+            with self.subTest(day=day, city=city):
+                stop = place["stop"]
+                self.assertEqual(stop["date"], day)
+                self.assertEqual(place["label"][1], city)
+                self.assertEqual(place["role"], role)
+                self.assertEqual(place.get("page"), page)
+                self.assertEqual(place["url"], record["source"] if page else refs[0])
+                self.assertIs(stop["trace"], role != "issue")
+                self.bilingual(stop["evidence"])
+                self.assertEqual([ref["url"] for ref in stop["refs"]], refs)
+                for ref in stop["refs"]:
+                    self.bilingual(ref["label"])
+
     def test_places(self):
         for record in self.records:
             self.assertIsInstance(record["places"], list)
@@ -205,7 +261,7 @@ class PassportCollectionTest(unittest.TestCase):
                     "leonard": "minsk", "bialik": "istanbul", "halavinski": "hrodna",
                     "bernstein": "berlin", "achramovic": "berlin", "janka": "kaunas",
                     "kreceuskaja": "kaunas", "duseuski-474": "riga",
-                    "jakubiecki": "vilnius", "lastouski": "minsk"}
+                    "jakubiecki": "vilnius", "lastouski": "minsk", "luckevic": "hrodna"}
         for key, city in expected.items():
             with self.subTest(record=key, city=city):
                 issues = [p["point"] for p in self.by_id[key]["places"] if p["role"] == "issue"]
