@@ -44,6 +44,12 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
   const extra = record.more && record.moreName ? external(record.more, local(record.moreName)) : ''
   const libin = record.id === 'libin'
   const journey = record.places.some((p) => 'stop' in p)
+  // The heading follows the stop dates, so a passport used over several years says so.
+  const years = [...new Set(record.places.flatMap((p) => ('stop' in p ? [p.stop.date.slice(0, 4)] : [])))].sort()
+  const period =
+    years.length > 1
+      ? t(`паездкі ${years[0]}–${years.at(-1)} гадоў`, `поездки ${years[0]}–${years.at(-1)} годов`)
+      : t(`паездкі ў ${years[0]} годзе`, `поездки в ${years[0]} году`)
   const description = t('Апісанне', 'Описание')
   const type = !pages.length
     ? description
@@ -94,7 +100,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
     ${
       record.places.length
         ? `<section class="pc-geo" tabindex="-1">
-      <h2>${journey ? local(record.name) + ' · ' + t('паездкі ў 1919 годзе', 'поездки в 1919 году') : t('Месцы ў дакуменце', 'Места в документе')}</h2>
+      <h2>${journey ? local(record.name) + ' · ' + period : t('Месцы ў дакуменце', 'Места в документе')}</h2>
       <div class="pc-map"></div>
     </section>`
         : ''

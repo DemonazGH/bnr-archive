@@ -796,7 +796,7 @@ test('Passport catalogue groups by kind and city, then orders by issue date', as
 test('Archivy passports connect owners, published records and the catalogue in both languages', async ({ page }) => {
   for (const [id, person, source, be, ru, number, issue, note] of [
     ['jakubiecki', 'P037', 'S141', 'Якубецкі', 'Якубецкий', '52', '1919-08-20', '1313'],
-    ['lastouski', 'P006', 'S142', 'Ластоўскі', 'Ластовский', '', '1919-12-15', '1568'],
+    ['lastouski', 'P006', 'S142', 'Ластоўскі', 'Ластовский', '101', '1919-12-15', '1568'],
     ['vasilkouski', 'P053', 'S143', 'Васількоўскі', 'Васильковский', '302', '1920-06-25', '2608'],
   ]) {
     const route = '#passports?id=' + id
@@ -806,10 +806,16 @@ test('Archivy passports connect owners, published records and the catalogue in b
       await page.locator('[data-lang="' + language + '"]').click()
       await expect(page.locator('.pc-record h2')).toContainText(language === 'be' ? be : ru)
       await expect(page.locator('.pc-meta')).toContainText(issue)
-      if (number) await expect(page.locator('.pc-type b')).toHaveText('№ ' + number)
-      else await expect(page.locator('.pc-type b')).toHaveCount(0)
-      await expect(page.locator('.pc-gallery, .pc-record img')).toHaveCount(0)
-      await expect(page.locator('.pc-note a')).toContainText('№ ' + note)
+      await expect(page.locator('.pc-type b')).toHaveText('№ ' + number)
+      if (id === 'lastouski') {
+        // The scans replaced the text-only notice. The publication stays as the second source.
+        await expect(page.locator('.pc-note')).toHaveCount(0)
+        await expect(page.locator('.pc-gallery')).toHaveCount(1)
+        await expect(page.locator('.pc-provenance')).toContainText('№ ' + note)
+      } else {
+        await expect(page.locator('.pc-gallery, .pc-record img')).toHaveCount(0)
+        await expect(page.locator('.pc-note a')).toContainText('№ ' + note)
+      }
       await expect(page.locator('.pc-provenance a[href="#p-' + person + '"]')).toBeVisible()
       await expect(page.locator('.pc-provenance a[href="#source-' + source + '"]')).toBeVisible()
       await checkLayout(page)

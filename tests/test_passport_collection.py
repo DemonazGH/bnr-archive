@@ -115,7 +115,7 @@ class PassportCollectionTest(unittest.TestCase):
         registry = load("sources")
         for key, person, number, issued, source in (
             ("jakubiecki", "P037", "52", "1919-08-20", "S141"),
-            ("lastouski", "P006", "", "1919-12-15", "S142"),
+            ("lastouski", "P006", "101", "1919-12-15", "S142"),
             ("vasilkouski", "P053", "302", "1920-06-25", "S143"),
         ):
             with self.subTest(record=key):
@@ -125,7 +125,11 @@ class PassportCollectionTest(unittest.TestCase):
                 self.assertEqual(record["number"], number)
                 self.assertEqual(record["issued"], issued)
                 self.assertIn(record["source"], registry[source]["t"])
-                self.bilingual(record["noticeTitle"])
+                if record["pages"]:
+                    self.assertNotIn("notice", record)
+                    self.assertIn(record["more"], registry[source]["t"])
+                else:
+                    self.bilingual(record["noticeTitle"])
 
         # The circular was written in Riga. It does not specify the place of issue.
         record = self.by_id["vasilkouski"]
@@ -234,6 +238,101 @@ class PassportCollectionTest(unittest.TestCase):
                 self.assertEqual([ref["url"] for ref in stop["refs"]], refs)
                 for ref in stop["refs"]:
                     self.bilingual(ref["label"])
+
+    def test_lastouski_passport_101_and_route(self):
+        record = self.by_id["lastouski"]
+        eais = "https://eais.archyvai.lt/repo-ext/view/313419638"
+        book = "https://knihi-online.com/archivy-bielaruskaj-narodnaj-respubliki-tom-1-kniha-1.html?page=120"
+        self.assertEqual((record["number"], record["signer"], record["source"], record["more"]),
+                         ("101", "P007", eais, book))
+        self.assertIn("1568", record["moreName"][0])
+        self.assertIn("582.1.45:146&r–146a&r–146f", record["holding"][0])
+        self.assertNotIn("notice", record)
+        self.assertNotIn("не пазначаны", record["summary"][0])
+
+        # The portrait opens the gallery. Gallery order, archive leaf and EAIS label stay distinct.
+        leaves = [("00437", "146v"), ("00436", "146"), ("00438", "146a"), ("00439", "146av"),
+                  ("00440", "146b"), ("00441", "146bv"), ("00442", "146c"), ("00443", "146cv"),
+                  ("00444", "146d"), ("00445", "146dv"), ("00446", "146e"), ("00447", "146ev"),
+                  ("00450", "146f")]
+        pages = record["pages"]
+        self.assertEqual(len(pages), 13)
+        for page, (label, leaf) in zip(pages, leaves):
+            with self.subTest(label=label):
+                self.assertEqual(page["image"], f"photos/lastouski/eais-{label}.jpg")
+                self.assertEqual(page["source"], eais)
+                self.assertIn(f"F. 582, ap. 1, b. 45, l. {leaf} · EAIS {label}", page["credit"])
+                self.bilingual(page["shortTitle"])
+                self.bilingual(page["sourceName"])
+                for rights in page["rights"]:
+                    self.assertIn("Viešoji sritis", rights)
+                    self.assertIn("2026-12-19", rights)
+        # Both labels of a repeated frame stay in the credit. The skipped frames are not published.
+        self.assertTrue(pages[11]["credit"].endswith("EAIS 00447 = 00448"))
+        self.assertTrue(pages[12]["credit"].endswith("EAIS 00450, 00449"))
+        files = {p.name for p in (DATA.parent / "public" / "photos" / "lastouski").iterdir()}
+        self.assertEqual(files, {f"eais-{label}.jpg" for label, _ in leaves})
+        self.assertIn("№ 101", pages[0]["transcript"])
+        self.assertIn("Менску 15 сьнежня 1919", pages[0]["transcript"])
+        self.assertIn("No. 101", pages[2]["transcript"])
+        self.assertIn("Nr. 101", pages[3]["transcript"])
+        self.assertIn("да 15 чэрвеня 1921", pages[4]["transcript"])
+        self.assertIn("15 juin 1921", pages[5]["transcript"])
+        self.assertIn("Romanshorn (Einreise) · 8. DEZ. 1920", pages[6]["transcript"])
+        self.assertIn("11 Déc. 1920", pages[7]["transcript"])
+        self.assertIn("№ 15708", pages[10]["transcript"])
+        self.assertIn("Kontroles postenis № 3", pages[12]["transcript"])
+
+        # Issue, visa destinations and unproven legs stay off the dotted path.
+        route = [
+            ("1919-12-15", "Минск", "issue", False, 1),
+            ("1920-04-19", "Ковно", "visa", False, 3),
+            ("1920-04-21", "Мажейки", "record", True, 3),
+            ("1920-04-24", "Рига", "record", True, 4),
+            ("1920-06-15", "Рига", "record", True, 4),
+            ("1920-10-06", "Рига", "record", True, 9),
+            ("1920-10-28", "Прага", "destination", False, 10),
+            ("1920-10-29", "Мажейки", "record", True, 10),
+            ("1920-10-31", "Ковно", "record", True, 10),
+            ("1920-11-24", "Ковно", "visa", False, 11),
+            ("1920-11-26", "Эйдткунен — Вирбалис", "record", True, 11),
+            ("1920-12-07", "Мюнхен", "visa", False, 11),
+            ("1920-12-08", "Линдау — Романсхорн", "record", True, 7),
+            ("1920-12-11", "Женева", "record", True, 8),
+            ("1920-12-19", "Линдау — Романсхорн", "record", True, 7),
+            ("1920-12-24", "Пиллау", "record", True, 11),
+            ("1920-12-25", "Эйдткунен — Вирбалис", "record", True, 9),
+            ("1920-12-27", "Ковно", "record", True, 9),
+            ("1921-02-25", "Ковно", "visa", False, 12),
+            ("1921-02-28", "Рига", "visa", False, 13),
+            ("1921-03-03", "Мажейки", "record", True, 12),
+            ("1921-03-08", "Ковно", "record", True, 12),
+        ]
+        places = record["places"]
+        self.assertEqual(len(places), len(route))
+        days = [p["stop"]["date"] for p in places]
+        self.assertEqual(days, sorted(days))
+        self.assertEqual(len(days), len(set(days)), "Do not invent an order for stops on one day")
+        points = {}
+        for place, (day, city, role, trace, page) in zip(places, route):
+            with self.subTest(day=day, city=city):
+                stop = place["stop"]
+                self.assertEqual((stop["date"], place["label"][1], place["role"], stop["trace"], place["page"]),
+                                 (day, city, role, trace, page))
+                self.assertEqual(place["url"], eais)
+                self.bilingual(stop["evidence"])
+                self.assertTrue(stop["refs"])
+                for ref in stop["refs"]:
+                    self.https(ref["url"])
+                    self.bilingual(ref["label"])
+                # One marker per city: repeated visits reuse the same point.
+                self.assertEqual(points.setdefault(place["label"][0], place["point"]), place["point"])
+        self.assertEqual(len(points), 10)
+        geneva = places[13]
+        self.assertIn("не пацвярджаюць", geneva["detail"][0])
+        self.assertIn("не подтверждают", geneva["detail"][1])
+        self.assertIn("archives.ungeneva.org", geneva["stop"]["refs"][1]["url"])
+        self.assertIn("не паказвае", places[6]["detail"][0])
 
     def test_places(self):
         for record in self.records:

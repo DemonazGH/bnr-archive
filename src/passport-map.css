@@ -322,3 +322,21 @@
 .pj-legend a {
   margin-left: auto;
 }
+/* Visas and permits without a confirmed visit stay off the dotted path and look hollow. */
+.pm-journey [data-trace='false'] .pm-sign {
+  background: var(--bg);
+  border: 2px dashed var(--pm-ink, var(--mute));
+}
+.pm-journey .pj-legend [data-trace='false'] {
+  --pm-ink: var(--mute);
+}
+.pj-stops button[data-trace='false'] span {
+  font-style: italic;
+  font-weight: 500;
+}
+.pj-main .pm-info .pj-off {
+  display: block;
+  margin-top: .2rem;
+  color: var(--mute);
+  font: italic .84rem/1.4 var(--sans);
+}
