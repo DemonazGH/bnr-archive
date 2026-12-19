@@ -431,6 +431,7 @@ export function eventPage(e: Entry) {
  ${navTitle(date(e), e.id + ' · ' + t(...topics[e.c]))}
  <div class="document">${row(e, true)}
  ${passportLinks(e.id)}
+ ${e.id === 'E060' ? `<a class="textlink" href="#geneva-1920?step=6">${t('Паўтары гадзіны ў Лізе Нацый. Жэнева, 1920', 'Полтора часа в Лиге Наций. Женева, 1920')} →</a>` : ''}
  ${e.id === 'E128' ? `<a class="textlink" href="#zacharka-1928">${t('Захарка і ліст у Лугана', 'Захарка и письмо в Лугано')} →</a>` : ''}
  ${e.id === 'E127' ? `<a class="textlink" href="#zacharka-1932">${t('Мемарандум Захаркі і яго карта', 'Меморандум Захарки и его карта')} →</a>` : ''}
  ${aid ? `<a class="textlink" href="#atlas?episode=${aid.id}">${t('Ролі ўдзельнікаў', 'Роли участников')} ↗</a>` : ''}

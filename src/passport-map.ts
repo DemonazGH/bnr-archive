@@ -15,6 +15,8 @@ type Place = {
     evidence: string[]
     trace: boolean
     refs: { label: string[]; url: string }[]
+    // Pages of this archive. They stay apart from refs, which always lead to an outside original.
+    links?: { label: string[]; href: string }[]
   }
   reveal?: () => void
 }
@@ -338,7 +340,8 @@ function renderJourney(root: HTMLElement, places: Place[], journey: Journey) {
     info.innerHTML = `<strong>${esc(p.label)} · ${local(day.evidence)}</strong>
       ${!day.trace && p.role !== 'issue' ? `<span class="pj-off">${offPath}</span>` : ''}
       <p>${esc(p.detail)}</p>
-      ${day.refs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${local(r.label)} ↗</a>`).join('')}`
+      ${day.refs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${local(r.label)} ↗</a>`).join('')}
+      ${day.links?.length ? `<div class="pj-links">${day.links.map((l) => `<a href="${esc(l.href)}">${local(l.label)} →</a>`).join('')}</div>` : ''}`
     if (p.reveal) {
       const open = document.createElement('button')
       open.type = 'button'
