@@ -31,7 +31,7 @@ function routeHeader(key: string) {
       ? 'persons'
       : key.startsWith('source-')
         ? 'sources'
-        : /^(r-|issue-|hymans|passport$|charters|lesson|geneva-1923$|prague-1931$|vilna-1934$|zacharka-(1928|1932)$)/.test(key)
+        : /^(r-|issue-|hymans|passport$|charters|lesson|geneva-1923$|geneva-1920$|prague-1931$|vilna-1934$|zacharka-(1928|1932)$)/.test(key)
           ? 'stories'
           : key === 'passport-issuance'
             ? 'passports'
@@ -95,6 +95,10 @@ async function route(keep = false) {
       const { prague } = await import('./prague')
       if (seq !== revision) return
       view.innerHTML = prague()
+    } else if (key === 'geneva-1920') {
+      const { renderGeneva1920 } = await import('./geneva-1920')
+      if (seq !== revision) return
+      cleanup = renderGeneva1920(view, params)
     } else if (key === 'geneva-1923') {
       const { renderGeneva } = await import('./geneva')
       if (seq !== revision) return
@@ -152,6 +156,10 @@ async function route(keep = false) {
     : key === 'zacharka-1932' && params.get('part') === 'form-a' ? get('#z-form-a')
     : key === 'vilna-1934' && params.has('part') ? document.getElementById('vilna-' + params.get('part'))
     : key === 'prague-1931' && params.has('part') ? document.getElementById('prague-' + params.get('part'))
+    // A language switch redraws the story in place, so only a fresh visit jumps to the chosen day.
+    : key === 'geneva-1920' && !keep && ['meeting', 'ballot', 'trail'].includes(params.get('part') ?? '') ? get(`#g20-${params.get('part')}-title`)
+    : key === 'geneva-1920' && !keep && params.has('step')
+      ? get(window.matchMedia('(max-width: 900px)').matches ? '#g20-day-title' : '#g20-chrono-title')
     : key === 'passports' && params.has('stop') ? view.querySelector<HTMLElement>('.pc-geo:has(.pm-journey)')
     : key === 'passport-issuance' && params.has('id') ? view.querySelector<HTMLElement>('.pi-current')
     : null

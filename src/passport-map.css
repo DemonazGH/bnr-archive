@@ -334,6 +334,18 @@
   font-style: italic;
   font-weight: 500;
 }
+.pj-main .pm-info .pj-links {
+  margin-top: .35rem;
+  padding-top: .35rem;
+  border-top: 1px solid var(--line);
+}
+.pj-main .pm-info .pj-links a {
+  display: block;
+  margin: .3rem 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
 .pj-main .pm-info .pj-off {
   display: block;
   margin-top: .2rem;

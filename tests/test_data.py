@@ -54,7 +54,7 @@ class ArchiveTest(unittest.TestCase):
         self.assertEqual(links("E051"), {"P053"})
         self.assertEqual(links("E029"), {"P004"})
         self.assertEqual(links("E060"), {
-            "P006", "P031", "P027", "P017", "P012", "P007", "P010", "P014", "P055",
+            "P006", "P031", "P013", "P008", "P027", "P017", "P012", "P007", "P010", "P014", "P055",
         })
         self.assertEqual(links("E088"), {"P016"})
         self.assertNotIn("P057", links("E084"))

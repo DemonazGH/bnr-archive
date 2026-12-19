@@ -63,7 +63,8 @@ function stories() {
   const links = cards.map(([id, year, h, d]) => {
     const story = `<a class="storyLink" href="#${id}"><span class="code">${year} <i>↗</i></span><h2>${h}</h2><p>${d}</p></a>`
     if (id === 'league')
-      return `<div class="passportStory">${story}<a class="textlink" href="#hymans">${t('Перамовы Хіманса', 'Переговоры Хименса')} · 1921 →</a><br>
+      return `<div class="passportStory">${story}<a class="textlink" href="#geneva-1920">${t('Паўтары гадзіны ў Лізе Нацый', 'Полтора часа в Лиге Наций')} · 1920 →</a><br>
+      <a class="textlink" href="#hymans">${t('Перамовы Хіманса', 'Переговоры Хименса')} · 1921 →</a><br>
       <a class="textlink" href="#geneva-1923">${t('З Гаагі ў Жэневу', 'Из Гааги в Женеву')} · 1923 →</a><br>
       <a class="textlink" href="#zacharka-1928">${t('Ліст у Лугана', 'Письмо в Лугано')} · 1928 →</a><br>
       <a class="textlink" href="#prague-1931">${t('Дзве петыцыі з Прагі', 'Две петиции из Праги')} · 1931–1932 →</a><br>
