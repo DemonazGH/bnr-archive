@@ -94,7 +94,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
     ${
       record.places.length
         ? `<section class="pc-geo" tabindex="-1">
-      <h2>${journey ? local(record.name) + ' · ' + t('паездкі', 'поездки') + ' ' + local(record.year) : t('Месцы ў дакуменце', 'Места в документе')}</h2>
+      <h2>${journey ? local(record.name) + ' · ' + t('паездкі ў 1919 годзе', 'поездки в 1919 году') : t('Месцы ў дакуменце', 'Места в документе')}</h2>
       <div class="pc-map"></div>
     </section>`
         : ''

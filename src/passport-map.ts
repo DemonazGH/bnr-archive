@@ -122,8 +122,13 @@ function draw(canvas: HTMLElement, markers: HTMLButtonElement[], places: Point[]
     // Offset return journeys to the opposite side of the outward leg.
     const length = Math.hypot(x - a, y - b)
     const bend = Math.min(42, Math.max(12, length * 0.3)) / (length || 1)
-    const cx = (a + x) / 2 + (y - b) * bend
-    const cy = (b + y) / 2 - (x - a) * bend
+    // A long arc can otherwise suggest a visit to an unrelated town under its midpoint.
+    const mx = (a + x) / 2, my = (b + y) / 2
+    const dx = (y - b) * bend, dy = (a - x) * bend
+    const blocked = length > 80 && points.some(([px, py]) =>
+      Math.hypot(px - mx - dx / 2, py - my - dy / 2) < 22)
+    const cx = mx + (blocked ? -2 : 1) * dx
+    const cy = my + (blocked ? -2 : 1) * dy
     return `<path class="pm-leg" data-leg="${i}" d="M${a},${b}Q${cx},${cy} ${x},${y}"/>`
   })
   canvas.querySelector('svg')!.innerHTML = `${layers.join('')}
@@ -285,7 +290,11 @@ function renderJourney(root: HTMLElement, places: Place[], journey: Journey) {
         <span>${esc(p.label)}</span><small>${local(days[i].evidence)}</small></button></li>`,
       ).join('')}</ol>
     </div>
-    <div class="pm-note">${t('Сучасная геаграфічная аснова', 'Современная географическая основа')} ·
+    <div class="pm-note pj-legend">${[
+      ['issue', t('Выдача', 'Выдача')],
+      ['visa', t('Візы і дазволы', 'Визы и разрешения')],
+      ['record', t('Іншыя сведчанні', 'Другие свидетельства')],
+    ].map(([role, label]) => `<span data-role="${role}"><i class="pm-sign"></i>${label}</span>`).join('')}
       <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a></div>
   </div>`
   const canvas = root.querySelector<HTMLElement>('.pm-map')!

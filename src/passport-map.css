@@ -309,3 +309,16 @@
 @media print {
   .pj-bar, .pc-journey-link { display: none; }
 }
+
+.pj-legend, .pj-legend span {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+.pj-legend {
+  flex-wrap: wrap;
+  column-gap: 1.4rem;
+}
+.pj-legend a {
+  margin-left: auto;
+}
