@@ -69,7 +69,8 @@ function draw(canvas: HTMLElement, markers: HTMLButtonElement[], places: Point[]
   const scale = Math.min(
     places.some((p) => p.stop) ? W / 0.25 : Math.max(W / 0.72, H / 0.45),
     (W - 68) / (x1 - x0 || 0.001),
-    (H - 68) / (y1 - y0 || 0.001),
+    // A dense route keeps a label row free above and below its outermost places.
+    (H - (places.some((p) => p.stop) ? 120 : 68)) / (y1 - y0 || 0.001),
   )
   projection
     .scale(scale)
@@ -266,13 +267,31 @@ function renderJourney(root: HTMLElement, places: Place[], journey: Journey) {
   const pins = places.map((p, i) => {
     if (places.findIndex((other) => same(other, p)) !== i) return ''
     const dates = places.flatMap((other, j) => same(other, p) ? [days[j].date] : [])
-    return pin(i, p.role, p.label, [p.label, ...dates].join(' · '))
+    // A pin with no confirmed visit is drawn hollow, so a visa alone never looks like a stop on the path.
+    const off = p.role !== 'issue' && places.every((other, j) => !same(other, p) || !days[j].trace)
+    return pin(i, p.role, p.label, [p.label, ...dates].join(' · ')).replace('<button', `<button data-trace="${!off}"`)
   })
+  const issue = places.find((p) => p.role === 'issue')
+  const untraced = places.some((p, i) => p.role !== 'issue' && !days[i].trace)
+  const offPath = t('Па-за лініяй: прысутнасць не пацверджаная', 'Вне линии: присутствие не подтверждено')
+  const roles = [
+    ['issue', t('Выдача', 'Выдача')],
+    ['visa', t('Візы і дазволы', 'Визы и разрешения')],
+    ['destination', t('Пункт у візе', 'Пункт в визе')],
+    ['record', t('Іншыя сведчанні', 'Другие свидетельства')],
+  ].filter(([role]) => role !== 'destination' || places.some((p) => p.role === role))
   root.innerHTML = `<div class="pm-widget pm-journey">
     <p class="pj-intro">${t(
-      'Пункцір злучае месцы ў парадку паездак. Дакладны шлях паміж імі невядомы. Гродна пазначана асобна як месца выдачы.',
-      'Пунктир соединяет места в порядке поездок. Точный путь между ними неизвестен. Гродно отмечено отдельно как место выдачи.',
-    )}</p>
+      'Пункцір злучае месцы ў парадку паездак. Дакладны шлях паміж імі невядомы.',
+      'Пунктир соединяет места в порядке поездок. Точный путь между ними неизвестен.',
+    )}${issue ? ' ' + t(`Месца выдачы (${esc(issue.label)}) пазначана асобна.`, `Место выдачи (${esc(issue.label)}) отмечено отдельно.`) : ''}${
+      untraced
+        ? ' ' + t(
+            'Візы і дазволы без пацверджанага праезду не злучаныя лініяй і маюць пустую метку.',
+            'Визы и разрешения без подтверждённого проезда не соединены линией и имеют пустую метку.',
+          )
+        : ''
+    }</p>
     <div class="pj-grid">
       <div class="pj-main">
         <div class="pm-map" role="group" aria-label="${t('Карта паездак', 'Карта поездок')}">
@@ -286,15 +305,13 @@ function renderJourney(root: HTMLElement, places: Place[], journey: Journey) {
         <div class="pm-info" role="status" aria-atomic="true"></div>
       </div>
       <ol class="pj-stops" aria-label="${t('Даты і месцы', 'Даты и места')}">${places.map((p, i) =>
-        `<li><button type="button" data-step="${i}"><time>${days[i].date}</time>
+        `<li><button type="button" data-step="${i}" data-trace="${days[i].trace}"><time>${days[i].date}</time>
         <span>${esc(p.label)}</span><small>${local(days[i].evidence)}</small></button></li>`,
       ).join('')}</ol>
     </div>
-    <div class="pm-note pj-legend">${[
-      ['issue', t('Выдача', 'Выдача')],
-      ['visa', t('Візы і дазволы', 'Визы и разрешения')],
-      ['record', t('Іншыя сведчанні', 'Другие свидетельства')],
-    ].map(([role, label]) => `<span data-role="${role}"><i class="pm-sign"></i>${label}</span>`).join('')}
+    <div class="pm-note pj-legend">${roles
+      .map(([role, label]) => `<span data-role="${role}"><i class="pm-sign"></i>${label}</span>`)
+      .join('')}${untraced ? `<span data-trace="false"><i class="pm-sign"></i>${t('Па-за лініяй', 'Вне линии')}</span>` : ''}
       <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a></div>
   </div>`
   const canvas = root.querySelector<HTMLElement>('.pm-map')!
@@ -319,6 +336,7 @@ function renderJourney(root: HTMLElement, places: Place[], journey: Journey) {
     root.querySelector('.pj-count')!.textContent = `${current + 1} / ${places.length}  ·  ${day.date}`
     highlight()
     info.innerHTML = `<strong>${esc(p.label)} · ${local(day.evidence)}</strong>
+      ${!day.trace && p.role !== 'issue' ? `<span class="pj-off">${offPath}</span>` : ''}
       <p>${esc(p.detail)}</p>
       ${day.refs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${local(r.label)} ↗</a>`).join('')}`
     if (p.reveal) {

@@ -312,6 +312,11 @@
   gap: clamp(4px, 0.6vw, 9px);
   margin-top: 10px;
 }
+/* A long passport wraps its previews into rows instead of shrinking them to slivers. */
+.pc-previews:has(> :nth-child(7)) {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+}
 .pc-previews button {
   position: relative;
   height: clamp(56px, 7vw, 84px);

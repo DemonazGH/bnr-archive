@@ -38,7 +38,7 @@ export function mountGallery(root: HTMLElement, id: string, pages: Page[], reque
         ${pages
           .map(
             (p) => `<button type="button" aria-label="${local(p.title)}" title="${local(p.title)}">
-          <img alt="" src="${esc(base + p.image)}" fetchpriority="low"></button>`,
+          <img alt="" src="${esc(base + p.image)}" fetchpriority="low" loading="lazy" decoding="async"></button>`,
           )
           .join('')}
       </div>`

@@ -115,9 +115,11 @@ export const passportIndex: Passport[] = [
   },
   {
     id: 'lastouski',
+    number: '101',
     holder: ['Вацлаў Ластоўскі', 'Вацлав Ластовский'],
-    keywords: 'Вацлава Ластоўскага Ластовского Wacław Łastowski Vaclau Lastouski Власт Мінск Минск Менск Minsk 1919',
-    links: ['P006', 'S142', 'E060'],
+    keywords:
+      'Вацлава Ластоўскага Ластовского Wacław Łastowski Vaclau Lastouski Venceslas Lastovsky Venceslav Lastovski Wenzeslaus Lastowski Власт Мінск Минск Менск Minsk 1919 1920 1921 Крэчэўскі Кречевский Захарка Захарко падаўжэнне продление Коўна Ковно Каўнас Каунас Kaunas Рыга Рига Riga Мажэйкі Мажейки Mažeikiai Прага Эйткунен Эйдткунен Вірбаліс Вирбалис Virbalis Мюнхен München Ліндаў Линдау Lindau Романсхорн Romanshorn Жэнева Женева Genève Genf Пілаў Пиллау Pillau Ліга Нацый Лига Наций маршрут LCVA 582/1/45 дыпламатычны дипломатический',
+    links: ['P006', 'P007', 'P010', 'S142', 'E060'],
   },
   {
     id: 'vasilkouski',
