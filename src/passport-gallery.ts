@@ -6,6 +6,7 @@ export type Page = {
   description: string[]
   transcript: string
   source: string
+  sourceName?: string[]
   image: string
   remote?: string
   credit: string
@@ -113,7 +114,7 @@ export function mountGallery(root: HTMLElement, id: string, pages: Page[], reque
       : ''
     const citation = external(
       page.source,
-      src && !isLocal(page)
+      page.sourceName ? local(page.sourceName) : src && !isLocal(page)
         ? t('Публікацыя', 'Публикация')
         : t('Адкрыць ілюстрацыю ў PDF', 'Открыть иллюстрацию в PDF'),
     )

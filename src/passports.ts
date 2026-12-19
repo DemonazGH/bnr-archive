@@ -14,12 +14,14 @@ const pagesFor = (record: RecordData): Page[] =>
 
 function linksFor(record: RecordData) {
   const person = record.person && personById.get(record.person)
+  const signer = record.signer && personById.get(record.signer)
   const relative = collection.records.find((r) => r.id === record.relative)
   const links = passportIndex.find((p) => p.id === record.id)?.links || []
   const source = links.find((id) => id.startsWith('S'))
   const event = links.find((id) => id.startsWith('E'))
   return [
     person && `<a href="#p-${person.id}">${esc(name(person))}</a> · ${local(record.role)}`,
+    signer && `<a href="#p-${signer.id}">${esc(name(signer))}</a> · ${t('Падпісаў пашпарт', 'Подписал паспорт')}`,
     relative &&
       record.relation &&
       `${local(record.relation)} · <a href="${route(relative.id)}">${local(relative.name)}</a>`,
@@ -41,6 +43,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
   )
   const extra = record.more && record.moreName ? external(record.more, local(record.moreName)) : ''
   const libin = record.id === 'libin'
+  const journey = record.places.some((p) => 'stop' in p)
   const description = t('Апісанне', 'Описание')
   const type = !pages.length
     ? description
@@ -65,6 +68,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
         <h2>${local(record.name)}</h2>
         <div class="pc-meta">${local(record.date)} · ${local(record.office)}</div>
         <p>${local(record.summary)}${libin ? ` ${t('Кадры з відэа', 'Кадры из видео')} ${extra} ${t('апублікавала', 'опубликовала')} ${citation}.` : ''}</p>
+        ${journey ? `<a class="textlink pc-journey-link" href="${route(record.id)}&stop=1">${t('Маршрут па датах', 'Маршрут по датам')} ↓</a>` : ''}
       </div>
       ${
         pages.length
@@ -89,8 +93,8 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
     </div>
     ${
       record.places.length
-        ? `<section class="pc-geo">
-      <h2>${t('Месцы ў дакуменце', 'Места в документе')}</h2>
+        ? `<section class="pc-geo" tabindex="-1">
+      <h2>${journey ? local(record.name) + ' · ' + t('паездкі', 'поездки') + ' ' + local(record.year) : t('Месцы ў дакуменце', 'Места в документе')}</h2>
       <div class="pc-map"></div>
     </section>`
         : ''
@@ -99,6 +103,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
   const destroyCatalogue = mountPassportCatalogue(root.querySelector<HTMLDetailsElement>('.pc-catalogue')!, record)
   const gallery = pages.length ? mountGallery(root, record.id, pages, Number(params.get('page'))) : null
   const map = root.querySelector<HTMLElement>('.pc-map')
+  const revealPage = (page?: number) => page && gallery ? () => gallery.reveal(page) : undefined
   const destroyMap =
     map &&
     renderPassportMap(
@@ -111,8 +116,10 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
         lat: p.point[1],
         role: p.role as Parameters<typeof renderPassportMap>[2][number]['role'],
         url: p.url,
-        reveal: 'page' in p && gallery ? () => gallery.reveal(p.page) : undefined,
+        stop: 'stop' in p ? p.stop : undefined,
+        reveal: 'page' in p ? revealPage(p.page) : undefined,
       })),
+      journey ? { route: route(record.id), index: Number(params.get('stop')) - 1 } : undefined,
     )
   return () => {
     destroyCatalogue()

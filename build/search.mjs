@@ -46,7 +46,7 @@ try {
       record.office,
       record.date,
       record.holding,
-      record.places.map(({ label, detail }) => [label, detail]),
+      record.places.map(({ label, detail, stop }) => [label, detail, stop?.date, stop?.evidence]),
     ])
     for (const [i, page] of (commons[record.id] ?? record.pages).entries()) {
       await add(hash + '&page=' + (i + 1), [record.name, page.title, page.transcript, page.description])

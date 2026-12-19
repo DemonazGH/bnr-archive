@@ -20,6 +20,14 @@ export const passportIndex: Passport[] = [
     links: ['P025', 'S56'],
   },
   {
+    id: 'luckevic',
+    number: '43',
+    holder: ['Антон Луцкевіч', 'Антон Луцкевич'],
+    keywords:
+      'Антона Луцкевіча Луцкевича Anton Luckievič Łuckiewicz Antoine Loutzkievitch Lutzkiewitsch Горадня Гродна Гродно Grodno 1919 Смоліч Смолич Берлін Берлин Прага Масарык Масарик Шандау Парыж Париж Делль Варшава Вільня Вильно маршрут LCVA 582/2/87 дыпламатычны дипломатический',
+    links: ['P004', 'P009', 'S144', 'E027'],
+  },
+  {
     id: 'anton',
     number: '721',
     holder: ['Антон Чарапук', 'Антон Чарапук'],
