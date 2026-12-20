@@ -340,10 +340,17 @@ class PassportCollectionTest(unittest.TestCase):
         eais = "https://eais.archyvai.lt/repo-ext/view/313460606"
         self.assertEqual((record["number"], record["source"], record["more"]), ("52", book + "92", eais))
         self.assertIn("582.2.46:057&r–058&r", record["holding"][0])
-        # No scans were copied from EAIS. The card must say so and must not show any image.
+        # The passport is known from the edition only. The current digitisation shows receipts
+        # on leaves 57-58, so no scan may stand in for it, and the card must say which is which.
         self.assertEqual(record["pages"], [])
-        self.assertIn("не атрымалі", record["notice"][0])
-        self.assertIn("не получили", record["notice"][1])
+        for text in record["notice"] + record["holding"]:
+            self.assertIn("№ 16", text)
+            self.assertIn("1919-12-17", text)
+        self.assertIn("апісання", record["notice"][0])
+        self.assertIn("описания", record["notice"][1])
+        self.assertIn("00086", record["holding"][0])
+        self.assertIn("паказальніка", record["summary"][0])
+        self.assertIn("указателю", record["summary"][1])
 
         # Passport marks, permitted routes and presence in the minutes stay apart.
         route = [
@@ -376,7 +383,7 @@ class PassportCollectionTest(unittest.TestCase):
                     self.bilingual(link["label"])
                 self.assertEqual(points.setdefault(place["label"][0], place["point"]), place["point"])
                 kind = stop["evidence"][0].split(" · ")[0]
-                self.assertEqual(kind, "Пратакол" if city == "Берлин" else ("Выдача" if role == "issue" else "Пашпарт"))
+                self.assertEqual(kind, "Пратакол" if city == "Берлин" else ("Выдача" if role == "issue" else "Апісанне пашпарта"))
         self.assertEqual(len(points), 5)
         for place in places[1:4]:
             self.assertIn("№ 13", place["stop"]["refs"][0]["label"][0])

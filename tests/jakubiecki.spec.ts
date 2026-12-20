@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 const passport = '#passports?id=jakubiecki'
 
-test('Find passport 52 and see that its scans are still missing', async ({ page }) => {
+test('Find passport 52 and tell the description from the scans', async ({ page }) => {
   await page.goto('#passports')
   const catalogue = page.locator('.pc-catalogue')
   await catalogue.getByRole('searchbox').fill('Трокі')
@@ -13,14 +13,15 @@ test('Find passport 52 and see that its scans are still missing', async ({ page 
   await expect(page.locator('.pc-type')).toContainText('Апісанне')
   // No image may stand in for the archive leaves that were not copied.
   await expect(page.locator('.pc-gallery, .pc-record img')).toHaveCount(0)
-  await expect(page.locator('.pc-note h3')).toHaveText('Адзнакі і сканы')
-  await expect(page.locator('.pc-note')).toContainText('не атрымалі з EAIS')
+  await expect(page.locator('.pc-note h3')).toHaveText('Апісанне і сканы')
+  await expect(page.locator('.pc-note')).toContainText('распіскі № 16 і 17')
+  await expect(page.locator('.pc-note')).toContainText('пашпарт не распазналі')
   await expect(page.locator('.pc-note a')).toContainText('№ 1313')
   await expect(page.locator('.pc-provenance')).toContainText('582.2.46:057&r–058&r')
   await expect(page.locator('.pc-provenance a[href$="/313460606"]')).toContainText('582/2/46')
   await page.locator('[data-lang="ru"]').click()
-  await expect(page.locator('.pc-note h3')).toHaveText('Отметки и сканы')
-  await expect(page.locator('.pc-record p').first()).toContainText('заместителем белорусского комиссара Гродненщины')
+  await expect(page.locator('.pc-note h3')).toHaveText('Описание и сканы')
+  await expect(page.locator('.pc-record p').first()).toContainText('по именному указателю издания')
 })
 
 test('Tell the minutes in Berlin from the passport marks', async ({ page }) => {
@@ -54,15 +55,15 @@ test('Tell the minutes in Berlin from the passport marks', async ({ page }) => {
   // A travel permit is not a confirmed journey.
   await map.locator('.pm-pin').filter({ hasText: 'Трокі' }).click()
   await expect(date).toContainText('1919-09-10')
-  await expect(info).toContainText('Пашпарт · дазвол на праезд')
+  await expect(info).toContainText('Апісанне пашпарта · дазвол на праезд')
   await expect(info.locator('.pj-off')).toBeVisible()
   await expect(map.locator('.pm-leg.pj-active')).toHaveCount(0)
   await map.locator('[data-step="6"]').click()
   await expect(page).toHaveURL(/&stop=7$/)
-  await expect(info).toContainText('Варшава · Пашпарт · прапіска')
+  await expect(info).toContainText('Варшава · Апісанне пашпарта · прапіска')
   await expect(map.locator('[data-forward]')).toBeDisabled()
   await page.locator('[data-lang="ru"]').click()
-  await expect(info).toContainText('Варшава · Паспорт · регистрация')
+  await expect(info).toContainText('Варшава · Описание паспорта · регистрация')
   await page.reload()
   await expect(date).toContainText('1919-09-13')
   await expect(info).toContainText('Пунктир не показывает дорогу')
