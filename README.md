@@ -12,6 +12,8 @@ Astro and TypeScript turn linked JSON records into a static site with full-text 
 
 - [Петыцыя Беларускага пасольскага клуба](https://demonazgh.github.io/bnr-archive/#league?id=deputies) ад 15 жніўня 1929 года і [вынікі яе разгляду](https://demonazgh.github.io/bnr-archive/#league?id=deputies-review). У [жэнеўскай серыі 14354](https://archives.ungeneva.org/minorities-in-poland-white-russians/informationobject/inventory) тры справы датычацца гэтай петыцыі, яшчэ чатыры — зваротаў з Прагі. Камітэт трох завяршыў абмеркаванне 20 студзеня 1931 года. Запіска Генеральнага сакратара датаваная 7 красавіка, а адказ Польшчы наконт публікацыі ліста — 24 жніўня.
 
+- [Станіслава Кісель-Ластоўская](https://demonazgh.github.io/bnr-archive/#p-P064) згадваецца ў пратаколах 1920 года як сяброўка Рады БНР. Ліст канцылярыі ад 1923-10-30 сведчыць пра [яе асобны дыпламатычны пашпарт](https://demonazgh.github.io/bnr-archive/#passports?id=lastouskaja). Нумар пашпарта ў лісце не пазначаны.
+
 - [Як выдавалі пашпарты БНР](https://demonazgh.github.io/bnr-archive/#passport-issuance) аб’ядноўвае дзевяць дакументаў за 1919–1922 гады. [Часовы тарыф](https://demonazgh.github.io/bnr-archive/#passport-issuance?id=fees) і [справаздача з Канстанцінопаля](https://demonazgh.github.io/bnr-archive/#passport-issuance?id=receipts) паказваюць, як адрозніваліся ўстаноўленыя і фактычныя зборы.
 
 - [Form A у справе Захаркі](https://demonazgh.github.io/bnr-archive/#zacharka-1932?part=form-a) тлумачыць адзнаку аб адпраўцы пацвярджэння ў 1932 годзе. Тэкст узору ўзяты з асобнай справы R1458/29/16250/16250 за 1927 год. Асобнік Захаркі не знойдзены.
@@ -38,12 +40,12 @@ Astro and TypeScript turn linked JSON records into a static site with full-text 
 
 | Файл у `data/` | Змест |
 |---|---|
-| `persons.json` | 63 асобы, варыянты імёнаў, анкеты і біяграфіі |
+| `persons.json` | 64 асобы, варыянты імёнаў, анкеты і біяграфіі |
 | `events.json` | 128 падзей з пастаяннымі ID, ацэнкамі і праверанымі згадкамі імёнаў |
 | `relationships.json` | 6 накіраваных сувязяў падзей з тыпам, падставай, спасылкамі і тэкстам для абодвух напрамкаў |
 | `atlas.json` | 16 асоб, 18 эпізодаў, 53 ролі ў чатырох перыядах, спасылкі і храналогія кіраўніцтва |
 | `locations.json`, `europe.json` | 20 гарадоў, 40 выбраных падзей, два пераезды і шлях мемарандума, фізічная карта без палітычных межаў |
-| `sources.json` | 128 пазіцый у рэестры крыніц |
+| `sources.json` | 138 пазіцый у рэестры крыніц |
 | `zacharka-passages.json` | Фрагменты мемарандума 1932 года, старонкі PDF, беларускі і рускі пераклады |
 | `passport-issuance.json` | Гісторыя выдачы пашпартоў, часовы тарыф і спасылкі на дакументы ў выданні «Архівы БНР» |
 | `documents.json` | Дыпламатычныя дакументы, шэрагі звязаных запісаў і публічныя запыты. Поле `pages` вядзе да здымкаў на сайтах выдаўцоў. Для спасылак на матэрыялы Лігі выкарыстоўвай іх ID, для пашпартоў дадавай прэфікс `passport-`. |

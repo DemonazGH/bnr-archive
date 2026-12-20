@@ -138,6 +138,28 @@ class PassportCollectionTest(unittest.TestCase):
         self.assertIn("2608", record["moreName"][0])
         self.https(record["more"])
 
+    def test_lastouskaja_separate_diplomatic_passport(self):
+        record = self.by_id["lastouskaja"]
+        self.assertEqual(record["kind"], "diplomatic")
+        self.assertEqual(record["person"], "P064")
+        self.assertEqual(record["relative"], "lastouski")
+        self.assertEqual(self.by_id["lastouski"]["relative"], record["id"])
+        # A registry entry, the return request and the husband's booklet all have
+        # numbers of their own. None identifies Stanislava's passport.
+        self.assertEqual(record["number"], "")
+        self.assertIsNone(record["issued"])
+        self.assertEqual(record["pages"], [])
+        self.assertNotIn(record["id"], self.commons)
+        self.assertEqual(record["places"], [])
+        for source in record["sourceName"]:
+            self.assertIn("3500", source)
+        for source in record["moreName"]:
+            self.assertIn("3306", source)
+        owner = self.people[record["person"]]
+        self.assertFalse(owner["год_рождения"])
+        for key in ("bio", "bioB"):
+            self.assertIn("Рады БНР", owner[key]["b"])
+
     def test_page_sources_and_credits(self):
         for key in ("libin", "anton"):
             self.assertEqual(len(self.by_id[key]["pages"]), 4, key)

@@ -50,7 +50,7 @@ async function checkContent(view: Locator, route: string) {
       await expect(view.locator('svg .bm-pin[aria-current="location"]')).toBeVisible()
       break
     case '#persons':
-      await expect(view.locator('.profile')).toHaveCount(63)
+      await expect(view.locator('.profile')).toHaveCount(64)
       break
     case '#event-E078':
       await expect(view.locator('[data-relationship] a[href="#event-E041"]')).toBeVisible()
@@ -763,7 +763,7 @@ test('Passport catalogue groups by kind and city, then orders by issue date', as
   const civil = catalogue.locator('[data-kind="civil"]')
   const diplomatic = catalogue.locator('[data-kind="diplomatic"]')
   await expect(civil.locator('a')).toHaveCount(7)
-  await expect(diplomatic.locator('a')).toHaveCount(9)
+  await expect(diplomatic.locator('a')).toHaveCount(10)
   await expect(diplomatic.locator('h3').last()).toContainText('не ўдакладненае')
   const berlin = civil.locator('.pc-city').filter({ hasText: 'Берлін' })
   await expect(berlin.locator('time')).toHaveText(['1920', '1920-11-04', '1923-03-15', '1923-06-22'])
@@ -826,6 +826,41 @@ test('Archivy passports connect owners, published records and the catalogue in b
   }
 })
 
+test('Stanislava’s biography links to her own passport and onward to passport 101', async ({ page }) => {
+  const route = '#passports?id=lastouskaja'
+  const links = page.locator('.pc-provenance')
+  for (const [language, name, bio] of [
+    ['be', 'Станіслава', 'Біяграфія'],
+    ['ru', 'Станислава', 'Биография'],
+  ]) {
+    await page.goto('#passports')
+    await page.locator(`[data-lang="${language}"]`).click()
+    const catalogue = page.locator('.pc-catalogue')
+    await catalogue.getByRole('searchbox').fill(name)
+    const entry = catalogue.locator(`[data-kind="diplomatic"] a[href="${route}"]`)
+    await expect(entry).toContainText(name)
+    await expect(entry).not.toContainText('№')
+    await expect(entry.locator('time')).toHaveCount(0)
+    await entry.click()
+    await expect(page.locator('.pc-note')).toBeVisible()
+    await expect(page.locator('.pc-type b, .pc-gallery, .pc-geo')).toHaveCount(0)
+    await links.locator('a[href="#passports?id=lastouski"]').click()
+    await expect(page.locator('.pc-type b')).toHaveText('№ 101')
+    await links.locator(`a[href="${route}"]`).click()
+    await expect(page.locator('.pc-record h2')).toContainText(name)
+    await checkLayout(page)
+    await links.locator('a[href="#p-P064"]').click()
+    await expect(page.locator('#view h1')).toContainText(name)
+    await expect(page.getByRole('heading', { name: bio, exact: true })).toBeVisible()
+    await checkLayout(page)
+    await page.locator(`#view a[href="${route}"]`).first().click()
+    await links.locator('a[href="#documents?id=passport-lastouskaja"]').click()
+    await expect(page.locator('.dc-detail h1')).toContainText(name)
+    await expect(page.locator('.dc-detail h1')).not.toContainText('№')
+    await expect(page.locator('.dc-people a[href="#p-P064"]')).toBeVisible()
+  }
+})
+
 test('Passport issue map excludes visa and extension locations', async ({ page }) => {
   await page.goto('#passports')
   const catalogue = page.locator('.pc-catalogue')
@@ -849,7 +884,7 @@ test('Passport issue map excludes visa and extension locations', async ({ page }
   await catalogue.getByRole('searchbox').fill('Лібіна')
   await expect(catalogue.getByRole('status')).toContainText('Нічога')
   await catalogue.locator('[data-reset]').click()
-  await expect(catalogue.locator('nav a')).toHaveCount(16)
+  await expect(catalogue.locator('nav a')).toHaveCount(17)
   await expect(catalogue.getByRole('searchbox')).toBeFocused()
   await catalogue.locator('a[href="#passports?id=duseuski-474"]').click()
   await page.locator('.pc-provenance a[href="#passports?id=duseuski-19"]').click()
