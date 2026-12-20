@@ -17,7 +17,7 @@ function linksFor(record: RecordData) {
   const signer = record.signer && personById.get(record.signer)
   const relative = collection.records.find((r) => r.id === record.relative)
   const links = passportIndex.find((p) => p.id === record.id)?.links || []
-  const source = links.find((id) => id.startsWith('S'))
+  const sources = links.filter((id) => id.startsWith('S'))
   const event = links.find((id) => id.startsWith('E'))
   return [
     person && `<a href="#p-${person.id}">${esc(name(person))}</a> · ${local(record.role)}`,
@@ -26,7 +26,7 @@ function linksFor(record: RecordData) {
       record.relation &&
       `${local(record.relation)} · <a href="${route(relative.id)}">${local(relative.name)}</a>`,
     event && `<a href="#event-${event}">${t('Падзея ў храналогіі', 'Событие в хронологии')} · ${event}</a>`,
-    source && `<a href="#source-${source}">${t('Крыніца ў архіве', 'Источник в архиве')} · ${source}</a>`,
+    ...sources.map((id) => `<a href="#source-${id}">${t('Крыніца ў архіве', 'Источник в архиве')} · ${id}</a>`),
   ]
     .filter(Boolean)
     .map((item) => `<div>${item}</div>`)
@@ -42,6 +42,9 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
     local(record.sourceName),
   )
   const extra = record.more && record.moreName ? external(record.more, local(record.moreName)) : ''
+  const noticeLink = record.noticeRef
+    ? external(record.noticeRef.url, local(record.noticeRef.label))
+    : record.noticeSource === 'more' ? extra : citation
   const libin = record.id === 'libin'
   const journey = record.places.some((p) => 'stop' in p)
   // The heading follows the stop dates, so a passport used over several years says so.
@@ -82,7 +85,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
         <div class="pc-caption" aria-live="polite" aria-atomic="true"></div>`
           : `
         <aside class="pc-note"><h3>${record.noticeTitle ? local(record.noticeTitle) : t('Пра выяву', 'О снимке')}</h3>
-          <p>${local(record.notice!)}</p>${record.noticeSource === 'more' ? extra : citation}
+          <p>${local(record.notice!)}</p>${noticeLink}
         </aside>`
       }
     </article>
