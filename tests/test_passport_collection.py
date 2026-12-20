@@ -383,7 +383,7 @@ class PassportCollectionTest(unittest.TestCase):
                     self.bilingual(link["label"])
                 self.assertEqual(points.setdefault(place["label"][0], place["point"]), place["point"])
                 kind = stop["evidence"][0].split(" · ")[0]
-                self.assertEqual(kind, "Пратакол" if city == "Берлин" else ("Выдача" if role == "issue" else "Апісанне пашпарта"))
+                self.assertEqual(kind, "Пратакол" if city == "Берлин" else ("Выдача" if role == "issue" else "Апісанне"))
         self.assertEqual(len(points), 5)
         for place in places[1:4]:
             self.assertIn("№ 13", place["stop"]["refs"][0]["label"][0])
