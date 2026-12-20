@@ -5,10 +5,12 @@ import { mountIssueMap } from './passport-map'
 import collection from '../data/passport-collection.json'
 
 type RecordData = (typeof collection.records)[number]
-const kinds = ['civil', 'diplomatic'] as const
-const title = (kind: string) => kind === 'civil'
-  ? t('Агульнаграмадзянскія', 'Общегражданские')
-  : t('Дыпламатычныя', 'Дипломатические')
+const kinds: Record<string, [string, string]> = {
+  civil: ['Агульнаграмадзянскія', 'Общегражданские'],
+  diplomatic: ['Дыпламатычныя', 'Дипломатические'],
+  unknown: ['Тып пашпарта не ўстаноўлены', 'Тип паспорта не установлен'],
+}
+const title = (kind: string) => t(...kinds[kind])
 
 export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordData) {
   const unknown = t('Месца не ўдакладненае', 'Место не уточнено')
@@ -16,7 +18,7 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
     const issue = record.places.find((p) => p.role === 'issue')
     const city = issue ? t(issue.label[0], issue.label[1]) : unknown
     const index = passportIndex.find((p) => p.id === record.id)
-    const terms = normalize([...record.name, record.number, ...record.office, index?.keywords].join(' '))
+    const terms = normalize([...record.name, record.number, ...record.office, ...kinds[record.kind], index?.keywords].join(' '))
     return { record, city, issue, terms }
   })
   // Keep the archival year separate from the date of issue (e.g. a signature or extension).
@@ -83,7 +85,7 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
     status.textContent = matches.length
       ? t('Знойдзена', 'Найдено') + ' · ' + matches.length + ' / ' + rows.length
       : t('Нічога не знойдзена. Змяні запыт або скінь фільтры.', 'Ничего не найдено. Измени запрос или сбрось фильтры.')
-    list.innerHTML = kinds.map((kind) => {
+    list.innerHTML = Object.keys(kinds).map((kind) => {
       const group = matches.filter((row) => row.record.kind === kind)
       if (!group.length) return ''
       const places = cities.map((city) => {
