@@ -14,6 +14,8 @@ Astro and TypeScript turn linked JSON records into a static site with full-text 
 
 - [Станіслава Кісель-Ластоўская](https://demonazgh.github.io/bnr-archive/#p-P064) згадваецца ў пратаколах 1920 года як сяброўка Рады БНР. Ліст канцылярыі ад 1923-10-30 сведчыць пра [яе асобны дыпламатычны пашпарт](https://demonazgh.github.io/bnr-archive/#passports?id=lastouskaja). Нумар пашпарта ў лісце не пазначаны.
 
+- [Пашпарт Ганны Галавінскай № 508](https://demonazgh.github.io/bnr-archive/#passports?id=halavinskaja) адкрывае раздзел «Тып пашпарта не ўстаноўлены». У консульскай кнізе пазначаны нумар пашпарта і дата падаўжэння. Дакладная дата выдачы невядомая.
+
 - [Як выдавалі пашпарты БНР](https://demonazgh.github.io/bnr-archive/#passport-issuance) аб’ядноўвае дзевяць дакументаў за 1919–1922 гады. [Часовы тарыф](https://demonazgh.github.io/bnr-archive/#passport-issuance?id=fees) і [справаздача з Канстанцінопаля](https://demonazgh.github.io/bnr-archive/#passport-issuance?id=receipts) паказваюць, як адрозніваліся ўстаноўленыя і фактычныя зборы.
 
 - [Form A у справе Захаркі](https://demonazgh.github.io/bnr-archive/#zacharka-1932?part=form-a) тлумачыць адзнаку аб адпраўцы пацвярджэння ў 1932 годзе. Тэкст узору ўзяты з асобнай справы R1458/29/16250/16250 за 1927 год. Асобнік Захаркі не знойдзены.
@@ -45,7 +47,7 @@ Astro and TypeScript turn linked JSON records into a static site with full-text 
 | `relationships.json` | 6 накіраваных сувязяў падзей з тыпам, падставай, спасылкамі і тэкстам для абодвух напрамкаў |
 | `atlas.json` | 16 асоб, 18 эпізодаў, 53 ролі ў чатырох перыядах, спасылкі і храналогія кіраўніцтва |
 | `locations.json`, `europe.json` | 20 гарадоў, 40 выбраных падзей, два пераезды і шлях мемарандума, фізічная карта без палітычных межаў |
-| `sources.json` | 138 пазіцый у рэестры крыніц |
+| `sources.json` | 139 пазіцый у рэестры крыніц |
 | `zacharka-passages.json` | Фрагменты мемарандума 1932 года, старонкі PDF, беларускі і рускі пераклады |
 | `passport-issuance.json` | Гісторыя выдачы пашпартоў, часовы тарыф і спасылкі на дакументы ў выданні «Архівы БНР» |
 | `documents.json` | Дыпламатычныя дакументы, шэрагі звязаных запісаў і публічныя запыты. Поле `pages` вядзе да здымкаў на сайтах выдаўцоў. Для спасылак на матэрыялы Лігі выкарыстоўвай іх ID, для пашпартоў дадавай прэфікс `passport-`. |

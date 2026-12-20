@@ -84,7 +84,7 @@ class PassportCollectionTest(unittest.TestCase):
     def test_catalogue_issue_dates_and_kinds(self):
         for record in self.records:
             with self.subTest(record=record["id"]):
-                self.assertIn(record["kind"], {"civil", "diplomatic"})
+                self.assertIn(record["kind"], {"civil", "diplomatic", "unknown"})
                 places = [p for p in record["places"] if p["role"] == "issue"]
                 self.assertLessEqual(len(places), 1)
                 issued = record["issued"]
@@ -159,6 +159,21 @@ class PassportCollectionTest(unittest.TestCase):
         self.assertFalse(owner["год_рождения"])
         for key in ("bio", "bioB"):
             self.assertIn("Рады БНР", owner[key]["b"])
+
+    def test_halavinskaja_passport_508_from_the_consular_register(self):
+        record = self.by_id["halavinskaja"]
+        self.assertEqual(record["kind"], "unknown")
+        self.assertEqual(record["number"], "508")
+        self.assertEqual(record["name"], ["Ганна Галавінская", "Анна Головинская"])
+        # Entry 844 records a renewal. It supplies neither an issue date nor an office.
+        self.assertIsNone(record["issued"])
+        self.assertEqual(record["places"], [])
+        self.assertEqual(record["pages"], [])
+        self.assertNotIn(record["id"], self.commons)
+        # The family list names a woman with the same name but supplies no passport number.
+        self.assertIsNone(record["person"])
+        self.assertNotIn("relative", record)
+        self.assertNotEqual(self.by_id["halavinski"].get("relative"), record["id"])
 
     def test_page_sources_and_credits(self):
         for key in ("libin", "anton"):
