@@ -38,6 +38,12 @@ function records() {
   const wantedTerms = 'Шукаем дакументы Ищем документы'
   add('league', t('Звароты ў Лігу Нацый', 'Обращения в Лигу Наций'), story, leagueTerms + ' БНР')
   add(
+    'prometheus-1936',
+    t('Ян Станкевіч і «Праметэй»', 'Ян Станкевич и «Прометей»'),
+    story + ' · 1936',
+    leagueTerms + ' Ян Станкевіч Ян Станкевич Іван Станкевич Jan Stankiewicz P052 Праметэй Прамэтэй Прометей Prométhée Prometheus Prometeusz Варшава Жэнева Женева R3630/1/5028/2692/Jacket1 1936 Wschód Тризуб Życie Tatarskie White Ruthenia Ruthénie Blanche русіфікацыя русификация Nicolas Livitzky Лівіцкі Ливицкий',
+  )
+  add(
     'vilna-1934',
     t('Пратэст з Вільні', 'Протест из Вильны'),
     story + ' · 1934',

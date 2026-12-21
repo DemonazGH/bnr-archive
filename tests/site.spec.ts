@@ -554,7 +554,7 @@ test('Find League correspondence by reference and export only the selected year'
 test('The Vilna committee links the 1918 act, the 1934 League record and the catalogue', async ({ page }) => {
   await page.goto('#event-E010')
   await page.locator('#view a[href="#league?id=vilna-1934"]').click()
-  await expect(page.locator('.ln-head')).toContainText('1920–1934')
+  await expect(page.locator('.ln-head')).toContainText('1920–1936')
   await page.locator('#ln-year').selectOption('1934')
   await page.locator('#ln-group').selectOption('other')
   const card = page.locator('.ln-detail')

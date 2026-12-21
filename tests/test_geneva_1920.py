@@ -40,6 +40,9 @@ class Geneva1920Test(unittest.TestCase):
         params = {k: v[0] for k, v in parse_qs(query).items()}
         if key == "geneva-1920":
             self.assertIn(int(params["step"]), range(1, len(self.story["steps"]) + 1))
+        elif key == "prometheus-1936":
+            self.assertFalse(query)
+            self.bilingual(load("prometheus")["title"])
         elif key == "league":
             self.assertIn(params["id"], self.league)
         elif key.startswith("event-"):
