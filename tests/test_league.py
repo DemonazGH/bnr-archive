@@ -289,6 +289,37 @@ class LeagueTest(unittest.TestCase):
         self.assertEqual(urlsplit(ref["url"]).hostname, "archives.ungeneva.org")
         self.assertTrue(ref["url"].endswith("-associations-and-individuals"))
 
+    def test_prometheus_speaker_is_separate_from_the_committee_letters(self):
+        row = self.by_id["prometheus-1936"]
+        self.assertEqual((row["year"], row["topic"], row["status"]), (1936, "rights", "received"))
+        self.assertEqual(row["group"], "other")
+        self.assertEqual(row["places"], ["warsaw", "geneva"])
+        self.assertEqual(row["people"], [])  # P052 is identified in the press only.
+        self.assertEqual(row["links"][0]["href"], "#prometheus-1936")
+        self.assertIn("R3630/1/5028/2692/Jacket1", row["refs"][0]["label"])
+        self.assertEqual(urlsplit(row["refs"][0]["url"]).hostname, "archives.ungeneva.org")
+        story = load("prometheus")
+        for field in ("title", "route", "lead", "opening", "identity", "mandate", "resolution", "end", "search"):
+            self.bilingual(story[field])
+        for item in story["press"] + story["documents"]:
+            self.bilingual(item["note"])
+        self.assertEqual([x["language"] for x in story["press"]], ["pl", "uk"])
+        self.assertEqual([(x["language"], x["pages"]) for x in story["documents"]],
+                         [("en", "7–8, 13–14"), ("fr", "9–10, 15–16")])
+        self.assertEqual([x["date"] for x in story["timeline"]], ["1936-10-02", "1936-10-03", "1936-10-06"])
+        for item in story["timeline"]:
+            self.bilingual(item["heading"])
+            self.bilingual(item["text"])
+        for url in [*story["sources"].values(), *(x["url"] for x in story["press"])]:
+            self.assertEqual(urlsplit(url).scheme, "https")
+        person = next(p for p in load("persons") if p["id"] == "P052")
+        self.assertEqual(person["достоверность"], "подтверждено")
+        for key in ("bio", "bioB"):
+            self.assertIn("1918", person[key]["b"])
+        for code, key in [("S152", "rada"), ("S153", "ipsb")]:
+            self.assertIn(code, person["ключевые_источники"].split("|"))
+            self.assertIn(story["sources"][key], load("sources")[code]["t"])
+
     def test_petitions_are_distinct_from_the_rada_memorandum(self):
         # The parliamentary group and both committees acted in their own names.
         for key, year, status in (
