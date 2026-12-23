@@ -67,6 +67,7 @@ function stories() {
       <a class="textlink" href="#hymans">${t('Перамовы Хіманса', 'Переговоры Хименса')} · 1921 →</a><br>
       <a class="textlink" href="#geneva-1923">${t('З Гаагі ў Жэневу', 'Из Гааги в Женеву')} · 1923 →</a><br>
       <a class="textlink" href="#zacharka-1928">${t('Ліст у Лугана', 'Письмо в Лугано')} · 1928 →</a><br>
+      <a class="textlink" href="#hadleuski-1926">${t('Справа ксяндза Гадлеўскага', 'Дело ксендза Годлевского')} · 1926 →</a><br>
       <a class="textlink" href="#memorial-1929">${t('Віленскі мемарыял', 'Виленский меморандум')} · 1929 →</a><br>
       <a class="textlink" href="#prague-1931">${t('Дзве петыцыі з Прагі', 'Две петиции из Праги')} · 1931–1932 →</a><br>
       <a class="textlink" href="#zacharka-1932">${t('Мемарандум Захаркі', 'Меморандум Захарки')} · 1932 →</a><br>
