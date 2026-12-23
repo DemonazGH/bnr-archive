@@ -31,6 +31,7 @@ try {
   await add('prague-1931', await read('prague'))
   await add('geneva-1920', ['R586/11/9659/9659 R586/11/9682/9659 20/4/474', await read('geneva-1920')])
   await add('prometheus-1936', ['R3630/1/5028/2692/Jacket1 Прамэтэй Prométhée Prometeusz P052', await read('prometheus')])
+  await add('memorial-1929', await read('memorial'))
   await add('vilna-1934', ['R3637/1/10502/10502/Jacket1 XXVI', await read('vilna')])
   await add('zacharka-1932', ['Мемарандум Захаркі Меморандум Захарки 1932 R1876/1A/39922/39922', await read('zacharka-passages')])
   for (const person of persons) await add('p-' + person.id, person)
