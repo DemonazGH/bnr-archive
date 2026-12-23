@@ -1,6 +1,7 @@
 import { records } from '../data/league.json'
 import { esc, name, personById, eventById, eventTitle, lang, t } from './archive'
 import './league.css'
+import { scanRefs, unScans } from './un-scans'
 
 type Item = (typeof records)[number]
 type Labels = Record<string, string>
@@ -100,6 +101,7 @@ function detail(d: Item) {
  ${d.quote && d.translation ? `<blockquote><p>«${esc(d.quote)}»</p><footer>${t('Пераклад', 'Перевод')} · ${show(d.translation)}</footer></blockquote>` : ''}
  <h3>${t('Што пацвярджаюць крыніцы', 'Что подтверждают источники')}</h3>
  <p>${show(d.evidence)}</p>
+ ${unScans(...scanRefs(d.refs))}
  <div class="ln-refs">${d.refs.map((ref) => `<a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">${esc(ref.label)} ↗</a>`).join('')}</div>
  <div class="ln-links"><a href="#documents?id=${d.id}">${t('Запіс у агульным каталогу', 'Запись в общем каталоге')} →</a></div>
  ${people.length ? `<div class="ln-links"><strong>${t('Асобы', 'Люди')}</strong> ${people.join(' · ')}</div>` : ''}
@@ -111,7 +113,7 @@ function detail(d: Item) {
 
 function entry(d: Item, active: string, withRoute = false) {
   return `<button type="button" class="ln-entry" data-id="${d.id}" ${active === d.id ? 'aria-current="true"' : ''}>
- <small>${show(d.date)}</small><span>${show(d.title)}</span>
+ <small>${show(d.date)}${scanRefs(d.refs).length ? ' · Сканы' : ''}</small><span>${show(d.title)}</span>
  ${withRoute ? `<small>${show(d.actor)} → ${show(d.to)}</small>` : ''}</button>`
 }
 function timeline(rows: Item[], active: string) {
