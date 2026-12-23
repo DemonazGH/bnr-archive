@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="490" height="330" viewBox="0 0 490 330" fill="none">
+  <defs>
+    <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 2.5H5" stroke="#afa48f" stroke-width=".72"/>
+    </pattern>
+    <pattern id="tile" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 4L4 0M3 5L5 3" stroke="#53483e" stroke-width=".82"/>
+    </pattern>
+    <pattern id="brick" width="12" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 0H12M0 3H12M2 0V3M8 3V6" stroke="#f8f2e7" stroke-width=".6" opacity=".8"/>
+    </pattern>
+    <g id="house" stroke="#38322c" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M0 33V14L12 1H43L54 14V33Z" fill="#faf8f3"/>
+      <path d="M12 1L24 14H54L43 1Z" fill="url(#tile)"/>
+      <path d="M24 14V33M12 9V14M6 20V27M13 20V27M19 20V27M31 19V25M38 19V25M45 19V25" stroke-width="2.3"/>
+    </g>
+    <g id="tree" stroke="#38322c" stroke-linecap="round">
+      <path d="M9 34V15M9 25L14 17M9 21L5 15" stroke-width="2"/>
+      <path d="M9 1Q18 7 17 19Q17 28 9 28Q0 28 1 17Q1 8 9 1Z" fill="url(#tile)" stroke-width="1.3"/>
+    </g>
+  </defs>
+  <path d="M8 31V10H29M461 10H482V31M8 289V310H29M461 310H482V289" stroke="#a39884"/>
+  <circle cx="251" cy="151" r="127" fill="url(#screen)"/>
+  <circle cx="251" cy="151" r="132" stroke="#d4cbbd"/>
+  <circle cx="251" cy="151" r="62" fill="#a8333c"/>
+  <g stroke="#faf8f3" stroke-width="1.5">
+    <path d="M176 145H237M196 151H254M242 159H330M274 165H335M179 179H246M236 188H323M202 195H320M215 201H290"/>
+  </g>
+  <path d="M15 235Q68 194 155 206T303 191Q373 148 429 163L478 210V263H15Z" fill="#e1d9cb"/>
+  <path d="M184 245Q289 214 330 184Q397 141 432 168Q462 189 478 191V260H200Z" fill="url(#tile)"/>
+  <g stroke="#3d352c" stroke-width="1.7" stroke-linejoin="round">
+    <!-- The Kaunas town hall and the octagonal tower of the upper castle. -->
+    <path fill="#faf8f3" d="M53 248V204L68 177H124L149 206V248Z"/>
+    <path fill="url(#tile)" d="M68 177H124L149 206H87Z"/>
+    <path d="M89 220V233M100 220V233M111 220V233M122 220V233M133 220V233" stroke-width="4"/>
+    <path fill="#faf8f3" d="M61 235V165L65 158V129L69 122V101H82V122L86 129V158L90 165V235Z"/>
+    <path fill="#373029" d="M67 103Q76 94 70 84Q66 76 74 68L76 49L78 68Q86 76 82 84Q76 94 84 103Z"/>
+    <path d="M76 58V33M71 39H81M66 103H86M65 122H86M61 131H90M62 158H89M58 166H93M58 192H93M58 198H93"/>
+    <circle cx="75.5" cy="179" r="7"/>
+    <path d="M76 174V179L80 181M75 110V117M71 139V151M80 139V151M71 205V220M80 205V220" stroke-width="3"/>
+    <path fill="#9d3039" d="M354 157V102L371 96H408L425 103V157L406 165H373Z"/>
+    <path fill="url(#brick)" d="M354 157V102L371 96H408L425 103V157L406 165H373Z" stroke="none"/>
+    <path fill="#422e27" opacity=".62" d="M408 107L425 103V157L408 165Z"/>
+    <path d="M353 104L373 109H408L426 104M373 109V165M408 109V165M354 128L373 133H408L425 128M354 143L373 148H408L425 143"/>
+    <path d="M364 111V119M384 117V126M397 117V126M415 112V121M365 133V139M385 138V144M397 138V144" stroke-width="3.3"/>
+    <path d="M388 96V57"/>
+    <path fill="#92323a" d="M389 58C400 51 410 70 427 63V79C413 86 401 68 389 75Z" stroke="none"/>
+    <path fill="#faf8f3" d="M277 250V189H287V215H305V188H315V250Z"/>
+    <path d="M275 189L282 160L290 189ZM303 188L310 159L317 188Z" fill="url(#tile)"/>
+    <path d="M282 169V149M278 154H286M310 168V148M306 153H314M282 197V205M310 197V205"/>
+  </g>
+  <use href="#tree" x="30" y="215"/><use href="#house" x="6" y="232"/>
+  <use href="#house" x="99" y="222"/><use href="#house" x="142" y="232"/>
+  <use href="#tree" x="123" y="234"/><use href="#tree" x="166" y="207"/>
+  <use href="#house" x="195" y="235"/><use href="#house" x="262" y="227"/>
+  <use href="#house" x="306" y="219"/><use href="#house" x="352" y="206"/>
+  <use href="#house" x="393" y="208"/><use href="#house" x="425" y="222"/>
+  <use href="#tree" x="454" y="205"/><use href="#tree" x="324" y="226"/>
+  <g stroke="#39322b" stroke-width="2">
+    <path fill="#faf8f3" d="M17 250L480 240V271H460Q428 231 393 271H377Q346 233 311 271H295Q260 235 226 271H210Q176 235 141 271H125Q89 237 57 271H17Z"/>
+    <path d="M16 246L480 236M17 255L480 245"/>
+    <path d="M25 271H458M41 278H176M189 278H388M399 278H450M70 285H114M148 285H290M321 285H399M201 292H277" stroke-width="1.1"/>
+  </g>
+  <path d="M108 132Q206 -34 354 81" stroke="#faf8f3" stroke-width="5"/>
+  <path d="M108 132Q206 -34 354 81" stroke="#992633" stroke-dasharray="5 5" stroke-width="2.25"/>
+  <g fill="#faf8f3" stroke="#992633" stroke-width="3"><circle cx="108" cy="132" r="5"/><circle cx="354" cy="81" r="5"/></g>
+  <path d="M226 33L241 40L227 46Z" fill="#992633"/>
+</svg>
