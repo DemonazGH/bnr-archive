@@ -379,6 +379,7 @@ export function profile(p: Person) {
  ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1928">${t('Ліст у Лугана', 'Письмо в Лугано')} · 1928 →</a>` : ''}
  ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1932">${t('Мемарандум у Лігу Нацый', 'Меморандум в Лигу Наций')} · 1932 →</a>` : ''}
  ${p.id === 'P052' ? `<a class="textlink" href="#prometheus-1936">${t('Выступ на кангрэсе «Праметэя»', 'Выступление на конгрессе «Прометея»')} · 1936 →</a>` : ''}
+ ${p.id === 'P017' ? `<a class="textlink" href="#centre-lithuania?part=kaunas">${t('Беларускі цэнтр у Літве', 'Белорусский центр в Литве')} · 1933–1940 →</a>` : ''}
  ${correspondence.length ? `<a class="textlink" href="#league?person=${p.id}">${t('Ліга Нацый · згадкі ў дакументах', 'Лига Наций · упоминания в документах')} (${correspondence.length}) →</a>` : ''}
  ${places.length ? `<ol class="route">${places.map((s) => '<li>' + esc(s) + '</li>').join('')}</ol>` : ''}
  <div class="columns"><div class="prose">${details ? `<h2>${bio ? t('Біяграфія', 'Биография') : t('Кароткая картка', 'Краткая карточка')}</h2>${details}` : ''}

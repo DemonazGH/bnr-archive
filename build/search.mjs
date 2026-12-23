@@ -28,6 +28,12 @@ async function add(hash, body) {
   if (result.errors.length) throw Error(result.errors.join(', '))
 }
 try {
+  await add('centre-lithuania', [
+    'Беларускі цэнтр у Літве. Ад Каўнаса да Вільні. Склад праўлення, выбары і рэгістрацыя сяброў.',
+    'Белорусский центр в Литве. От Каунаса до Вильны. Состав правления, выборы и регистрация членов.',
+    'Centr Biełaruskaha Ruchu ŭ Litvie Gudų veikimo centras Lietuvoje 1933 1938 1939 1940 LCVA 401/2/385 1367/1/1989 1091/1/1 1091/1/6',
+    'Дуж-Душэўскі Барысовіч Сіротка Станкевіч Клімовіч Шутовіч Матач Дуж-Душевский Борисович Сиротка Станкевич Климович Шутович Матач',
+  ])
   await add('prague-1931', await read('prague'))
   await add('geneva-1920', ['R586/11/9659/9659 R586/11/9682/9659 20/4/474', await read('geneva-1920')])
   await add('prometheus-1936', ['R3630/1/5028/2692/Jacket1 Прамэтэй Prométhée Prometeusz P052', await read('prometheus')])

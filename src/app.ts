@@ -31,7 +31,7 @@ function routeHeader(key: string) {
       ? 'persons'
       : key.startsWith('source-')
         ? 'sources'
-        : /^(r-|issue-|hymans|passport$|charters|lesson|geneva-1923$|geneva-1920$|prague-1931$|hadleuski-1926$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
+        : /^(r-|issue-|hymans|passport$|charters|lesson|centre-lithuania$|geneva-1923$|geneva-1920$|prague-1931$|hadleuski-1926$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
           ? 'stories'
           : key === 'passport-issuance'
             ? 'passports'
@@ -87,6 +87,10 @@ async function route(keep = false) {
       const { renderLeague } = await import('./league')
       if (seq !== revision) return
       cleanup = renderLeague(view, params)
+    } else if (key === 'centre-lithuania') {
+      const { renderCentre } = await import('./centre')
+      if (seq !== revision) return
+      cleanup = renderCentre(view, params)
     } else if (key === 'prometheus-1936') {
       const { prometheus } = await import('./prometheus')
       if (seq !== revision) return
@@ -166,6 +170,7 @@ async function route(keep = false) {
   const record =
     key === 'passport' && params.get('document') === 'libin' ? get('#libin')
     : key === 'zacharka-1932' && params.get('part') === 'form-a' ? get('#z-form-a')
+    : key === 'centre-lithuania' && !keep && params.has('part') ? document.getElementById('centre-' + params.get('part'))
     : key === 'prometheus-1936' && !keep && params.has('part') ? document.getElementById('prom-' + params.get('part'))
     : key === 'hadleuski-1926' && !keep && params.has('part') ? document.getElementById('hd-' + params.get('part'))
     : key === 'memorial-1929' && !keep && params.has('part') ? document.getElementById('mem-' + params.get('part'))
