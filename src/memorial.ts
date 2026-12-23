@@ -42,6 +42,7 @@ function petition() {
       </figure>
       <p>${show(data.context)}</p>
       <p>${show(data.request)}</p>
+      <p><a href="#hadleuski-1926">${t('Старонка 6. Чаму ў мемарыяле згадалі ксяндза Гадлеўскага?', 'Страница 6. Почему в меморандуме упомянули ксендза Годлевского?')} →</a></p>
       ${source('R2169/4/14354', t('Тэкст па-французску · кадры 74–86', 'Текст по-французски · кадры 74–86'))}
     </div>
     <aside class="mem-names">
@@ -100,7 +101,11 @@ export function renderMemorial(view: HTMLElement) {
     <footer><a class="back" href="#memorial-1929">↑ ${t('Да пачатку', 'К началу')}</a>
     <a class="textlink" href="#league?id=deputies-review">${t('Выснова Камітэта трох', 'Вывод Комитета трёх')} →</a></footer>
   </article>`
+  return bindMemorialPages(view)
+}
 
+// Share the eight-page edition and its credit with stories that quote it.
+export function bindMemorialPages(view: HTMLElement) {
   const open = (event: MouseEvent) => {
     if (event.defaultPrevented || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-leaf]')

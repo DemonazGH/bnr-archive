@@ -31,7 +31,7 @@ function routeHeader(key: string) {
       ? 'persons'
       : key.startsWith('source-')
         ? 'sources'
-        : /^(r-|issue-|hymans|passport$|charters|lesson|geneva-1923$|geneva-1920$|prague-1931$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
+        : /^(r-|issue-|hymans|passport$|charters|lesson|geneva-1923$|geneva-1920$|prague-1931$|hadleuski-1926$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
           ? 'stories'
           : key === 'passport-issuance'
             ? 'passports'
@@ -91,6 +91,10 @@ async function route(keep = false) {
       const { prometheus } = await import('./prometheus')
       if (seq !== revision) return
       view.innerHTML = prometheus()
+    } else if (key === 'hadleuski-1926') {
+      const { renderHadleuski } = await import('./hadleuski')
+      if (seq !== revision) return
+      cleanup = renderHadleuski(view)
     } else if (key === 'memorial-1929') {
       const { renderMemorial } = await import('./memorial')
       if (seq !== revision) return
@@ -163,6 +167,7 @@ async function route(keep = false) {
     key === 'passport' && params.get('document') === 'libin' ? get('#libin')
     : key === 'zacharka-1932' && params.get('part') === 'form-a' ? get('#z-form-a')
     : key === 'prometheus-1936' && !keep && params.has('part') ? document.getElementById('prom-' + params.get('part'))
+    : key === 'hadleuski-1926' && !keep && params.has('part') ? document.getElementById('hd-' + params.get('part'))
     : key === 'memorial-1929' && !keep && params.has('part') ? document.getElementById('mem-' + params.get('part'))
     : key === 'vilna-1934' && params.has('part') ? document.getElementById('vilna-' + params.get('part'))
     : key === 'prague-1931' && params.has('part') ? document.getElementById('prague-' + params.get('part'))
