@@ -14,6 +14,8 @@ Astro and TypeScript turn linked JSON records into a static site with full-text 
 
 - [Станіслава Кісель-Ластоўская](https://demonazgh.github.io/bnr-archive/#p-P064) згадваецца ў пратаколах 1920 года як сяброўка Рады БНР. Ліст канцылярыі ад 1923-10-30 сведчыць пра [яе асобны дыпламатычны пашпарт](https://demonazgh.github.io/bnr-archive/#passports?id=lastouskaja). Нумар пашпарта ў лісце не пазначаны.
 
+- [Пашпарт Язэпа Мамонькі № 102](https://demonazgh.github.io/bnr-archive/#passports?id=mamonka) згадваецца ў рапарце Кастуся Езавітава ад 1920-07-13. У ім пазначаны нумар, але тып пашпарта застаецца невядомым.
+
 - [Пашпарт Ганны Галавінскай № 508](https://demonazgh.github.io/bnr-archive/#passports?id=halavinskaja) адкрывае раздзел «Тып пашпарта не ўстаноўлены». У консульскай кнізе пазначаны нумар пашпарта і дата падаўжэння. Дакладная дата выдачы невядомая.
 
 - [Як выдавалі пашпарты БНР](https://demonazgh.github.io/bnr-archive/#passport-issuance) аб’ядноўвае дзевяць дакументаў за 1919–1922 гады. [Часовы тарыф](https://demonazgh.github.io/bnr-archive/#passport-issuance?id=fees) і [справаздача з Канстанцінопаля](https://demonazgh.github.io/bnr-archive/#passport-issuance?id=receipts) паказваюць, як адрозніваліся ўстаноўленыя і фактычныя зборы.

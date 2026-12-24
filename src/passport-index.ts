@@ -80,6 +80,14 @@ export const passportIndex: Passport[] = [
     links: ['S151'],
   },
   {
+    id: 'mamonka',
+    holder: ['Язэп Мамонька', 'Иосиф Мамонько'],
+    number: '102',
+    keywords:
+      'Язэп Мамонько Язеп Мамонка Язэпа Мамонькі Иосиф Мамонька Осип Мамонько Мамоньки Jazep Mamońka Józef Mamońko Mamonka Mamonko 1920 Езавітаў Езовитов LCVA 582/2/54',
+    links: ['P055', 'S166'],
+  },
+  {
     id: 'achramovic',
     holder: ['Васіль Ахрамовіч', 'Василий Ахрамович'],
     number: '126',

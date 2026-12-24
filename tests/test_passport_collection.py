@@ -160,6 +160,20 @@ class PassportCollectionTest(unittest.TestCase):
         for key in ("bio", "bioB"):
             self.assertIn("Рады БНР", owner[key]["b"])
 
+    def test_mamonka_report_distinguishes_the_two_passports(self):
+        record = self.by_id["mamonka"]
+        self.assertEqual((record["person"], record["number"]), ("P055", "102"))
+        self.assertEqual(record["kind"], "unknown")
+        self.assertIsNone(record["issued"])
+        self.assertFalse(record["places"] or record["pages"])
+        self.assertIn(record["source"], load("sources")["S166"]["t"])
+        for lang in (0, 1):
+            self.assertIn("1920-06-08", record["date"][lang])
+            self.assertIn("№ 102", record["summary"][lang])
+            self.assertIn("№ 212", record["notice"][lang])
+            self.assertIn("00373", record["holding"][lang])
+            self.assertIn("00374", record["holding"][lang])
+
     def test_halavinskaja_passport_508_from_the_consular_register(self):
         record = self.by_id["halavinskaja"]
         self.assertEqual(record["kind"], "unknown")
