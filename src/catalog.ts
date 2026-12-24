@@ -1,3 +1,4 @@
+import { printPortrait, rigaLink } from './na-chuzhyne'
 import {
   t,
   lang,
@@ -249,7 +250,7 @@ export function renderPeople(root: HTMLElement, p: URLSearchParams) {
   collection(
     root,
     'persons',
-    navTitle(t('Асобы', 'Люди'), t('Біяграфічны паказальнік', 'Биографический указатель')),
+    navTitle(t('Асобы', 'Люди'), t('Біяграфічны паказальнік', 'Биографический указатель')) + rigaLink(),
     sbox(t('Прозвішча, пасада, горад', 'Фамилия, должность, город'), p) +
       filter(
         'role',
@@ -375,6 +376,8 @@ export function profile(p: Person) {
  ${navTitle(name(p), p.id + ' · ' + years(p))}
  <p class="lede">${esc(name(p, lang === 'be' ? 'ru' : 'be'))} · ${badge(p.достоверность)}</p>
  ${panel ? `<div class="actions"><b>${t('Сувязі', 'Связи')}</b> ${panel}</div>` : ''}
+ ${printPortrait(p)}
+ ${rigaLink(p.id)}
  ${passportLinks(p.id)}
  ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1928">${t('Ліст у Лугана', 'Письмо в Лугано')} · 1928 →</a>` : ''}
  ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1932">${t('Мемарандум у Лігу Нацый', 'Меморандум в Лигу Наций')} · 1932 →</a>` : ''}

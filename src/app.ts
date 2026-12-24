@@ -27,7 +27,7 @@ function translate(next: Language) {
 function routeHeader(key: string) {
   const grouping = key.startsWith('event-')
     ? 'timeline'
-    : key.startsWith('p-')
+    : key.startsWith('p-') || key === 'riga-photo'
       ? 'persons'
       : key.startsWith('source-')
         ? 'sources'
@@ -70,7 +70,11 @@ async function route(keep = false) {
   if (!isHome) {
     const event = eventById.get(key.slice(6)),
       p = personById.get(key.slice(2))
-    if (key === 'atlas') {
+    if (key === 'riga-photo') {
+      const { renderRiga } = await import('./na-chuzhyne')
+      if (seq !== revision) return
+      renderRiga(view, params)
+    } else if (key === 'atlas') {
       const { renderAtlas } = await import('./atlas')
       if (seq !== revision) return
       cleanup = renderAtlas(view, lang, params)
