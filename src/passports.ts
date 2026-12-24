@@ -1,5 +1,5 @@
 import { esc, t, lang, name, personById } from './archive'
-import { passportIndex } from './passport-index'
+import { numberLabel, passportIndex } from './passport-index'
 import { mountPassportCatalogue } from './passport-catalogue'
 import { renderPassportMap } from './passport-map'
 import { external, local, mountGallery, type Page } from './passport-gallery'
@@ -36,6 +36,7 @@ function linksFor(record: RecordData) {
 export function renderPassports(root: HTMLElement, params: URLSearchParams) {
   const records = collection.records
   const record = records.find((r) => r.id === params.get('id')) || records[0]
+  const number = numberLabel(record)
   const pages = pagesFor(record)
   const citation = external(
     lang === 'ru' && record.altSource ? record.altSource : record.source,
@@ -62,7 +63,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
   root.innerHTML = `<section class="pc">
     <div class="pc-heading">
       <div>
-        <div class="eyebrow"><span class="rule"></span>${t('Лічбавая калекцыя', 'Цифровая коллекция')} · ${records.length} ${t('дакументаў', 'документов')}</div>
+        <div class="eyebrow"><span class="rule"></span>${t('Лічбавая калекцыя', 'Цифровая коллекция')} · ${t('Дакументы', 'Документы')} · ${records.length}</div>
         <h1>${t('Пашпарты БНР', 'Паспорта БНР')}</h1>
       </div>
       <div class="pc-guides">
@@ -73,7 +74,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
     <details class="pc-catalogue" ${params.has('id') ? '' : 'open'}></details>
     <article class="pc-record ${pages.length ? '' : 'pc-text'}">
       <div class="pc-details">
-        <div class="pc-type">${record.number ? `<b>№ ${esc(record.number)}</b>` : ''} ${type}</div>
+        <div class="pc-type">${number ? `<b>${esc(number)}</b>` : ''} ${type}</div>
         <h2>${local(record.name)}</h2>
         <div class="pc-meta">${local(record.date)} · ${local(record.office)}</div>
         <p>${local(record.summary)}${libin ? ` ${t('Кадры з відэа', 'Кадры из видео')} ${extra} ${t('апублікавала', 'опубликовала')} ${citation}.` : ''}</p>

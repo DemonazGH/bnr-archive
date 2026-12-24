@@ -14,6 +14,8 @@ Astro and TypeScript turn linked JSON records into a static site with full-text 
 
 - [Станіслава Кісель-Ластоўская](https://demonazgh.github.io/bnr-archive/#p-P064) згадваецца ў пратаколах 1920 года як сяброўка Рады БНР. Ліст канцылярыі ад 1923-10-30 сведчыць пра [яе асобны дыпламатычны пашпарт](https://demonazgh.github.io/bnr-archive/#passports?id=lastouskaja). Нумар пашпарта ў лісце не пазначаны.
 
+- [Аляксандр Вальковіч](https://demonazgh.github.io/bnr-archive/#passports?id=valkovich) і [Аляксандра Вальковіч](https://demonazgh.github.io/bnr-archive/#passports?id=valkovich-aleksandra) атрымалі пашпарты ў Коўне 1923-01-13. № 725 і 726 — нумары запісаў у консульскай кнізе і верагодныя нумары пашпартоў.
+
 - [Пашпарт Язэпа Мамонькі № 102](https://demonazgh.github.io/bnr-archive/#passports?id=mamonka) згадваецца ў рапарце Кастуся Езавітава ад 1920-07-13. У ім пазначаны нумар, але тып пашпарта застаецца невядомым.
 
 - [Пашпарт Ганны Галавінскай № 508](https://demonazgh.github.io/bnr-archive/#passports?id=halavinskaja) адкрывае раздзел «Тып пашпарта не ўстаноўлены». У консульскай кнізе пазначаны нумар пашпарта і дата падаўжэння. Дакладная дата выдачы невядомая.

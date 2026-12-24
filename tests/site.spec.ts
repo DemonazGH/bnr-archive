@@ -779,7 +779,7 @@ test('Passport catalogue groups by kind and city, then orders by issue date', as
   const diplomatic = catalogue.locator('[data-kind="diplomatic"]')
   await expect(civil.locator('a')).toHaveCount(7)
   await expect(diplomatic.locator('a')).toHaveCount(10)
-  await expect(catalogue.locator('[data-kind="unknown"] a')).toHaveCount(2)
+  await expect(catalogue.locator('[data-kind="unknown"] a')).toHaveCount(4)
   await expect(diplomatic.locator('h3').last()).toContainText('не ўдакладненае')
   const berlin = civil.locator('.pc-city').filter({ hasText: 'Берлін' })
   await expect(berlin.locator('time')).toHaveText(['1920', '1920-11-04', '1923-03-15', '1923-06-22'])
@@ -907,6 +907,34 @@ test('Passport 102 links the report and the holder without assigning an issue da
   }
 })
 
+test('Valkovich spouses keep the uncertainty label in search, both catalogues and family links', async ({ page }) => {
+  const catalogue = page.locator('.pc-catalogue')
+  for (const [language, label, surname] of [['be', 'Верагодны № ', 'Валковіч'], ['ru', 'Вероятный № ', 'Валкович']]) {
+    for (const [id, spouse, number] of [['valkovich', 'valkovich-aleksandra', '725'], ['valkovich-aleksandra', 'valkovich', '726']]) {
+      await page.goto('#passports')
+      await page.locator(`[data-lang="${language}"]`).click()
+      const search = catalogue.getByRole('searchbox')
+      await search.fill(surname)
+      await expect(catalogue.locator('nav a')).toHaveCount(2)
+      await search.fill('№ ' + number)
+      const result = catalogue.locator('[data-kind="unknown"] a')
+      await expect(result).toHaveAttribute('href', '#passports?id=' + id)
+      await expect(result).toContainText(label + number)
+      await expect(result.locator('time')).toHaveText('1923-01-13')
+      await result.click()
+      await expect(page.locator('.pc-type b')).toHaveText(label + number)
+      await expect(catalogue.locator('summary')).toContainText(label + number)
+      const links = page.locator('.pc-provenance')
+      await expect(links.locator('a[href="#p-P057"]')).toHaveCount(id === 'valkovich' ? 1 : 0)
+      await expect(links.locator('a[href="#source-S167"]')).toBeVisible()
+      await expect(links.locator(`a[href="#passports?id=${spouse}"]`)).toBeVisible()
+      await checkLayout(page)
+      await links.locator(`a[href="#documents?id=passport-${id}"]`).click()
+      await expect(page.locator('.dc-detail h1')).toContainText(label + number)
+    }
+  }
+})
+
 test('Passport 508 remains unclassified in both languages and links to the register', async ({ page }) => {
   const route = '#passports?id=halavinskaja'
   const register = 'https://eais.archyvai.lt/repo-ext/view/313460547'
@@ -956,7 +984,7 @@ test('Passport issue map excludes visa and extension locations', async ({ page }
   await kaunas.click()
   await expect(kaunas).toHaveAttribute('aria-pressed', 'true')
   await expect(catalogue.locator('#pc-city')).toHaveValue('Коўна')
-  await expect(catalogue.locator('nav a')).toHaveCount(2)
+  await expect(catalogue.locator('nav a')).toHaveCount(4)
   await expect(catalogue.locator('nav')).not.toContainText('Клара')
   await checkLayout(page)
   await catalogue.locator('#pc-city').selectOption({ label: 'Вільня' })
@@ -969,7 +997,7 @@ test('Passport issue map excludes visa and extension locations', async ({ page }
   await catalogue.getByRole('searchbox').fill('Лібіна')
   await expect(catalogue.getByRole('status')).toContainText('Нічога')
   await catalogue.locator('[data-reset]').click()
-  await expect(catalogue.locator('nav a')).toHaveCount(19)
+  await expect(catalogue.locator('nav a')).toHaveCount(21)
   await expect(catalogue.getByRole('searchbox')).toBeFocused()
   await catalogue.locator('a[href="#passports?id=duseuski-474"]').click()
   await page.locator('.pc-provenance a[href="#passports?id=duseuski-19"]').click()

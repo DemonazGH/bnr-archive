@@ -1,6 +1,6 @@
 import { esc, lang, normalize, t } from './archive'
 import { local } from './passport-gallery'
-import { passportIndex } from './passport-index'
+import { numberLabel, passportIndex } from './passport-index'
 import { mountIssueMap } from './passport-map'
 import collection from '../data/passport-collection.json'
 
@@ -18,8 +18,9 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
     const issue = record.places.find((p) => p.role === 'issue')
     const city = issue ? t(issue.label[0], issue.label[1]) : unknown
     const index = passportIndex.find((p) => p.id === record.id)
-    const terms = normalize([...record.name, record.number, ...record.office, ...kinds[record.kind], index?.keywords].join(' '))
-    return { record, city, issue, terms }
+    const number = record.number || record.probableNumber || ''
+    const terms = normalize([...record.name, number, ...record.office, ...kinds[record.kind], index?.keywords].join(' '))
+    return { record, city, issue, terms, number }
   })
   // Keep the archival year separate from the date of issue (e.g. a signature or extension).
   const cities = [...new Set(rows.map((row) => row.city))]
@@ -34,7 +35,7 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
   const current = rows.find((row) => row.record === active)!
   root.innerHTML = `<summary>
     <span>${choose}</span>
-    <span class="pc-trail">${title(active.kind)} · ${esc(current.city)} · ${local(active.short)}${active.number ? ' № ' + esc(active.number) : ''}</span>
+    <span class="pc-trail">${title(active.kind)} · ${esc(current.city)} · ${local(active.short)}${numberLabel(active) ? ' · ' + esc(numberLabel(active)) : ''}</span>
   </summary>
   <search class="pc-filters" aria-label="${choose}">
     <div><label for="pc-name">${t('Імя ці нумар пашпарта', 'Имя или номер паспорта')}</label>
@@ -66,16 +67,16 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
   function link(r: RecordData) {
     const date = r.issued?.length === 4 ? local(r.year) : local(r.date)
     return `<li><a href="#passports?id=${r.id}" ${r === active ? 'aria-current="page"' : ''}>
-      <span>${local(r.name)}${r.number ? ` <small>№ ${esc(r.number)}</small>` : ''}</span>
+      <span>${local(r.name)}${numberLabel(r) ? ` <small>${esc(numberLabel(r))}</small>` : ''}</span>
       ${r.issued ? `<time datetime="${r.issued}">${date}</time>` : `<small class="pc-undated">${date}</small>`}
     </a></li>`
   }
   function filter() {
     const terms = normalize(input.value).replace(/№\s*/g, '№').split(/\s+/)
     const matchesTerm = (row: typeof rows[number], part: string) => {
-      if (part === '№') return Boolean(row.record.number)
-      if (part.startsWith('№')) return row.record.number === part.slice(1)
-      if (/^[\d/]+$/.test(part) && !/^19\d{2}$/.test(part)) return row.record.number.includes(part)
+      if (part === '№') return Boolean(row.number)
+      if (part.startsWith('№')) return row.number === part.slice(1)
+      if (/^[\d/]+$/.test(part) && !/^19\d{2}$/.test(part)) return row.number.includes(part)
       return row.terms.includes(part)
     }
     const matches = rows.filter((row) =>
