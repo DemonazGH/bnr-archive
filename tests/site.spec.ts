@@ -17,6 +17,8 @@ const routes = [
   '#wanted?id=memorial-1932',
   '#passport',
   '#passports?id=klara&page=5',
+  '#p-P028',
+  '#event-E032',
   '#p-P030',
   '#p-P061',
   '#event-E056',
@@ -120,6 +122,18 @@ async function checkContent(view: Locator, route: string) {
     case '#passports?id=klara&page=5':
       await expect(view.locator('.pc-record h2')).toContainText('Клара')
       await expect(view.locator('.pc-transcript').first()).toContainText('Kovno, le 22 janvier 1923')
+      break
+    case '#p-P028':
+      await expect(view.locator('h1')).toHaveText(/^(Барыс Шымковіч|Борис Шимкович)$/)
+      for (const date of ['1919-08-11', '1919-08-17', '1919-08-20'])
+        await expect(view.locator('.prose')).toContainText(date)
+      await expect(view.locator('.prose')).toContainText(/1 875 (пашпартоў і пасведчанняў|паспортов и удостоверений)/)
+      await expect(link('#event-E032')).toBeVisible()
+      break
+    case '#event-E032':
+      await expect(view.locator('h1')).toHaveText('1919-08-11')
+      for (const ref of ['#p-P028', '#p-P054', '#source-S154', '#source-S155'])
+        await expect(link(ref).first()).toBeVisible()
       break
     case '#p-P030':
       await expect(link('#passports?id=janka')).toContainText('Янка')
