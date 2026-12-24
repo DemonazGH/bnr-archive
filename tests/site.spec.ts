@@ -52,7 +52,7 @@ async function checkContent(view: Locator, route: string) {
       await expect(view.locator('svg .bm-pin[aria-current="location"]')).toBeVisible()
       break
     case '#persons':
-      await expect(view.locator('.profile')).toHaveCount(64)
+      await expect(view.locator('.profile')).toHaveCount(68)
       break
     case '#event-E078':
       await expect(view.locator('[data-relationship] a[href="#event-E041"]')).toBeVisible()

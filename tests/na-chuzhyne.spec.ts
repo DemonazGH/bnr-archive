@@ -66,3 +66,35 @@ test('Riga · both rows, selected position, keyboard, uncertainty and language',
   await page.locator('.nc-link').click()
   await expect(detail).toContainText('Возможно')
 })
+
+test('Riga · four biographies link back to the same seat in both languages', async ({ page }) => {
+  const sitters = [
+    ['a2', 'P066', 'Антон Сцяпура', 'Антон Сцепура', 'S160'],
+    ['a4', 'P065', 'Якуб Данілюк', 'Якуб Данилюк', 'S159'],
+    ['b5', 'P067', 'Рыгор Казячы', 'Григорий Казячий', 'S161'],
+    ['b6', 'P068', 'Даніла Кадоўба', 'Данила Кадовба', 'S164'],
+  ]
+  await page.goto('./#riga-photo')
+  for (const lang of ['be', 'ru']) {
+    if (lang === 'ru') await page.locator('[data-lang=ru]').click()
+    for (const [seat, id, be, ru, ref] of sitters) {
+      const pin = page.locator(`.nc-pin[data-seat="${seat}"]`)
+      await pin.click()
+      const link = page.locator('.nc-detail a')
+      await expect(link).toHaveAttribute('href', '#p-' + id)
+      await expect(link).toContainText(lang === 'be' ? be : ru)
+      await link.click()
+      await expect(page.locator('.prose h2').first()).toHaveText(lang === 'be' ? 'Біяграфія' : 'Биография')
+      for (const code of ['S156', 'S157', ref]) {
+        await expect(page.locator(`.prose a[href="#source-${code}"]`).first()).toBeVisible()
+      }
+      const back = page.locator('.nc-link')
+      await expect(back).toHaveAttribute('href', '#riga-photo?seat=' + seat)
+      await expect(back).toContainText('№ ' + seat[1])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+      await back.click()
+      await expect(pin).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.locator('.nc-line[aria-pressed=true]')).toHaveAttribute('data-seat', seat)
+    }
+  }
+})
