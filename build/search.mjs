@@ -51,7 +51,7 @@ try {
     const hash = 'passports?id=' + record.id
     await add(hash, [
       record.name,
-      record.number,
+      record.number || record.probableNumber,
       record.summary,
       record.office,
       record.date,

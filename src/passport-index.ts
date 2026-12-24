@@ -1,4 +1,4 @@
-import { t } from './archive'
+import { lang, t, type Language } from './archive'
 
 // Keep the full descriptions, scans and geography in the collection's lazy chunk.
 // Each backlink identifies a specific record, including officials who signed a passport.
@@ -6,6 +6,7 @@ type Passport = {
   id: string
   holder: [string, string]
   number?: string
+  probableNumber?: string
   keywords: string
   links: string[]
 }
@@ -88,6 +89,22 @@ export const passportIndex: Passport[] = [
     links: ['P055', 'S166'],
   },
   {
+    id: 'valkovich',
+    holder: ['Аляксандр Вальковіч', 'Александр Валькович'],
+    probableNumber: '725',
+    keywords:
+      'Валкович Валковіч Вальковіча Аляксандра Вальковича Александр Иванович Aleksander Walkowicz Valkovich Коўна Ковно Kaunas Kovno Літва Литва 1923 1923-01-13 LCVA 582/2/35',
+    links: ['P057', 'S167'],
+  },
+  {
+    id: 'valkovich-aleksandra',
+    holder: ['Аляксандра Вальковіч', 'Александра Валькович'],
+    probableNumber: '726',
+    keywords:
+      'Валкович Валковіч Аляксандры Александры Aleksandra Walkowicz Alexandra Valkovich Коўна Ковно Kaunas Kovno Літва Литва 1923 1923-01-13 LCVA 582/2/35',
+    links: ['S167'],
+  },
+  {
     id: 'achramovic',
     holder: ['Васіль Ахрамовіч', 'Василий Ахрамович'],
     number: '126',
@@ -154,4 +171,11 @@ export const passportIndex: Passport[] = [
 ]
 
 export const passportRoute = (p: Passport) => 'passports?id=' + p.id
-export const passportTitle = (p: Passport) => t(...p.holder) + (p.number ? ' · № ' + p.number : '')
+// The register identifies the entry. Only a separate reference confirms the passport number.
+export function numberLabel(p: Pick<Passport, 'number' | 'probableNumber'>, language: Language = lang) {
+  if (p.number) return '№ ' + p.number
+  if (p.probableNumber) return (language === 'be' ? 'Верагодны № ' : 'Вероятный № ') + p.probableNumber
+  return ''
+}
+
+export const passportTitle = (p: Passport) => [t(...p.holder), numberLabel(p)].filter(Boolean).join(' · ')

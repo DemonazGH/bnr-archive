@@ -3,7 +3,7 @@ import league from '../data/league.json'
 import passports from '../data/passport-collection.json'
 import { esc, t, normalize, name, personById, eventById, eventTitle, excerpt } from './archive'
 import { type DocumentRef, referenceTerms } from './archive'
-import { passportIndex } from './passport-index'
+import { numberLabel, passportIndex } from './passport-index'
 import './documents.css'
 
 type Section = 'diplomacy' | 'league' | 'passports' | 'press'
@@ -64,14 +64,15 @@ const items: RecordItem[] = [
   })),
   ...passports.records.map((p) => {
     const index = passportIndex.find((i) => i.id === p.id)!
-    const number = index.number ? ' № ' + index.number : ''
+    const title = [p.name[0], numberLabel(p, 'be')].filter(Boolean).join(' ')
+    const titleRu = [p.name[1], numberLabel(p, 'ru')].filter(Boolean).join(' ')
     return {
       id: 'passport-' + p.id,
       section: 'passports' as const,
       format: 'passport',
       year: Number(p.year[0].match(/\d{4}/)?.[0]),
       date: p.date,
-      title: [p.name[0] + number, p.name[1] + number],
+      title: [title, titleRu],
       actor: p.office,
       to: p.name,
       summary: p.summary,

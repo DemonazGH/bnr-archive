@@ -174,6 +174,23 @@ class PassportCollectionTest(unittest.TestCase):
             self.assertIn("00373", record["holding"][lang])
             self.assertIn("00374", record["holding"][lang])
 
+    def test_valkovich_register_numbers_are_probable(self):
+        for key, spouse, number, person in (
+            ("valkovich", "valkovich-aleksandra", "725", "P057"),
+            ("valkovich-aleksandra", "valkovich", "726", None),
+        ):
+            record = self.by_id[key]
+            self.assertEqual((record["number"], record["probableNumber"]), ("", number))
+            self.assertEqual((record["relative"], record["person"]), (spouse, person))
+            self.assertEqual((record["kind"], record["issued"]), ("unknown", "1923-01-13"))
+            self.assertEqual(record["places"][0]["role"], "issue")
+            self.assertFalse(record["pages"])
+            self.assertIn(record["source"], load("sources")["S167"]["t"])
+            for lang in (0, 1):
+                self.assertIn("00092", record["holding"][lang])
+                self.assertIn("№ " + number, record["notice"][lang])
+                self.assertIn("12", record["moreName"][lang])
+
     def test_halavinskaja_passport_508_from_the_consular_register(self):
         record = self.by_id["halavinskaja"]
         self.assertEqual(record["kind"], "unknown")

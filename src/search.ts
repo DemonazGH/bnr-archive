@@ -184,7 +184,8 @@ function records() {
   add('passport-issuance', guide, story, 'Як выдавалі пашпарты БНР Как выдавали паспорта БНР консульства бланкі бланки тарыф тариф 1919 1920 1921 1922')
   for (const p of passportIndex) {
     const body = ['Пашпарт Пашпарты Паспорт Паспорта passport БНР', ...p.holder, p.keywords, ...p.links]
-    if (p.number) body.push('№' + p.number)
+    const number = p.number || p.probableNumber
+    if (number) body.push('№' + number)
     add(passportRoute(p), passportTitle(p), collection, body.join(' '))
   }
   add('passport', t('Пашпарт БНР', 'Паспорт БНР'), story, 'Пашпарт Паспорт')
