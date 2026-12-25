@@ -340,6 +340,11 @@ function passportLinks(ref: string) {
     )
     .join(' ')
 }
+const profileLinks: Record<string, Record<string, string>> = {
+  P069: { 'Л. Гендэліёвіча': 'P070', 'Л. Генделиовича': 'P070' },
+  P070: { 'Ісак Лур’е': 'P069', 'Исак Лурье': 'P069' },
+}
+
 export function profile(p: Person) {
   const bio = lang === 'be' && p.bioB ? p.bioB : p.bio,
     card = lang === 'be' && p.cardB ? p.cardB : p.card
@@ -358,7 +363,7 @@ export function profile(p: Person) {
   const group = related(p.id)
   const correspondence = league.records.filter((row) => row.people.some((id) => id === p.id))
   const details = bio
-    ? prose(bio.b)
+    ? prose(bio.b, profileLinks[p.id])
     : card
       ? card
           .slice(1)
@@ -382,7 +387,7 @@ export function profile(p: Person) {
    <a href="${base}photos/lurie/portrait.webp"><img width="600" height="868" src="${base}photos/lurie/portrait.webp" alt="${esc(name(p))}"></a>
    <figcaption>${t('Фота з асабістай анкеты. Фатограф і дата здымкі невядомыя.', 'Фото из личной анкеты. Фотограф и дата съёмки неизвестны.')}
      <div class="nc-credit"><a href="https://eais.archyvai.lt/repo-ext/view/313420306">LCVA 582/1/62 · ${t('арк.', 'л.')} 6 · 00007 ↗</a><br>EAIS · Viešoji sritis</div></figcaption></figure>` : ''}
- ${['P069', 'P006', 'P016'].includes(p.id) ? `<a class="textlink" href="#lurie">${t('Ісак Лур’е і беларускі лён', 'Исак Лурье и белорусский лён')} · 1920–1921 →</a>` : ''}
+ ${['P069', 'P070', 'P006', 'P016'].includes(p.id) ? `<a class="textlink" href="#lurie">${t('Ісак Лур’е і беларускі лён', 'Исак Лурье и белорусский лён')} · 1920–1921 →</a>` : ''}
  ${rigaLink(p.id)}
  ${passportLinks(p.id)}
  ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1928">${t('Ліст у Лугана', 'Письмо в Лугано')} · 1928 →</a>` : ''}
