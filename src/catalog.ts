@@ -1,6 +1,7 @@
 import { printPortrait, rigaLink } from './na-chuzhyne'
 import {
   t,
+  base,
   lang,
   name,
   field,
@@ -377,6 +378,11 @@ export function profile(p: Person) {
  <p class="lede">${esc(name(p, lang === 'be' ? 'ru' : 'be'))} · ${badge(p.достоверность)}</p>
  ${panel ? `<div class="actions"><b>${t('Сувязі', 'Связи')}</b> ${panel}</div>` : ''}
  ${printPortrait(p)}
+ ${p.id === 'P069' ? `<figure class="nc-portrait">
+   <a href="${base}photos/lurie/portrait.webp"><img width="600" height="868" src="${base}photos/lurie/portrait.webp" alt="${esc(name(p))}"></a>
+   <figcaption>${t('Фота з асабістай анкеты. Фатограф і дата здымкі невядомыя.', 'Фото из личной анкеты. Фотограф и дата съёмки неизвестны.')}
+     <div class="nc-credit"><a href="https://eais.archyvai.lt/repo-ext/view/313420306">LCVA 582/1/62 · ${t('арк.', 'л.')} 6 · 00007 ↗</a><br>EAIS · Viešoji sritis</div></figcaption></figure>` : ''}
+ ${['P069', 'P006', 'P016'].includes(p.id) ? `<a class="textlink" href="#lurie">${t('Ісак Лур’е і беларускі лён', 'Исак Лурье и белорусский лён')} · 1920–1921 →</a>` : ''}
  ${rigaLink(p.id)}
  ${passportLinks(p.id)}
  ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1928">${t('Ліст у Лугана', 'Письмо в Лугано')} · 1928 →</a>` : ''}

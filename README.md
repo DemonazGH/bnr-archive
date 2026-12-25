@@ -31,6 +31,7 @@ Astro and TypeScript turn linked JSON records into a static site with full-text 
 - [З Гаагі ў Жэневу](https://demonazgh.github.io/bnr-archive/#geneva-1923) паказвае ў сем крокаў шлях ліста старшыні Рады, абмеркаванне ў Сакратарыяце і адказ Крачэўскаму ў 1927 годзе. [Запісы з шыфрам R586](https://demonazgh.github.io/bnr-archive/#documents?q=R586) спасылаюцца на старонкі PDF ад першай вокладкі. [Агульны зварот 1924 года](https://demonazgh.github.io/bnr-archive/#league?id=committee-1924) захоўваецца ў R1619 разам з другім асобнікам мемарандума Ластоўскага. Крыніца — United Nations Archives at Geneva.
 
 - [Ян Станкевіч і «Праметэй»](https://demonazgh.github.io/bnr-archive/#prometheus-1936) супастаўляе паведамленні пра выступ беларускага мовазнаўцы ў Варшаве з рэзалюцыяй кангрэса, якую Ліга Нацый атрымала 2 кастрычніка 1936 года.
+- [Ісак Лур’е і беларускі лён](https://demonazgh.github.io/bnr-archive/#lurie) — ліст з Капенгагена, праект гандлёвага камітэта, схема сувязяў і заява з Коўна. [Біяграфія і партрэт](https://demonazgh.github.io/bnr-archive/#p-P069).
 - [Віленскі мемарыял](https://demonazgh.github.io/bnr-archive/#memorial-1929) змяшчае восем старонак беларускага выдання петыцыі ад 15 жніўня 1929 года і гісторыю канфіскацыі накладу. Крыніца здымкаў — [Biblioteka Narodowa, DŻS IK 2a, Polona](https://polona.pl/preview/e84b3f5d-5dc9-4ddd-9177-5d35b0015353), [Domena Publiczna](https://polona2.pl/api/entities/72226814/). Поўныя старонкі і мініяцюры захоўваюцца ў `public/images/memorial-1929/`. Сувязь з LCVA 131/8/82 патрабуе праверкі па самой справе.
 - [Пратэст з Вільні](https://demonazgh.github.io/bnr-archive/#vilna-1934) звязвае пяць подпісаў пад лістом ад 24 верасня 1934 года са службовымі запіскамі Сакратарыята. [Поўны беларускі пераклад](https://demonazgh.github.io/bnr-archive/#vilna-1934?part=translation) зроблены з французскага арыгінала ў справе R3637/1/10502/10502/Jacket1, XXVI, с. 32–34 PDF.
 - [Мемарандум Васіля Захаркі ў Лігу Нацый](https://demonazgh.github.io/bnr-archive/#zacharka-1932) аб’ядноўвае храналогію справы, пяць фрагментаў французскага тэксту з перакладамі і карту. Нумары старонак PDF адлічваюцца ад вокладкі жэнеўскай справы R1876/1A/39922/39922.
@@ -48,7 +49,7 @@ Astro and TypeScript turn linked JSON records into a static site with full-text 
 
 | Файл у `data/` | Змест |
 |---|---|
-| `persons.json` | 68 асоб, варыянты імёнаў, анкеты і біяграфіі |
+| `persons.json` | 69 асоб, варыянты імёнаў, анкеты і біяграфіі |
 | `events.json` | 128 падзей з пастаяннымі ID, ацэнкамі і праверанымі згадкамі імёнаў |
 | `relationships.json` | 6 накіраваных сувязяў падзей з тыпам, падставай, спасылкамі і тэкстам для абодвух напрамкаў |
 | `atlas.json` | 16 асоб, 18 эпізодаў, 53 ролі ў чатырох перыядах, спасылкі і храналогія кіраўніцтва |
