@@ -1,4 +1,5 @@
 import { printPortrait, rigaLink } from './na-chuzhyne'
+import { visitingLink } from './cards-index'
 import {
   t,
   base,
@@ -251,7 +252,7 @@ export function renderPeople(root: HTMLElement, p: URLSearchParams) {
   collection(
     root,
     'persons',
-    navTitle(t('Асобы', 'Люди'), t('Біяграфічны паказальнік', 'Биографический указатель')) + rigaLink(),
+    navTitle(t('Асобы', 'Люди'), t('Біяграфічны паказальнік', 'Биографический указатель')) + rigaLink() + visitingLink(),
     sbox(t('Прозвішча, пасада, горад', 'Фамилия, должность, город'), p) +
       filter(
         'role',
@@ -389,6 +390,7 @@ export function profile(p: Person) {
      <div class="nc-credit"><a href="https://eais.archyvai.lt/repo-ext/view/313420306">LCVA 582/1/62 · ${t('арк.', 'л.')} 6 · 00007 ↗</a><br>EAIS · Viešoji sritis</div></figcaption></figure>` : ''}
  ${['P069', 'P070', 'P006', 'P016'].includes(p.id) ? `<a class="textlink" href="#lurie">${t('Ісак Лур’е і беларускі лён', 'Исак Лурье и белорусский лён')} · 1920–1921 →</a>` : ''}
  ${rigaLink(p.id)}
+ ${visitingLink(p.id)}
  ${passportLinks(p.id)}
  ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1928">${t('Ліст у Лугана', 'Письмо в Лугано')} · 1928 →</a>` : ''}
  ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1932">${t('Мемарандум у Лігу Нацый', 'Меморандум в Лигу Наций')} · 1932 →</a>` : ''}

@@ -3,6 +3,7 @@ import essays from '../data/essays.json'
 import atlas from '../data/atlas.json'
 import geography from '../data/locations.json'
 import { passportIndex, passportRoute, passportTitle } from './passport-index'
+import { cards, cardsTitle } from './cards-index'
 
 type Index = {
   search: (query: string) => Promise<{ results: { data: () => Promise<{ meta: { hash: string } }> }[] }>
@@ -30,6 +31,13 @@ function records() {
   for (const [id, p] of Object.entries(geography.places))
     add('map?city=' + id, t(p.be, p.ru), t('Карта', 'Карта'), p.be + ' ' + p.ru)
   const story = t('Сюжэты', 'Сюжеты')
+  add('cards', cardsTitle(), story, 'LCVA 582/1/71 Візітоўкі Візітныя карткі Визитки Визитные карточки')
+  for (const owner of cards.people) {
+    const groups = cards.groups.filter(g => g.owner === owner.id)
+    const backs = cards.backs.filter(b => groups.some(g => g.leaves.includes(b.leaf)))
+    add('cards?leaf=' + groups[0].leaves[0], t(owner.be, owner.ru), cardsTitle(),
+      JSON.stringify([owner, groups, backs]))
+  }
   const league = t('Ліга Нацый', 'Лига Наций')
   const leagueTerms = 'Ліга Нацый Лігі Нацый Лігу Нацый Лига Наций Лиги Наций Лигу Наций League of Nations'
   const documents = t('Дыпламатыя і ліставанне', 'Дипломатия и переписка')

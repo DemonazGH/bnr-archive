@@ -28,6 +28,13 @@ async function add(hash, body) {
   if (result.errors.length) throw Error(result.errors.join(', '))
 }
 try {
+  const cards = await read('visiting-cards')
+  await add('cards', 'LCVA 582/1/71 Візітоўкі БНР Візітныя карткі Визитки БНР Визитные карточки')
+  for (const owner of cards.people) {
+    const groups = cards.groups.filter(g => g.owner === owner.id)
+    const backs = cards.backs.filter(b => groups.some(g => g.leaves.includes(b.leaf)))
+    await add('cards?leaf=' + groups[0].leaves[0], [owner, groups, backs])
+  }
   await add('lurie', 'Ісак Лур’е Исак Лурье Исаак Лурье Генделиович Гендэліёвіч Lourié Lurie Езавітаў Езовитов Ластоўскі Ластовский Каган Жытлоўскі Житловский Капенгаген Копенгаген Коўна Ковно Данія Дания Børsen лён льна пресс-бюро прэс-бюро консульство гандлёвая палата торговая палата яўрэйства еврейство LCVA 582/2/54 582/1/58 582/2/58 P069')
   await add('centre-lithuania', [
     'Беларускі цэнтр у Літве. Ад Каўнаса да Вільні. Склад праўлення, выбары і рэгістрацыя сяброў.',
