@@ -1,0 +1,73 @@
+.dec { max-width: 1030px; margin-inline: auto; }
+.dec .eyebrow { margin: 20px 0 12px; }
+.dec h1 { margin: 0; font-size: clamp(32px, 4.5vw, 58px); }
+.dec .lede { max-width: 82ch; margin-bottom: 26px; }
+.dec-switch {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  border-bottom: 2px solid var(--red);
+  gap: 5px;
+}
+.dec-switch button {
+  padding: 13px 15px;
+  text-align: left;
+  background: var(--soft);
+  font-size: 15px;
+  line-height: 1.3;
+}
+.dec time { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--mute); }
+.dec-switch time { display: block; font-size: 17px; font-weight: 650; color: inherit; margin-bottom: 4px; }
+.dec-switch button:hover { box-shadow: inset 0 0 0 1px var(--red); }
+.dec-switch [aria-pressed=true] { background: var(--red); color: white; }
+.dec-lead { display: flex; align-items: center; gap: 22px; padding: 20px 0; }
+.dec-day { flex: none; white-space: nowrap; font: 520 68px/1 var(--serif); color: var(--red); }
+.dec h2 { font: 600 clamp(21px, 2.45vw, 29px)/1.3 var(--serif); margin: 0; }
+.dec-lead p { margin: 6px 0 0; }
+.dec-grid { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 16px; }
+.dec-grid caption { text-align: left; caption-side: bottom; color: var(--mute); padding: 14px 0; font-size: 14px; }
+.dec-grid th, .dec-grid td { padding: 13px 16px; text-align: left; line-height: 1.4; overflow-wrap: anywhere; }
+.dec-grid thead th { width: 37%; font: 600 18px/1.35 var(--serif); color: white; background: #305959; }
+.dec-grid thead th:first-child { width: 26%; color: var(--ink); background: var(--soft); font: 600 14px/1.35 var(--sans); }
+.dec-grid thead th:last-child { background: var(--red); }
+.dec-grid tbody th { font-size: 14px; font-weight: 600; }
+.dec-grid tbody tr { border-bottom: 1px solid var(--line); }
+.dec-grid td { border-left: 1px solid var(--line); }
+.dec-grid td > div + div { margin-top: 12px; }
+.dec-grid tbody th, .dec-grid td { vertical-align: top; }
+.dec-grid td a { font-weight: 580; text-underline-offset: 3px; }
+.dec-grid td:nth-child(2) { color: #234f4e; }
+.dec-grid td:last-child { color: var(--red); }
+.dec-grid small, .dec-reading li small { display: block; font-size: 13px; color: var(--mute); margin-top: 3px; }
+.dec-grid .dec-change td:nth-child(2) { background: #e2ece7; box-shadow: inset 3px 0 #305959; }
+.dec-grid tr:hover { background: var(--soft); }
+.dec-links, .dec-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+.dec-links a { padding: 12px; text-align: center; color: #234f4e; border: 1px solid; font: 600 15px/1.4 var(--sans); }
+.dec-links a:last-child { color: var(--red); }
+.dec-reading { max-width: 850px; margin: 42px auto; }
+.dec-reading h2 { margin-top: 32px; }
+.dec-pair div { padding: 18px; border-top: 3px solid #305959; background: var(--soft); }
+.dec-pair div + div { border-color: var(--red); }
+.dec-pair h3 { margin: 5px 0; font: 600 20px/1.4 var(--serif); }
+.dec-pair p { margin: 0; }
+.dec-reading ol { padding: 0; list-style: none; }
+.dec-reading li { display: grid; grid-template-columns: 102px 1fr auto; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.dec-reading li a { color: var(--red); font-size: 14px; font-weight: 600; }
+@media (max-width: 720px) {
+  .dec-day { display: none; }
+  .dec-switch button { padding: 10px 6px; font-size: 12px; overflow-wrap: anywhere; }
+  .dec-switch time { font-size: 14px; }
+  .dec-grid { font-size: 14px; }
+  .dec-grid thead, .dec-grid tbody { display: block; }
+  .dec-grid tr { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .dec-grid thead th:first-child { position: absolute; clip-path: inset(100%); }
+  .dec-grid thead th { width: auto; font-size: 15px; }
+  .dec-grid th, .dec-grid td { padding: 10px 8px; }
+  .dec-grid tbody th { grid-column: span 2; background: var(--soft); padding: 6px 8px; font-size: 13px; }
+  .dec-grid td:nth-child(2) { border-left: none; }
+  .dec-grid td small { font-size: 12px; }
+  .dec-pair { grid-template-columns: 1fr; }
+  .dec-links { gap: 6px; }
+  .dec-links a { font-size: 14px; padding: 9px; }
+  .dec-reading li { grid-template-columns: 1fr auto; }
+  .dec-reading li div { grid-column: 1/-1; grid-row: 2; }
+}

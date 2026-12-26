@@ -115,7 +115,10 @@ function detail({ doc: d, request: r }: Row) {
       ?.ids.map((id) => docs.get(id)!)
       .filter((a) => a.id !== d.id && a.source && a.section !== d.section) ?? []
   const heading = show(r?.title ?? d.title)
-  const [prefix, suffix] = d.id === 'bulletin-1919'
+  const minutes = d.id === 'supreme-1919' || d.id === 'cabinet-1919'
+  const [prefix, suffix] = minutes
+    ? [t('Орган', 'Орган'), t('Пытанне', 'Вопрос')]
+    : d.id === 'bulletin-1919'
     ? [t('Выдавец', 'Издатель'), t('Падзея', 'Событие')]
     : d.bilateral
     ? [t('Першы бок', 'Первая сторона'), t('Другі бок', 'Вторая сторона')]
@@ -145,6 +148,7 @@ function detail({ doc: d, request: r }: Row) {
  <div class="dc-columns"><div>${description}
  ${r ? ' <h2>' + t('Што ўжо вядома', 'Что уже известно') + '</h2>' : ''}
  <p class="dc-summary">${show(d.summary)}</p>
+ ${minutes ? `<a class="primary" href="#rada-1919?day=${d.id === 'supreme-1919' ? '14' : '28'}">${t('Параўнаць дзве Рады і ўрады', 'Сравнить две Рады и правительства')} →</a>` : ''}
  ${d.id === 'bulletin-1919' ? `<a class="primary" href="#bulletin-1919">${t('Адкрыць аркуш і схему', 'Открыть лист и схему')} →</a>` : ''}
  ${d.verse ? `<blockquote class="dc-verse" lang="be">${esc(d.verse)}</blockquote>` : ''}
  ${!r ? `<h2>${passport ? t('Месца захоўвання', 'Место хранения') : t('Што пацвярджаюць крыніцы', 'Что подтверждают источники')}</h2>` : ''}

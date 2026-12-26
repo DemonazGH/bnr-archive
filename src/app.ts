@@ -31,7 +31,7 @@ function routeHeader(key: string) {
       ? 'persons'
       : key.startsWith('source-')
         ? 'sources'
-        : /^(r-|issue-|hymans|passport$|charters|lesson|bulletin-1919$|lurie$|centre-lithuania$|geneva-1923$|geneva-1920$|prague-1931$|hadleuski-1926$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
+        : /^(r-|issue-|hymans|passport$|charters|lesson|rada-1919$|bulletin-1919$|lurie$|centre-lithuania$|geneva-1923$|geneva-1920$|prague-1931$|hadleuski-1926$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
           ? 'stories'
           : key === 'passport-issuance'
             ? 'passports'
@@ -70,7 +70,11 @@ async function route(keep = false) {
   if (!isHome) {
     const event = eventById.get(key.slice(6)),
       p = personById.get(key.slice(2))
-    if (key === 'bulletin-1919') {
+    if (key === 'rada-1919') {
+      const { renderDecember } = await import('./december')
+      if (seq !== revision) return
+      renderDecember(view, params)
+    } else if (key === 'bulletin-1919') {
       const { renderBulletin } = await import('./bulletin')
       if (seq !== revision) return
       renderBulletin(view, params)

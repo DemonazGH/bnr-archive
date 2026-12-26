@@ -344,6 +344,14 @@ function passportLinks(ref: string) {
     .join(' ')
 }
 const profileLinks: Record<string, Record<string, string>> = {
+  P073: {
+    'Кузьме Цярэшчанку': 'P054', 'Кузьме Терещенко': 'P054',
+    'Язэпу Лёсіку': 'P003', 'Язэпу Лёсику': 'P003',
+    'Антон Луцкевіч': 'P004', 'Антон Луцкевич': 'P004',
+    'Яўгену Ладнову': 'P031', 'Евгению Ладнову': 'P031',
+    'Вацлаў Ластоўскі': 'P006', 'Вацлав Ластовский': 'P006',
+    'Кастусю Езавітаву': 'P016', 'Кастусю Езовитову': 'P016',
+  },
   P072: {
     'Язэпу Мамоньку': 'P055', 'Иосифу Мамонько': 'P055',
     'Васіля Захаркі': 'P010', 'Василия Захарко': 'P010',
@@ -402,6 +410,7 @@ export function profile(p: Person) {
  <p class="lede">${esc(name(p, lang === 'be' ? 'ru' : 'be'))} · ${badge(p.достоверность)}</p>
  ${panel ? `<div class="actions"><b>${t('Сувязі', 'Связи')}</b> ${panel}</div>` : ''}
  ${printPortrait(p)}
+ ${diplomacy.records.some(d => ['supreme-1919', 'cabinet-1919', 'bulletin-1919'].includes(d.id) && d.people.some(id => p.id === id)) ? `<a class="textlink" href="#rada-1919?day=${['P002','P040','P054','P073','P003','P007','P010','P014','P072','P055'].includes(p.id) ? '14' : '28'}">${t('Дзве Рады, два ўрады', 'Две Рады, два правительства')} · 1919 →</a>` : ''}
  ${p.id === 'P069' ? `<figure class="nc-portrait">
    <a href="${base}photos/lurie/portrait.webp"><img width="600" height="868" src="${base}photos/lurie/portrait.webp" alt="${esc(name(p))}"></a>
    <figcaption>${t('Фота з асабістай анкеты. Фатограф і дата здымкі невядомыя.', 'Фото из личной анкеты. Фотограф и дата съёмки неизвестны.')}
@@ -467,6 +476,7 @@ export function eventPage(e: Entry) {
  ${navTitle(date(e), e.id + ' · ' + t(...topics[e.c]))}
  <div class="document">${row(e, true)}
  ${passportLinks(e.id)}
+ ${e.id === 'E041' ? `<a class="textlink" href="#rada-1919">${t('Параўнаць два ўрады', 'Сравнить два правительства')} →</a>` : ''}
  ${e.id === 'E060' ? `<a class="textlink" href="#geneva-1920?step=6">${t('Паўтары гадзіны ў Лізе Нацый. Жэнева, 1920', 'Полтора часа в Лиге Наций. Женева, 1920')} →</a>` : ''}
  ${e.id === 'E128' ? `<a class="textlink" href="#zacharka-1928">${t('Захарка і ліст у Лугана', 'Захарка и письмо в Лугано')} →</a>` : ''}
  ${e.id === 'E127' ? `<a class="textlink" href="#zacharka-1932">${t('Мемарандум Захаркі і яго карта', 'Меморандум Захарки и его карта')} →</a>` : ''}

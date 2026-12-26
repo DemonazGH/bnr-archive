@@ -100,6 +100,8 @@ function stories() {
       <a class="textlink" href="#zacharka-1932">${t('Мемарандум Захаркі', 'Меморандум Захарки')} · 1932 →</a><br>
       <a class="textlink" href="#vilna-1934">${t('Пратэст з Вільні', 'Протест из Вильны')} · 1934 →</a><br>
       <a class="textlink" href="#prometheus-1936">${t('Ян Станкевіч і «Праметэй»', 'Ян Станкевич и «Прометей»')} · 1936 →</a></div>`
+    if (id === 'issue-3')
+      return `<div class="passportStory">${story}<a class="textlink" href="#rada-1919">${t('Параўнаць два ўрады', 'Сравнить два правительства')} · 1919 →</a></div>`
     if (id !== 'passport') return story
     return `<div class="passportStory">${story}
       <a class="textlink" href="#passport-issuance">${t('Як выдавалі пашпарты БНР', 'Как выдавали паспорта БНР')} →</a><br>
@@ -142,6 +144,7 @@ function essay(view: string) {
     .join('')}</nav>`
   const title = disputed ? t('Спрэчныя пытанні', 'Спорные вопросы') : sections[index][0]
   const branches = `<div class="actions">
+    <a class="textlink" href="#rada-1919">${t('Дзве Рады і два ўрады па датах', 'Две Рады и два правительства по датам')} →</a>
     <a class="textlink" href="#bulletin-1919">${t('Бюлетэнь № 1 · склад урада', 'Бюллетень № 1 · состав правительства')} →</a>
     <a class="textlink" href="#atlas?era=1919&episode=supreme">${t('Найвышэйшая Рада', 'Высшая Рада')} ↗</a>
     <a class="textlink" href="#atlas?era=1919&episode=popular">${t('Народная Рада', 'Народная Рада')} ↗</a>
