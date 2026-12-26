@@ -29,6 +29,7 @@ async function add(hash, body) {
 }
 try {
   const cards = await read('visiting-cards')
+  await add('rada-tickets', 'Білеты сяброў Рады БНР Билеты членов Рады БНР Білет сябра Рады БНР Билет члена Рады БНР Аўсей Трахімаў Трафімаў Овсей Трохимов Евсей Трофимов 1919-11-12 LCVA 582/2/38 1476')
   await add('cards', 'LCVA 582/1/71 Візітоўкі БНР Візітныя карткі Визитки БНР Визитные карточки')
   for (const owner of cards.people) {
     const groups = cards.groups.filter(g => g.owner === owner.id)
