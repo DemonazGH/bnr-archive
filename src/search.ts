@@ -31,6 +31,8 @@ function records() {
   for (const [id, p] of Object.entries(geography.places))
     add('map?city=' + id, t(p.be, p.ru), t('Карта', 'Карта'), p.be + ' ' + p.ru)
   const story = t('Сюжэты', 'Сюжеты')
+  add('rada-tickets', t('Білеты сяброў Рады БНР', 'Билеты членов Рады БНР'), 'LCVA 582/2/38',
+    'Білет сябра Рады БНР Билет члена Рады БНР Аўсей Трахімаў Трафімаў Овсей Трохимов Евсей Трофимов 1919-11-12 1476')
   add('cards', cardsTitle(), story, 'LCVA 582/1/71 Візітоўкі Візітныя карткі Визитки Визитные карточки')
   for (const owner of cards.people) {
     const groups = cards.groups.filter(g => g.owner === owner.id)

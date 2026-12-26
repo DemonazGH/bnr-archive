@@ -1,5 +1,6 @@
 import { printPortrait, rigaLink } from './na-chuzhyne'
 import { visitingLink } from './cards-index'
+import { identityDocuments, ticketsTitle } from './rada-tickets'
 import {
   t,
   base,
@@ -184,7 +185,7 @@ const orgNames: Record<string, [string, string]> = {
 }
 function roles(p: Person) {
   const result: string[] = []
-  if (/член (органа БНР|правительства)/.test(p.роли_в_БНР)) result.push('lead')
+  if (/член (органа БНР|правительства|Рады БНР)/i.test(p.роли_в_БНР)) result.push('lead')
   if (/исполнит/.test(p.роли_в_БНР)) result.push('exec')
   if (/союзник/.test(p.роли_в_БНР)) result.push('ally')
   return result.length ? result : ['other']
@@ -252,7 +253,8 @@ export function renderPeople(root: HTMLElement, p: URLSearchParams) {
   collection(
     root,
     'persons',
-    navTitle(t('Асобы', 'Люди'), t('Біяграфічны паказальнік', 'Биографический указатель')) + rigaLink() + visitingLink(),
+    navTitle(t('Асобы', 'Люди'), t('Біяграфічны паказальнік', 'Биографический указатель')) + rigaLink() + visitingLink() +
+      `<a class="textlink" href="#rada-tickets">${ticketsTitle()} →</a>`,
     sbox(t('Прозвішча, пасада, горад', 'Фамилия, должность, город'), p) +
       filter(
         'role',
@@ -344,6 +346,16 @@ function passportLinks(ref: string) {
 const profileLinks: Record<string, Record<string, string>> = {
   P069: { 'Л. Гендэліёвіча': 'P070', 'Л. Генделиовича': 'P070' },
   P070: { 'Ісак Лур’е': 'P069', 'Исак Лурье': 'P069' },
+  P071: {
+    'Язэп Лёсік': 'P003', 'Язэп Лёсик': 'P003',
+    'Аркадзь Смоліч': 'P009', 'Аркадий Смолич': 'P009',
+    'Антону Луцкевічу': 'P004', 'Антону Луцкевичу': 'P004',
+    'Вацлаў Ластоўскі': 'P006', 'Вацлав Ластовский': 'P006',
+    'Кастуся Езавітава': 'P016', 'Константина Езовитова': 'P016',
+    'Язэпа Мамонькі': 'P055', 'Язэпа Мамоньки': 'P055',
+    'Палута Бадунова': 'P014', 'Полута Бодунова': 'P014',
+    'Янка Чарапук': 'P030', 'Янка Черепук': 'P030',
+  },
 }
 
 export function profile(p: Person) {
@@ -390,7 +402,7 @@ export function profile(p: Person) {
      <div class="nc-credit"><a href="https://eais.archyvai.lt/repo-ext/view/313420306">LCVA 582/1/62 · ${t('арк.', 'л.')} 6 · 00007 ↗</a><br>EAIS · Viešoji sritis</div></figcaption></figure>` : ''}
  ${['P069', 'P070', 'P006', 'P016'].includes(p.id) ? `<a class="textlink" href="#lurie">${t('Ісак Лур’е і беларускі лён', 'Исак Лурье и белорусский лён')} · 1920–1921 →</a>` : ''}
  ${rigaLink(p.id)}
- ${visitingLink(p.id)}
+ ${identityDocuments(p.id) || visitingLink(p.id)}
  ${passportLinks(p.id)}
  ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1928">${t('Ліст у Лугана', 'Письмо в Лугано')} · 1928 →</a>` : ''}
  ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1932">${t('Мемарандум у Лігу Нацый', 'Меморандум в Лигу Наций')} · 1932 →</a>` : ''}

@@ -28,6 +28,7 @@ class VisitingCards(unittest.TestCase):
         self.assertEqual({g["owner"] for g in CARDS["groups"]}, ids)
         bios = json.loads((ROOT / "data/persons.json").read_text(encoding="utf-8"))
         links = [p["profile"] for p in owners if p["profile"]]
-        self.assertEqual(len(links), 9)
+        self.assertEqual(len(links), 10)
+        self.assertEqual(next(p["profile"] for p in owners if p["id"] == "trah"), "P071")
         self.assertEqual(len(set(links)), len(links))
         self.assertTrue(set(links) <= {p["id"] for p in bios})

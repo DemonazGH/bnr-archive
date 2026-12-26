@@ -1,12 +1,12 @@
 import { base, esc, lang, normalize, t } from './archive'
-import { cards, cardsTitle, tentative } from './cards-index'
+import { cards, cardFrame, cardsTitle, tentative } from './cards-index'
 import './visiting-cards.css'
 
 const leaves = cards.groups.flatMap(group => group.leaves.map(leaf => {
   const owner = cards.people.find(p => p.id === group.owner)!
   const back = cards.backs.find(b => b.leaf === leaf)
   // Two cover frames precede leaf 1. EAIS numbers the image files from zero.
-  const frame = leaf + 1 + cards.backs.filter(b => b.leaf < leaf).length
+  const frame = cardFrame(leaf)
   const words = (a: { label: string; be: string; ru: string }) => [a.label, a.be, a.ru].join(' ')
   const frontText = normalize([owner.be, owner.ru, words(group), group.ref].join(' '))
   return { leaf, group, owner, back, frame, frontText, backText: back ? normalize(words(back)) : '' }

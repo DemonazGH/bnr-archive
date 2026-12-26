@@ -72,9 +72,9 @@ test('Filters, language, persistent reverse and zoom', async ({ page }) => {
   await expect(grid).toHaveCount(26)
 })
 
-test('All nine reciprocal biographies include a qualified identification for P033', async ({ page }) => {
+test('All reciprocal biographies include a qualified identification for P033', async ({ page }) => {
   const links = cards.people.filter(p => p.profile)
-  expect(links).toHaveLength(9)
+  expect(links).toHaveLength(10)
   for (const owner of links) {
     await page.goto('./#p-' + owner.profile)
     const link = page.locator('.vc-link')

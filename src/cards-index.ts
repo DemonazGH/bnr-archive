@@ -2,6 +2,7 @@ import cards from '../data/visiting-cards.json'
 import { t } from './archive'
 
 export { cards }
+export const cardFrame = (leaf: number) => leaf + 1 + cards.backs.filter(b => b.leaf < leaf).length
 export const cardsTitle = () => t('Візітоўкі БНР', 'Визитки БНР')
 export const tentative = () => t('Магчымая сувязь', 'Возможная связь')
 
