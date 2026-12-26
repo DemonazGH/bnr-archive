@@ -6,6 +6,17 @@
   padding-block: 24px;
   margin: 20px 0;
 }
+.rt-single { display: block; }
+.rt-single figure {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 24px;
+  align-items: center;
+}
+.rt-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.rt-filter a { padding: 8px 14px; border: 1px solid var(--line); }
+.rt-filter a:hover, .rt-filter a:focus-visible { border-color: var(--red); }
+.rt-filter a[aria-current] { background: var(--red); color: white; }
 .rt-scan {
   display: flex;
   justify-content: center;
@@ -28,6 +39,6 @@
 .rt-record figcaption { margin-top: 10px; }
 :is(.rt-pair,.rt-record) small { display: block; color: var(--mute); }
 @media (max-width: 720px) {
-  .rt-pair, .rt-record { grid-template-columns: 1fr; }
+  .rt-pair, .rt-record, .rt-single figure { grid-template-columns: 1fr; }
   .rt-pair .rt-scan { height: auto; max-height: none; }
 }

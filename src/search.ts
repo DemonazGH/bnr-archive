@@ -4,6 +4,7 @@ import atlas from '../data/atlas.json'
 import geography from '../data/locations.json'
 import { passportIndex, passportRoute, passportTitle } from './passport-index'
 import { cards, cardsTitle } from './cards-index'
+import { ticketsTitle } from './rada-tickets'
 
 type Index = {
   search: (query: string) => Promise<{ results: { data: () => Promise<{ meta: { hash: string } }> }[] }>
@@ -31,8 +32,12 @@ function records() {
   for (const [id, p] of Object.entries(geography.places))
     add('map?city=' + id, t(p.be, p.ru), t('Карта', 'Карта'), p.be + ' ' + p.ru)
   const story = t('Сюжэты', 'Сюжеты')
-  add('rada-tickets', t('Білеты сяброў Рады БНР', 'Билеты членов Рады БНР'), 'LCVA 582/2/38',
+  add('rada-tickets', ticketsTitle(), 'LCVA 582/2/38',
     'Білет сябра Рады БНР Билет члена Рады БНР Аўсей Трахімаў Трафімаў Овсей Трохимов Евсей Трофимов 1919-11-12 1476')
+  add('rada-tickets?kind=template', t('Макет дэпутацкага білета', 'Макет депутатского билета'), 'LCVA 582/2/36',
+    'Макет дэпутацкага білета депутатского билета 1918 Рада БНР 00017 0172')
+  add('rada-tickets?person=P001', t('Пасведчанне Язэпа Варонкі', 'Удостоверение Воронко'), 'LCVA 582/2/36',
+    'Пасведчанне Удостоверение Рада БНР Язэп Варонка Воронко Joseph Woronko Bescheinigung 1918-04-08 172 00030 0203')
   add('cards', cardsTitle(), story, 'LCVA 582/1/71 Візітоўкі Візітныя карткі Визитки Визитные карточки')
   for (const owner of cards.people) {
     const groups = cards.groups.filter(g => g.owner === owner.id)

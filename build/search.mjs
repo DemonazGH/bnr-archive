@@ -30,6 +30,8 @@ async function add(hash, body) {
 try {
   const cards = await read('visiting-cards')
   await add('rada-tickets', 'Білеты сяброў Рады БНР Билеты членов Рады БНР Білет сябра Рады БНР Билет члена Рады БНР Аўсей Трахімаў Трафімаў Овсей Трохимов Евсей Трофимов 1919-11-12 LCVA 582/2/38 1476')
+  await add('rada-tickets?kind=template', 'Макет дэпутацкага білета Макет депутатского билета 1918 Рада БНР LCVA 582/2/36 00017 0172')
+  await add('rada-tickets?person=P001', 'Пасведчанне Язэпа Варонкі Удостоверение Воронко Рада БНР Язэп Варонка Joseph Woronko Bescheinigung 1918-04-08 172 LCVA 582/2/36 00030 0203')
   await add('cards', 'LCVA 582/1/71 Візітоўкі БНР Візітныя карткі Визитки БНР Визитные карточки')
   for (const owner of cards.people) {
     const groups = cards.groups.filter(g => g.owner === owner.id)
