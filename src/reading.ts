@@ -24,6 +24,12 @@ function stories() {
       ),
     ],
     [
+      'bulletin-1919',
+      '1919-12-14',
+      t('Бюлетэнь № 1', 'Бюллетень № 1'),
+      t('Хто ўвайшоў у прэзідыум Рады і ва ўрад Ластоўскага? Знайдзі кожнае імя на аркушы.', 'Кто вошёл в президиум Рады и в правительство Ластовского? Найди каждое имя на листе.'),
+    ],
+    [
       'passport',
       '1918–1925',
       t('Пашпарт БНР', 'Паспорт БНР'),
@@ -136,6 +142,7 @@ function essay(view: string) {
     .join('')}</nav>`
   const title = disputed ? t('Спрэчныя пытанні', 'Спорные вопросы') : sections[index][0]
   const branches = `<div class="actions">
+    <a class="textlink" href="#bulletin-1919">${t('Бюлетэнь № 1 · склад урада', 'Бюллетень № 1 · состав правительства')} →</a>
     <a class="textlink" href="#atlas?era=1919&episode=supreme">${t('Найвышэйшая Рада', 'Высшая Рада')} ↗</a>
     <a class="textlink" href="#atlas?era=1919&episode=popular">${t('Народная Рада', 'Народная Рада')} ↗</a>
     <a class="textlink" href="#atlas?era=1919&view=leadership">${t('Параўнаць дзве галіны', 'Сравнить две ветви')} →</a></div>`

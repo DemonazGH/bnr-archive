@@ -327,11 +327,11 @@ function documentLinks(field: 'people' | 'events', id: string) {
   if (!rows.length) return ''
   const links = rows.map(
     (r) =>
-      `<li><a href="#documents?id=${esc(r.id)}"><b>${esc(t(r.date[0], r.date[1]))}</b> ${esc(t(r.title[0], r.title[1]))}</a></li>`,
+      `<li><a href="${r.id === 'bulletin-1919' ? '#bulletin-1919' + (field === 'people' ? '?person=' + id : '') : '#documents?id=' + esc(r.id)}"><b>${esc(t(r.date[0], r.date[1]))}</b> ${esc(t(r.title[0], r.title[1]))}</a></li>`,
   )
-  const heading = rows.every((r) => r.format === 'press')
+  const heading = rows.every((r) => r.format === 'press' || r.id === 'bulletin-1919')
     ? t('Прэса', 'Пресса')
-    : t('Дыпламатыя і ліставанне', 'Дипломатия и переписка')
+    : rows.some(r => r.id === 'bulletin-1919') ? t('Дакументы і прэса', 'Документы и пресса') : t('Дыпламатыя і ліставанне', 'Дипломатия и переписка')
   return `<h2>${heading}</h2><ul class="related">${links.join('')}</ul>`
 }
 function passportLinks(ref: string) {
@@ -344,6 +344,12 @@ function passportLinks(ref: string) {
     .join(' ')
 }
 const profileLinks: Record<string, Record<string, string>> = {
+  P072: {
+    'Язэпу Мамоньку': 'P055', 'Иосифу Мамонько': 'P055',
+    'Васіля Захаркі': 'P010', 'Василия Захарко': 'P010',
+    'Пётрам Крачэўскім': 'P007', 'Петром Кречевским': 'P007',
+    'Тамаш Грыб': 'P013', 'Тамаш Гриб': 'P013',
+  },
   P069: { 'Л. Гендэліёвіча': 'P070', 'Л. Генделиовича': 'P070' },
   P070: { 'Ісак Лур’е': 'P069', 'Исак Лурье': 'P069' },
   P071: {
