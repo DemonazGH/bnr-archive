@@ -191,6 +191,7 @@ export function renderAtlas(root: HTMLElement, lang: 'be' | 'ru', params: URLSea
         ${current ? `<p>${text(ep.note)}</p>` : ''}
         ${current || pair ? `<ul>${list}</ul>` : `<p>${text(ep.roles[primary]!)}</p>`}
         ${ep.event ? eventLink(ep.event, t('Запіс у храналогіі', 'Запись в хронологии')) : ''}
+        ${ep.event === 'E041' ? ` · <a href="#rada-1919?day=14">${t('Склад дзвюх Радаў', 'Состав двух Рад')} →</a>` : ''}
         ${ep.id === 'hymans' ? ` · <a href="#hymans">${t('Дакументы', 'Документы')}</a>` : ''}
         ${ep.id === 'zacharka-memorandum' ? ` · <a href="#zacharka-1932">${t('Мемарандум і карта', 'Меморандум и карта')}</a>` : ''}
         ${ep.id === 'cabinet' ? connection() : ''}
@@ -280,6 +281,7 @@ export function renderAtlas(root: HTMLElement, lang: 'be' | 'ru', params: URLSea
       'Зрэзы на асобныя даты. Два радкі за снежань 1919 года паказваюць паралельныя галіны пасля расколу. Працяжнік азначае, што кіраўнік урада ў падборцы не названы.',
       'Состав на отдельные даты. Две строки за декабрь 1919 года показывают параллельные ветви после раскола. Прочерк означает, что глава правительства в подборке не указан.',
     )}</p>
+      <a class="textlink" href="#rada-1919">${t('Снежань 1919 · параўнаць два ўрады', 'Декабрь 1919 · сравнить два правительства')} →</a>
       <table class="ba-offices">
         <caption>${modeName} · 1918–1947</caption>
         <thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
