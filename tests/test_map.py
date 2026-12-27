@@ -119,6 +119,33 @@ class MapTest(unittest.TestCase):
                 for field in ("person", "doc", "book", "page", "shelf"):
                     self.assertEqual(row[field], reply[field])
 
+    def test_kaunas_correspondence(self):
+        rows = load("mail-kaunas")["records"]
+        docs = {r["doc"]: r for r in rows}
+        self.assertEqual(len(docs), len(rows))
+        self.assertEqual(len(rows), 15)
+        self.assertFalse(docs.keys() & {r["doc"] for r in load("mail-riga")["records"]})
+        self.assertEqual([r["doc"] for r in rows if r["kind"] == "draft"], [2992, 3121])
+        self.assertEqual(docs[3121]["date"], "1922-02")
+        self.assertEqual(docs[3121]["shares"], [15000, 5000])
+        self.assertEqual(docs[2988]["related"], 2992)
+        self.assertEqual(docs[2992]["related"], 2997)
+        self.assertEqual(docs[3103]["also"], "P008")
+        self.assertEqual([r["doc"] for r in rows if r["from"] == "kaunas"], [2882, 2992, 3121])
+        partners = {"P008": "berlin", "P007": "prague", "vershinin": "prague", "P016": "riga"}
+        profiles = {p["id"] for p in load("persons")}
+        self.assertTrue({"P006", "P007", "P008", "P016"} <= profiles)
+        for row in rows:
+            self.assertEqual({row["from"], row["to"]}, {"kaunas", partners[row["person"]]})
+            self.assertTrue({row["from"], row["to"]} <= self.places.keys())
+            self.assertTrue(row["page"] > 0 and row["shelf"])
+            if "related" in row:
+                self.assertIn(row["related"], docs)
+            for field in ("title", "text", "note"):
+                if field != "note" or field in row:
+                    self.assertEqual(len(row[field]), 2)
+                    self.assertTrue(all(s.strip() for s in row[field]))
+
     def test_periods_and_documented_routes(self):
         for p in self.periods:
             points = {(item["city"], item["event"]) for item in self.episodes

@@ -270,6 +270,11 @@ export function renderMap(root: HTMLElement, lang: Language, params: URLSearchPa
       <span><strong>${local('Перапіска Кастуся Езавітава', 'Переписка Константина Езовитова')}</strong>
       <small>${local('Рыга, Капенгаген, Варшава і Коўна', 'Рига, Копенгаген, Варшава и Ковно')}</small></span>
       <b>${local('Адкрыць карту', 'Открыть карту')} →</b></a>` : ''}
+    ${(!topic || topic === 'missions') && entries.some(item => item.event === 'E070') ? `<a class="bm-network bm-kaunas" href="#mail-kaunas">
+      <div class="bm-years">1921–1922</div>
+      <span><strong>${local('Перапіска Вацлава Ластоўскага з Коўна', 'Переписка Вацлава Ластовского из Ковно')}</strong>
+      <small>${local('Берлін, Прага і Рыга', 'Берлин, Прага и Рига')}</small></span>
+      <b>${local('Адкрыць карту', 'Открыть карту')} →</b></a>` : ''}
     ${!city ? empty : `<div class="bm-layout">
       <figure>
         <div class="bm-chart"></div>

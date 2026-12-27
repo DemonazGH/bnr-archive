@@ -1,4 +1,5 @@
 import { base, date, events, esc, excerpt, name, normalize, people, referenceTerms, registry, t, eventTitle } from './archive'
+import kaunas from '../data/mail-kaunas.json'
 import riga from '../data/mail-riga.json'
 import mail from '../data/mail-1920.json'
 import prague from '../data/prague-1919.json'
@@ -38,6 +39,7 @@ function records() {
   for (const [id, p] of Object.entries(geography.places))
     add('map?city=' + id, t(p.be, p.ru), t('Карта', 'Карта'), p.be + ' ' + p.ru)
   const story = t('Сюжэты', 'Сюжеты')
+  add('mail-kaunas', t(kaunas.title[0], kaunas.title[1]), 'Карта · 1921–1922', JSON.stringify(kaunas))
   add('mail-riga', t(riga.title[0], riga.title[1]), 'Карта · 1919–1921', JSON.stringify(riga) + ' Варшава Рыга Рига Коўна Ковно Каўнас Каунас Капенгаген Копенгаген Луцкевич Луцкевіч Ластоўскі Ластовский Лурье Лур’е Аўсянік Овсяник МЗС Даніі МИД Дании 1919 1920 1921')
   add('mail-1920', t(mail.title[0], mail.title[1]), t('Карта', 'Карта') + ' · ' + mail.date, JSON.stringify(mail) + ' Варшава Прага Берлин Берлін Рыга Рига Парыж Париж')
   add('prague-1919', t(prague.title[0], prague.title[1]), story + ' · 1919–1920', JSON.stringify(prague) + ' LCVA 582/2/30 Вершынін')

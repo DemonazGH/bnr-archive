@@ -1,18 +1,13 @@
-import { esc, t, lang, name, personById } from './archive'
-import { mailMap } from './mail-map'
-import { places } from '../data/locations.json'
+import { esc, t, name, personById } from './archive'
+import { city, drawNetwork, route } from './mail-network'
 import { title, records } from '../data/mail-riga.json'
-import './mail-1920.css'
-import './mail-riga.css'
 
 type Entry = typeof records[number]
-const city = (id: string) => esc(places[id as keyof typeof places][lang])
 const other = (row: Entry) => row.from === 'riga' ? row.to : row.from
 const cities = [...new Set(records.map(other))]
 const people = [...new Set(records.map(row => row.person))]
 const indirect = (row: Entry) => row.kind === 'indirect'
 const label = (pair: string[]) => esc(t(pair[0],pair[1]))
-const route = (row: Entry) => city(row.from) + (row.uncertainFrom ? ' (?)' : '') + ' → ' + city(row.to)
 const person = (id: string) => id === 'denmark' ? t('МЗС Даніі','МИД Дании') : esc(name(personById.get(id)!))
 const bio = (id: string) => id === 'denmark' ? person(id) : `<a href="#p-${id}">${person(id)}</a>`
 
@@ -54,37 +49,7 @@ function detail(row: Entry) {
 }
 
 function draw(chart: HTMLElement, row: Entry) {
-  const small = chart.clientWidth < 540
-  const [w,h,mx,my] = small ? [420,338,70,53] : [720,460,100,60]
-  const ids = ['riga',...cities]
-  const { point, backdrop } = mailMap(ids,w,h,mx,my,19)
-  const accent = indirect(row) ? 'ml-order' : 'ml-sent'
-  const lines = cities.map(id => {
-    const active = id === other(row)
-    const [x,y] = point(row.from === 'riga' ? 'riga' : id)
-    const [u,v] = point(row.from === 'riga' ? id : 'riga')
-    const cx = (x+u)/2 + w*(id === 'warsaw' ? -.33 : id === 'kaunas' ? .06 : 0)
-    const cy = (y+v)/2 - (id === 'copenhagen' ? h*.19 : 0)
-    const len = Math.hypot(u-cx,v-cy)
-    const d = `M${x},${y} Q${cx},${cy} ${u-(u-cx)*14/len},${v-(v-cy)*14/len}`
-    return `<a class="ml-arc ${active ? accent : 'rm-muted'}" href="#mail-riga?city=${id}" data-city="${id}" tabindex="-1" aria-label="${city(id)}">
-      <path class="ml-hit" d="${d}"/><path class="ml-halo" d="${d}"/>
-      <path class="ml-line" d="${d}" ${active ? 'marker-end="url(#rm-arrow)"' : ''}/></a>`
-  }).join('')
-  const labels = ids.map(id => {
-    const [x,y] = point(id)
-    const text = city(id) + (id === 'riga' && row.uncertainFrom ? ' ?' : '')
-    const width = text.length*12 + 15
-    const dy = id === 'riga' ? -28 : 30
-    const active = id === 'riga' || id === other(row)
-    return `<a href="#mail-riga${id === 'riga' ? '' : '?city=' + id}" data-city="${id === 'riga' ? '' : id}" tabindex="-1"
-      class="ml-city${active ? ' ml-end' : ''}" transform="translate(${x},${y})">
-      <circle r="${active ? 9 : 6}"/><rect x="${-width/2}" y="${dy-16}" width="${width}" height="32" rx="3"/>
-      <text y="${dy+6}">${text}</text></a>`
-  }).join('')
-  chart.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="${route(row)}">
-    <defs><marker id="rm-arrow" class="${accent}" markerWidth="16" markerHeight="16" refX="15" refY="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L16 8 L0 16 L4 8Z" fill="currentColor"/></marker></defs>
-    ${backdrop}${lines}${labels}</svg>`
+  drawNetwork(chart, 'riga', cities, row, indirect(row))
 }
 
 export function renderRigaMail(view: HTMLElement, params: URLSearchParams) {
@@ -116,6 +81,7 @@ export function renderRigaMail(view: HTMLElement, params: URLSearchParams) {
     <div class="ml-context">
       <p>${t('Гэта выбраная перапіска. Стрэлка злучае гарады аўтара і адрасата. Яна не паказвае шлях пошты і сама па сабе не сведчыць пра ўручэнне. Знак пытання пазначае меркаваны горад.', 'Это избранная переписка. Стрелка соединяет города автора и адресата. Она не показывает путь почты и сама по себе не подтверждает вручение. Знак вопроса отмечает предполагаемый город.')}</p>
       <a href="#mail-riga?date=1921-07-10">${t('Ліст з Коўна за дзевяць дзён','Письмо из Ковно за девять дней')} →</a>
+      <a href="#mail-kaunas?city=riga">${t('Што пісаў Езавітаў Ластоўскаму ўвосень 1921 года','Что писал Езовитов Ластовскому осенью 1921 года')} →</a>
       <a href="#mail-1920?leg=prague-riga">${t('Даручэнне з Варшавы паведаміць у Рыгу','Поручение из Варшавы сообщить в Ригу')} · 1920-02-05 →</a>
       <small>С. Шупа, «Архівы Беларускай Народнай Рэспублікі», т. 1, кн. 1–2, 1998 · <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth ↗</a></small>
     </div>
