@@ -43,6 +43,9 @@ class Geneva1920Test(unittest.TestCase):
         elif key in ("prometheus-1936", "memorial-1929"):
             self.assertFalse(query)
             self.bilingual(load(key.split("-")[0])["title"])
+        elif key == "ladnov-1920":
+            self.assertFalse(query)
+            self.bilingual(load(key)["title"])
         elif key == "league":
             self.assertIn(params["id"], self.league)
         elif key.startswith("event-"):
@@ -80,8 +83,12 @@ class Geneva1920Test(unittest.TestCase):
 
     def test_lists_are_not_presented_as_meetings(self):
         by_day = {s["date"]: s for s in self.story["steps"]}
-        for day in ("1920-12-14", "1920-12-15"):
-            self.assertEqual(by_day[day]["kind"], "list")
+        dinner = by_day["1920-12-14"]
+        self.assertEqual(dinner["kind"], "press")
+        self.assertIn("Ладнов", dinner["people"][1])
+        self.assertIn("№ 2543", dinner["basis"][1])
+        self.assertIn(load("ladnov-1920")["sources"][0]["url"], [r["url"] for r in dinner["refs"]])
+        self.assertEqual(by_day["1920-12-15"]["kind"], "list")
         self.assertIn("не пратакол", by_day["1920-12-15"]["basis"][0])
         self.assertIn("не протокол", by_day["1920-12-15"]["basis"][1])
         self.assertEqual(by_day["1920-12-16"]["kind"], "both")

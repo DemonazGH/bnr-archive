@@ -1,0 +1,60 @@
+.dp { max-width:1080px; margin:auto }
+.dp h1 { margin-bottom:.35em; max-width:26ch }
+.dp .lede { max-width:75ch }
+.dp h2 { margin:1.55em 0 .45em }
+.dp #dp-choice { scroll-margin-top:16px }
+.dp-grid { display:grid; grid-template-columns:1.24fr 1fr; border:1px solid var(--line); margin-bottom:12px }
+.dp-sheet { display:flex; flex-direction:column; justify-content:center; background-color:var(--soft); background-image:radial-gradient(#c6bdab92 .8px, transparent .9px); background-size:16px 16px }
+.dp-plot { position:relative; container-type:inline-size }
+.dp-plot svg { width:100%; display:block; stroke:var(--mute); stroke-width:2.4; fill:none }
+.dp-plot .dp-active { stroke:var(--red); stroke-width:4 }
+.dp button { border:1px solid var(--mute); background:var(--bg); font-weight:600; padding:.7em .9em; min-height:44px; border-radius:3px }
+.dp button:hover { border-color:var(--red); color:var(--red) }
+.dp button[aria-pressed=true] { border-color:var(--red); background:var(--red); color:white }
+.dp-plot button { position:absolute; width:29%; transform:translate(-50%,-50%); top:86%; left:50%; font:600 clamp(13px,3.8cqw,22px) var(--serif); padding:.42em .1em; box-shadow:0 3px 0 #45372c17 }
+.dp-plot [data-id=warsaw] { top:14% }
+.dp-plot [data-id=prague] { top:45.6%; outline:1px solid var(--red); outline-offset:3px }
+.dp-plot [data-id=berlin] { left:17% }
+.dp-plot [data-id=paris] { left:83% }
+.dp-plot button:focus-visible { outline:3px solid var(--may); outline-offset:4px }
+.dp-key { margin:4px 5% 18px; font-size:14px }
+.dp-key span { display:flex; gap:10px; align-items:baseline }
+.dp-key span:before { content:""; border-top:2px solid; flex:0 0 32px; transform:translateY(-4px) }
+.dp-key span + span:before { border-top-style:dashed }
+#dp-detail { border-top:4px solid var(--red); padding:clamp(16px,2.4vw,32px) }
+#dp-detail h3 { margin:.6em 0 0; font-size:clamp(22px,2vw,28px) }
+.dp small { display:block; color:var(--mute); font:500 14px/1.65 var(--sans) }
+.dp a:not(.back) { color:var(--red); text-decoration:underline; text-underline-offset:.2em }
+.dp a:hover { text-decoration-thickness:2px }
+#dp-detail > a { display:inline-block; margin-top:1em; font-weight:600 }
+.dp-body { max-width:750px; margin:auto }
+.dp-body p + p { margin-top:.9em }
+.dp-body p + small, #dp-detail p + small { margin-top:.6em }
+#dp-detail h3 + p { margin-top:.5em }
+.dp-body p { font:400 clamp(17px,1.5vw,20px)/1.8 var(--serif) }
+.dp-pay { background:var(--soft); padding:clamp(12px,2.4vw,28px); margin:28px 0 }
+.dp-pay h3 { margin:0 }
+.dp-pay > div { display:grid; grid-template-columns:repeat(3,1fr); margin:16px 0; font-size:clamp(12px,2vw,15px); text-align:center }
+.dp-pay > div > div + div { border-left:1px solid var(--line) }
+.dp-pay strong { display:block; margin:.1em 0 .25em; font:600 clamp(23px,3vw,34px) var(--serif) }
+.dp-quote { border-block:4px double var(--ink); margin:2em auto; padding:24px 12px; text-align:center; font:italic 18px var(--serif) }
+.dp-quote figcaption { font:600 14px var(--sans); letter-spacing:.06em }
+.dp-quote blockquote { margin:.55em 0; font:500 clamp(26px,3.5vw,48px)/1.35 var(--serif); color:var(--red) }
+.dp-options,.dp-links { display:flex; flex-wrap:wrap; gap:8px 14px; margin:1em 0 }
+.dp-options + #dp-detail { background:var(--soft) }
+.dp-options + #dp-detail p { margin:0 }
+.dp-days { list-style:none; padding:0 }
+.dp-days li { border-top:1px solid var(--line) }
+.dp .dp-days a { display:flex; align-items:baseline; gap:20px; padding:1.2em .25em; text-decoration:none }
+.dp-days span { flex:1; color:var(--ink) }
+.dp-days time { font-weight:600; font-variant-numeric:tabular-nums }
+.dp-days a:hover { background:var(--soft) }
+.dp footer { display:grid; gap:12px; padding:24px 0; border-top:1px solid var(--line); margin-top:32px }
+@media(max-width:820px) {
+  .dp-grid { grid-template-columns:1fr }
+  .dp-plot { width:min(100%,480px); align-self:center }
+  .dp-key { align-self:center }
+  .dp .dp-days a { display:grid; grid-template-columns:1fr auto; gap:5px }
+  .dp-days span { grid-row:2; grid-column:1/-1 }
+  .dp-options { gap:6px; font-size:14px }
+}
