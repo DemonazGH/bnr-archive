@@ -90,6 +90,35 @@ class MapTest(unittest.TestCase):
                 self.assertTrue(ref["shelf"])
         self.assertFalse(expected)
 
+    def test_riga_correspondence(self):
+        rows = load("mail-riga")["records"]
+        dates = {row["date"]: row for row in rows}
+        self.assertEqual(list(dates), sorted(row["date"] for row in rows))
+        self.assertEqual(len(dates), 14)
+        profiles = {row["id"] for row in load("persons")}
+        partners = {"P004": "warsaw", "P006": "kaunas", "P041": "kaunas",
+                    "denmark": "copenhagen", "P069": "copenhagen"}
+        self.assertEqual({row["person"] for row in rows}, set(partners))
+        self.assertTrue((set(partners) - {"denmark"}) | {"P016"} <= profiles)
+        self.assertEqual({r["date"] for r in rows if r.get("uncertainFrom")}, {"1920-01-20"})
+        self.assertEqual({r["date"] for r in rows if r["kind"] == "indirect"}, {"1920-01-20", "1921-07-10"})
+        self.assertEqual(len({r["doc"] for r in rows}), 12)
+        for row in rows:
+            self.assertEqual({row["from"], row["to"]}, {"riga", partners[row["person"]]})
+            self.assertTrue({row["from"], row["to"]} <= self.places.keys())
+            self.assertEqual(row["book"], 1 if row["doc"] <= 2273 else 2)
+            self.assertTrue(row["page"] > 0 and row["shelf"])
+            for field in ("title", "text"):
+                self.assertEqual(len(row[field]), 2)
+                self.assertTrue(all(s.strip() for s in row[field]))
+            if row["kind"] == "indirect":
+                reply = dates[row["pair"]]
+                self.assertEqual(reply["pair"], row["date"])
+                self.assertLess(row["date"], reply["date"])
+                self.assertEqual((row["from"], row["to"]), (reply["to"], reply["from"]))
+                for field in ("person", "doc", "book", "page", "shelf"):
+                    self.assertEqual(row[field], reply[field])
+
     def test_periods_and_documented_routes(self):
         for p in self.periods:
             points = {(item["city"], item["event"]) for item in self.episodes

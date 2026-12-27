@@ -1,13 +1,11 @@
-import { geoConicConformal, geoPath, geoGraticule, type GeoPermissibleObjects } from 'd3-geo'
+import { mailMap, type Point } from './mail-map'
 import { esc, t, lang, name, personById } from './archive'
 import { places } from '../data/locations.json'
-import geography from '../data/europe.json'
 import mail from '../data/mail-1920.json'
 import './mail-1920.css'
 
 const { legs } = mail
 type Leg = typeof legs[number]
-type Point = [number, number]
 const label = (pair: string[]) => esc(t(pair[0], pair[1]))
 const city = (id: string) => esc(places[id as keyof typeof places][lang])
 const key = (leg: Leg) => leg.from + '-' + leg.to
@@ -69,14 +67,7 @@ function arc(leg: Leg, point: (id: string) => Point, picked: boolean) {
 function draw(el: HTMLElement, active: Leg, shown: Leg[]) {
   const small = el.clientWidth < 540
   const [w,h,mx,my] = small ? [440,356,63,59] : [760,488,90,68]
-  const coordinates = cities.map(id => places[id as keyof typeof places].point)
-  const projection = geoConicConformal().rotate([-13,0]).parallels([45,60])
-    .fitExtent([[mx,my],[w-mx,h-my]], {type:'MultiPoint',coordinates})
-    .clipExtent([[0,0],[w,h]])
-  const geo = geoPath(projection)
-  const point = (id: string) => projection(places[id as keyof typeof places].point as Point)!
-  const base = (['land','rivers','lakes'] as const).map(k =>
-    `<path class="ml-${k}" d="${geo(geography[k] as GeoPermissibleObjects)}"/>`).join('')
+  const { point, backdrop } = mailMap(cities,w,h,mx,my,13)
   const lines = [...shown.filter(l => l !== active), active].map(l => arc(l, point, l === active)).join('')
   const labels = cities.map(id => {
     const [x,y] = point(id)
@@ -91,7 +82,7 @@ function draw(el: HTMLElement, active: Leg, shown: Leg[]) {
   }).join('')
   el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="${label(mail.title)}">
     <defs>${['sent','order'].map(k => `<marker id="ml-${k}" class="ml-${k}" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12 L3 6Z" fill="currentColor"/></marker>`).join('')}</defs>
-    <g aria-hidden="true">${base}<path class="ml-grid" d="${geo(geoGraticule().step([5,5])())}"/></g>
+    ${backdrop}
     ${lines}<g aria-hidden="true">${labels}</g></svg>`
 }
 
@@ -124,6 +115,7 @@ export function renderMail(view: HTMLElement, params: URLSearchParams) {
       <section id="ml-detail" aria-live="polite" aria-atomic="true"></section>
     </div>
     <div class="ml-context"><p>${t('Стрэлкі паказваюць, каму прызначалася вестка. Тэкст і квіт не пацвярджаюць атрымання. Нумары 1–6 служаць для выбару лініі, час адпраўкі невядомы.', 'Стрелки показывают, кому предназначалась весть. Текст и квитанция не подтверждают получения. Номера 1–6 служат для выбора линии, время отправки неизвестно.')}</p>
+    <a href="#mail-riga?person=P004">${t('Перапіска Езавітава з Луцкевічам','Переписка Езовитова с Луцкевичем')} →</a>
     <a href="#event-E044">${t('Забарона на выезд у храналогіі', 'Запрет на выезд в хронологии')} →</a>
     <a href="#prague-1919">${label(['Мікалай Вяршынін і прадстаўніцтва ў Празе','Николай Вершинин и представительство в Праге'])} →</a>
     <small>С. Шупа, «Архівы Беларускай Народнай Рэспублікі», т. 1, кн. 1, 1998, с. 649–651 · <a href="https://www.naturalearthdata.com/" rel="noopener noreferrer" target="_blank">Natural Earth ↗</a></small></div>
