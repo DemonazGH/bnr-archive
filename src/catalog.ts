@@ -372,6 +372,8 @@ const profileLinks: Record<string, Record<string, string>> = {
   },
 }
 
+const pragueCity: Record<string, string> = { P004: 'warsaw', P024: 'berlin', P016: 'riga', P031: 'paris', P032: 'prague' }
+
 export function profile(p: Person) {
   const bio = lang === 'be' && p.bioB ? p.bioB : p.bio,
     card = lang === 'be' && p.cardB ? p.cardB : p.card
@@ -410,6 +412,8 @@ export function profile(p: Person) {
  <p class="lede">${esc(name(p, lang === 'be' ? 'ru' : 'be'))} · ${badge(p.достоверность)}</p>
  ${panel ? `<div class="actions"><b>${t('Сувязі', 'Связи')}</b> ${panel}</div>` : ''}
  ${printPortrait(p)}
+ ${p.id === 'P031' ? `<a class="textlink" href="#ladnov-1920">${t('Выступ у Жэневе', 'Выступление в Женеве')} · 1920-12-14 →</a><br>` : ''}
+ ${pragueCity[p.id] ? `<a class="textlink" href="#prague-1919?city=${pragueCity[p.id]}">${t('Перапіска з Прагай', 'Переписка с Прагой')} · 1920 →</a><br>` : ''}
  ${['P032', 'P008'].includes(p.id) ? `<a class="textlink" href="#odesa-1919${p.id === 'P008' ? '?stop=warsaw' : ''}">${t('Консульства БНР у Адэсе', 'Консульство БНР в Одессе')} · 1918–1919 →</a>` : ''}
  ${p.id === 'P004' || p.id === 'P017' ? `<a class="textlink" href="#vilnia-1920?node=${p.id === 'P004' ? 'luckevic' : 'duseuski'}">${t('Вільня · дзевяць подпісаў', 'Вильня · девять подписей')} · 1920-04-30 →</a>` : ''}
  ${diplomacy.records.some(d => ['supreme-1919', 'cabinet-1919', 'bulletin-1919'].includes(d.id) && d.people.some(id => p.id === id)) ? `<a class="textlink" href="#rada-1919?day=${['P002','P040','P054','P073','P003','P007','P010','P014','P072','P055'].includes(p.id) ? '14' : '28'}">${t('Дзве Рады, два ўрады', 'Две Рады, два правительства')} · 1919 →</a>` : ''}
@@ -479,6 +483,8 @@ export function eventPage(e: Entry) {
  <div class="document">${row(e, true)}
  ${passportLinks(e.id)}
  ${e.id === 'E041' ? `<a class="textlink" href="#rada-1919">${t('Параўнаць два ўрады', 'Сравнить два правительства')} →</a>` : ''}
+ ${e.id === 'E129' ? `<a class="textlink" href="#ladnov-1920">${t('Вячэра ў Dumont', 'Ужин в Dumont')} →</a>` : ''}
+ ${['E130', 'E044'].includes(e.id) ? `<a class="textlink" href="#prague-1919?city=${e.id === 'E044' ? 'warsaw' : 'prague'}">${t('Прадстаўніцтва ў Празе', 'Представительство в Праге')} →</a>` : ''}
  ${e.id === 'E060' ? `<a class="textlink" href="#geneva-1920?step=6">${t('Паўтары гадзіны ў Лізе Нацый. Жэнева, 1920', 'Полтора часа в Лиге Наций. Женева, 1920')} →</a>` : ''}
  ${e.id === 'E128' ? `<a class="textlink" href="#zacharka-1928">${t('Захарка і ліст у Лугана', 'Захарка и письмо в Лугано')} →</a>` : ''}
  ${e.id === 'E127' ? `<a class="textlink" href="#zacharka-1932">${t('Мемарандум Захаркі і яго карта', 'Меморандум Захарки и его карта')} →</a>` : ''}

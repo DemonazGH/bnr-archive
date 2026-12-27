@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import events from '../data/events.json' with { type: 'json' }
 
 const comparison = '#atlas?era=1918&person=P001&with=P002'
 const routes = [
@@ -592,7 +593,12 @@ test('Overview includes years without records and opens one full year', async ({
   await expect(page.locator('.yearGrid > *')).toHaveCount(54)
   await checkLayout(page)
   await page.locator('.yearGrid a[data-year="1920"]').click()
-  await expect(page.locator('.entry')).toHaveCount(26)
+  const expected = events.filter(e => e.y === 1920).map(e => '#event-' + e.id).sort()
+  await expect(page.locator('.entry')).toHaveCount(expected.length)
+  const dates = page.locator('.entry .date a[href^="#event-"]')
+  expect((await dates.evaluateAll(links => links.map(a => a.getAttribute('href')))).sort()).toEqual(expected)
+  await expect(page.locator('.entry .date a[href="#event-E130"]')).toBeVisible()
+  await expect(page.locator('.entry .date a[href="#event-E129"]')).toBeVisible()
   await expect(page.locator('.entry .date a[href="#event-E123"]')).toBeVisible()
   await expect(page.locator('.entry .date a[href="#event-E124"]')).toBeVisible()
   await page.locator('select[name="year"]').selectOption('')
