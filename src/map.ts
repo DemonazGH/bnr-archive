@@ -1,6 +1,7 @@
 import { geoConicConformal, geoGraticule, geoPath, type GeoPermissibleObjects } from 'd3-geo'
 import geography from '../data/europe.json'
 import catalog from '../data/locations.json'
+import { eventStory } from './event-stories'
 import {
   badge,
   date,
@@ -51,6 +52,20 @@ function labelBox(
           Math.hypot(Math.max(0, Math.abs(left + w / 2 - x) - w / 2), box.y + h / 2 - y) +
           (offset * sign < 0 ? 8 : offset === 0 ? 6 : 0)
         slots.push({ box, score })
+      }
+    }
+  }
+  // On narrow screens the nearby slots can all be taken. Search the remaining
+  // gaps along existing label edges before falling back to the city selector.
+  if (!slots.length) {
+    const xs = new Set([3, W - w - 3, ...occupied.flatMap(r => [r.x - w - 2, r.x + r.w + 2])])
+    const ys = new Set([4, H - h - 4, ...occupied.flatMap(r => [r.y - h - 2, r.y + r.h + 2])])
+    for (const left of xs) {
+      if (left < 3 || left + w > W - 3) continue
+      for (const top of ys) {
+        const box = { x: left, y: top, w, h }
+        if (top < 4 || top + h > H - 4 || occupied.some(r => overlaps(r, box))) continue
+        slots.push({ box, score: Math.hypot(left + w / 2 - x, top + h / 2 - y) })
       }
     }
   }
@@ -180,6 +195,7 @@ export function renderMap(root: HTMLElement, lang: Language, params: URLSearchPa
       <a class="bm-event" href="#event-${e.id}">${esc(item[lang])}</a>
       ${people ? `<div class="bm-people">${people}</div>` : ''}
       <div class="bm-meta">${e.ratings.map(badge).join(' ')} ${sourceCodes(e.s).map(sourceLink).join(' ')}</div>
+      ${eventStory(e.id, true)}
     </li>`
     })
     .join('')
