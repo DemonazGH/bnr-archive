@@ -1,0 +1,64 @@
+.od { max-width:1100px; margin:auto }
+.od h1 { margin-bottom:.35em }
+.od .lede { max-width:79ch }
+#od-map { scroll-margin-top:16px; margin:34px 0 42px }
+.od-grid { display:grid; grid-template-columns:1.75fr 1fr; border:1px solid var(--line); background:var(--soft) }
+.od-plot { position:relative; background:#c5dce0; aspect-ratio:625 / 468; align-self:center; container-type:inline-size }
+.od-plot svg { width:100%; display:block }
+.od-land { fill:#f1eadb; stroke:#a0a895 }
+.od-rivers { stroke:#98b8bd; stroke-width:1.6; fill:none }
+.od-lakes { fill:#c5dce0 }
+.od-plot text { fill:#355b63; font:italic 20px var(--serif); text-anchor:middle; letter-spacing:2px }
+.od-route { stroke:var(--red); fill:none; stroke-width:3; stroke-linecap:round }
+.od-route [data-leg="4"] { stroke:#495969 }
+.od-route [data-leg="4"] path:first-child { stroke-dasharray:6 9 }
+.od-route .od-active { stroke-width:6 }
+.od-pin { display:flex; position:absolute; align-items:center; flex-direction:row-reverse; gap:4px; transform:translate(calc(-100% + 2.85cqw),-50%); font-size:clamp(12px,2.85cqw,19px); line-height:1.15; font-weight:650; white-space:nowrap; border-radius:20px }
+.od-pin[data-stop="4"] { flex-direction:row; transform:translate(-2.85cqw,-50%) }
+.od-pin b { width:5.7cqw; height:5.7cqw; border-radius:50%; background:var(--bg); color:var(--red); border:2px solid; display:grid; place-items:center; font-variant-numeric:tabular-nums }
+.od-pin span { padding:.23em .4em; border-radius:3px; background:#fffdf5ed }
+.od-pin[aria-pressed=true] :is(b,span),.od-pin:hover b { color:white; background:var(--red) }
+.od-pin[aria-pressed=true] b { box-shadow:0 0 0 5px #99263330 }
+.od-desk { display:flex; flex-direction:column; background:var(--bg); border-top:4px solid var(--red); padding:clamp(16px,2.3vw,30px) }
+.od-when,.od-count,.od-bill small { font-size:13px; letter-spacing:.06em; font-weight:650; color:var(--red); text-transform:uppercase }
+.od-desk h3 { margin:.5em 0; font-size:clamp(21px,2.1vw,30px) }
+.od-desk p { line-height:1.54; margin:.6em 0 }
+.od-desk b { color:var(--red); font:600 19px var(--serif) }
+.od-controls,.od-bill button,.od-bill strong { display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--line); width:100%; gap:10px }
+.od-controls { margin-top:auto; padding-top:7px }
+.od-controls button { font-weight:600; color:var(--red) }
+.od-controls button:disabled { color:var(--mute); cursor:default; opacity:.65 }
+.od-legend { display:flex; flex-wrap:wrap; gap:4px 24px; font-size:14px; margin:14px 0 6px; font-weight:600 }
+.od-legend span:before { content:""; display:inline-block; width:30px; border-top:3px solid var(--red); margin:0 9px 4px 0 }
+.od-legend span+span:before { border-top:3px dashed #495969 }
+.od-note,.od-ref,.od-sources small { color:var(--mute); font-size:14px; display:block; margin-bottom:16px }
+.od a:not(.back) { text-decoration:underline; color:var(--red) }
+.od-body { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(270px,1fr); gap:6%; border-block:1px solid var(--line); padding-block:34px }
+.od-body section+section { margin-top:35px }
+.od-body section p { font:18px/1.76 var(--serif) }
+.od blockquote { margin:0; color:var(--red); font:italic 23px/1.52 var(--serif) }
+.od blockquote footer { margin-top:12px; font:14px/1.6 var(--sans); color:var(--mute) }
+.od-bill { margin:32px 0; background:var(--soft); padding:20px; font-variant-numeric:tabular-nums }
+.od-bill h3,.od aside h3 { margin:1em 0 }
+.od-bill button { text-align:left; font-size:15px; color:var(--red); padding:9px 0 }
+.od-bill button:hover span { text-decoration:underline }
+.od-bill strong { border-color:var(--ink); padding-top:10px }
+.od-bill p { color:var(--mute); font-size:14px; margin:16px 0 0 }
+.od-sources { margin-top:30px }
+.od-sources li { margin-bottom:.6em }
+@media(max-width:900px) {
+  .od-grid,.od-body { grid-template-columns:100%; gap:0 }
+  .od-body aside { margin-top:22px }
+  .od-plot { width:100% }
+  .od-plot .od-pin { font-size:clamp(11px,3.55cqw,19px) }
+  .od-desk { padding-bottom:6px }
+  .od-body section p { font-size:17px }
+}
+@container (max-width:480px) {
+  .od-pin { min-height:min(44px,12.75cqw) }
+  .od-pin[data-stop="3"] span { max-width:32cqw; white-space:normal; overflow-wrap:normal; text-align:right }
+}
+@media print {
+  .od-controls { display:none }
+  .od-grid,.od-bill,.od-plot { break-inside:avoid }
+}
