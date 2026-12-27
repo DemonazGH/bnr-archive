@@ -19,7 +19,7 @@ class LeagueTest(unittest.TestCase):
         cls.by_id = {row["id"]: row for row in cls.records}
         cls.people = {p["id"] for p in load("persons")}
         cls.events = {e["id"] for e in load("events")}
-        cls.cities = set(load("locations")["places"]) | {"lausanne", "warsaw", "bern", "london", "hague", "lugano", "rome"}
+        cls.cities = set(load("locations")["places"]) | {"lausanne", "bern", "london", "rome"}
 
     def text(self, value):
         self.assertIsInstance(value, str)

@@ -1,3 +1,4 @@
+import { eventStory } from './event-stories'
 import { printPortrait, rigaLink } from './na-chuzhyne'
 import { visitingLink } from './cards-index'
 import { identityDocuments, ticketsTitle } from './rada-tickets'
@@ -483,11 +484,7 @@ export function eventPage(e: Entry) {
  <div class="document">${row(e, true)}
  ${passportLinks(e.id)}
  ${e.id === 'E041' ? `<a class="textlink" href="#rada-1919">${t('Параўнаць два ўрады', 'Сравнить два правительства')} →</a>` : ''}
- ${e.id === 'E129' ? `<a class="textlink" href="#ladnov-1920">${t('Вячэра ў Dumont', 'Ужин в Dumont')} →</a>` : ''}
- ${['E130', 'E044'].includes(e.id) ? `<a class="textlink" href="#prague-1919?city=${e.id === 'E044' ? 'warsaw' : 'prague'}">${t('Прадстаўніцтва ў Празе', 'Представительство в Праге')} →</a>` : ''}
- ${e.id === 'E060' ? `<a class="textlink" href="#geneva-1920?step=6">${t('Паўтары гадзіны ў Лізе Нацый. Жэнева, 1920', 'Полтора часа в Лиге Наций. Женева, 1920')} →</a>` : ''}
- ${e.id === 'E128' ? `<a class="textlink" href="#zacharka-1928">${t('Захарка і ліст у Лугана', 'Захарка и письмо в Лугано')} →</a>` : ''}
- ${e.id === 'E127' ? `<a class="textlink" href="#zacharka-1932">${t('Мемарандум Захаркі і яго карта', 'Меморандум Захарки и его карта')} →</a>` : ''}
+ ${eventStory(e.id)}
  ${aid ? `<a class="textlink" href="#atlas?episode=${aid.id}">${t('Ролі ўдзельнікаў', 'Роли участников')} ↗</a>` : ''}
  ${nearby ? `<h2>${t('Сувязі падзей', 'Связанные события')}</h2>${nearby}` : ''}
  ${e.id === 'E010' ? `<a class="textlink" href="#charters">${t('Паглядзець грамату', 'Посмотреть грамоту')} →</a>` : ''}

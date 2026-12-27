@@ -218,6 +218,27 @@
   gap: 0.3rem 0.6rem;
   margin-top: 0.6rem;
 }
+.bm-notes .bm-story {
+  display: block;
+  margin-top: 0.9rem;
+  padding: 0.65rem 0.85rem;
+  border-inline-start: 3px solid var(--red);
+  color: var(--red);
+  background: var(--bm-tint);
+  font: 550 1rem/1.45 var(--serif);
+  text-decoration: none;
+}
+.bm-story span {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--mute);
+  font: 600 0.75rem/1.45 var(--sans);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+.bm-story:hover {
+  text-decoration: underline;
+}
 .bm-map :is(a, select):focus-visible {
   outline: 3px solid var(--red);
   outline-offset: 3px;
@@ -252,6 +273,11 @@
   }
   .bm-map .bm-intro {
     margin-bottom: 1rem;
+  }
+}
+@container bnr-map (max-width: 380px) {
+  .bm-chart {
+    aspect-ratio: 1.12;
   }
 }
 @media print {
