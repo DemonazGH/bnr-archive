@@ -16,6 +16,7 @@ class MapTest(unittest.TestCase):
         data = load("locations")
         cls.periods = data["periods"]
         cls.places = data["places"]
+        cls.topics = data["topics"]
         cls.episodes = data["episodes"]
         cls.events = {row["id"]: row for row in load("events")}
 
@@ -36,6 +37,28 @@ class MapTest(unittest.TestCase):
             mentions = {m["id"] for m in event["mentions"]}
             self.assertLessEqual(set(item.get("people", [])), mentions & profiles, item)
         self.assertEqual(set(self.places), {city for city, code in mapped})
+
+    def test_map_topics_describe_local_episodes(self):
+        used = set()
+        for key, name in self.topics.items():
+            self.assertRegex(key, r"^[a-z-]+$")
+            self.assertTrue(name["be"].strip() and name["ru"].strip())
+        tags = {}
+        for item in self.episodes:
+            values = item["topics"]
+            self.assertTrue(values)
+            self.assertEqual(len(values), len(set(values)))
+            used.update(values)
+            tags[item["city"], item["event"]] = values
+        self.assertEqual(used, set(self.topics))
+        # A report covers different offices. Narva dealt with refugees.
+        self.assertIn("passports", tags["liepaja", "E040"])
+        self.assertNotIn("passports", tags["narva", "E040"])
+        self.assertNotIn("passports", tags["odesa", "E131"])
+        self.assertIn("international", tags["paris", "E066"])
+        self.assertNotIn("international", tags["riga", "E066"])
+        self.assertIn("journeys", tags["riga", "E066"])
+        self.assertNotIn("journeys", tags["lugano", "E128"])
 
     def test_periods_and_documented_routes(self):
         for p in self.periods:
