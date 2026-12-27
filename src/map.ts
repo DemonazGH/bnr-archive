@@ -260,10 +260,15 @@ export function renderMap(root: HTMLElement, lang: Language, params: URLSearchPa
     <p class="bm-intro">${local('Дзе збіралася Рада, дзе выдавалі пашпарты і куды пераязджалі дзеячы БНР? Выберы перыяд і тэму. Лічбы побач з тэмамі паказваюць колькасць гарадоў.', 'Где собиралась Рада, где выдавали паспорта и куда переезжали деятели БНР? Выбери период и тему. Числа рядом с темами показывают количество городов.')}</p>
     <div class="bm-periods" role="group" aria-label="${local('Перыяды', 'Периоды')}">${periodLinks}</div>
     ${filters}
-    ${entries.some(item => item.event === 'E044') ? `<a class="bm-mail" href="#mail-1920">
+    ${entries.some(item => item.event === 'E044') ? `<a class="bm-mail bm-network" href="#mail-1920">
       <time datetime="1920-02-05">1920-02-05</time>
       <span><strong>${local('Дыпламатычная перапіска БНР', 'Дипломатическая переписка БНР')}</strong>
       <small>${local('Варшава, Прага, Берлін, Рыга і Парыж', 'Варшава, Прага, Берлин, Рига и Париж')}</small></span>
+      <b>${local('Адкрыць карту', 'Открыть карту')} →</b></a>` : ''}
+    ${(!topic || topic === 'missions' || topic === 'international') && entries.some(item => ['E033','E133','E056','E066'].includes(item.event)) ? `<a class="bm-riga bm-network" href="#mail-riga">
+      <div class="bm-years">1919–1921</div>
+      <span><strong>${local('Перапіска Кастуся Езавітава', 'Переписка Константина Езовитова')}</strong>
+      <small>${local('Рыга, Капенгаген, Варшава і Коўна', 'Рига, Копенгаген, Варшава и Ковно')}</small></span>
       <b>${local('Адкрыць карту', 'Открыть карту')} →</b></a>` : ''}
     ${!city ? empty : `<div class="bm-layout">
       <figure>

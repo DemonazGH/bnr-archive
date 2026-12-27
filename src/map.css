@@ -121,7 +121,7 @@
   margin-right: 1.5rem;
   padding: 0.55rem 0;
 }
-.bm-map .bm-mail {
+.bm-map .bm-network {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -133,14 +133,14 @@
   margin-top: .9rem;
   text-decoration: none;
 }
-.bm-mail time, .bm-mail b { font-size: .88rem; font-weight: 600; color: var(--red) }
-.bm-mail strong { font: 600 1.03rem var(--serif) }
-.bm-mail small { display: block; color: var(--mute); margin-top: .18rem }
-.bm-mail b { margin-inline-start: auto }
-.bm-mail:hover b { text-decoration: underline }
+.bm-network :is(time, .bm-years), .bm-network b { font-size: .88rem; font-weight: 600; color: var(--red) }
+.bm-network strong { font: 600 1.03rem var(--serif) }
+.bm-network small { display: block; color: var(--mute); margin-top: .18rem }
+.bm-network b { margin-inline-start: auto }
+.bm-network:hover b { text-decoration: underline }
 @container bnr-map (max-width: 580px) {
-  .bm-mail b { margin-inline-start: 0 }
-  .bm-mail span { width: 100% }
+  .bm-network b { margin-inline-start: 0 }
+  .bm-network span { width: 100% }
 }
 .bm-layout {
   display: grid;

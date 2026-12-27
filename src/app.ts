@@ -37,7 +37,7 @@ function routeHeader(key: string) {
             ? 'passports'
             : key === 'wanted'
               ? 'documents'
-              : key === 'mail-1920' ? 'map' : key
+              : key === 'mail-1920' || key === 'mail-riga' ? 'map' : key
   for (const a of document.querySelectorAll<HTMLAnchorElement>('#mainnav a')) {
     if (a.hash === '#' + grouping) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
@@ -106,6 +106,10 @@ async function route(keep = false) {
       const { renderAtlas } = await import('./atlas')
       if (seq !== revision) return
       cleanup = renderAtlas(view, lang, params)
+    } else if (key === 'mail-riga') {
+      const { renderRigaMail } = await import('./mail-riga')
+      if (seq !== revision) return
+      cleanup = renderRigaMail(view, params)
     } else if (key === 'mail-1920') {
       const { renderMail } = await import('./mail-1920')
       if (seq !== revision) return
