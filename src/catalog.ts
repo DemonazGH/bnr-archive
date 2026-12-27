@@ -485,6 +485,7 @@ export function eventPage(e: Entry) {
  ${passportLinks(e.id)}
  ${e.id === 'E041' ? `<a class="textlink" href="#rada-1919">${t('Параўнаць два ўрады', 'Сравнить два правительства')} →</a>` : ''}
  ${eventStory(e.id)}
+ ${e.id === 'E044' ? `<br><a class="textlink" href="#mail-1920">${t('Карта перапіскі 5 лютага', 'Карта переписки 5 февраля')} →</a>` : ''}
  ${aid ? `<a class="textlink" href="#atlas?episode=${aid.id}">${t('Ролі ўдзельнікаў', 'Роли участников')} ↗</a>` : ''}
  ${nearby ? `<h2>${t('Сувязі падзей', 'Связанные события')}</h2>${nearby}` : ''}
  ${e.id === 'E010' ? `<a class="textlink" href="#charters">${t('Паглядзець грамату', 'Посмотреть грамоту')} →</a>` : ''}
