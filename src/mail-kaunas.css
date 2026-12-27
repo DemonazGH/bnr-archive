@@ -1,0 +1,19 @@
+.km-chain { display:grid; grid-template-columns:repeat(3,1fr); background:var(--line); gap:1px }
+.km-chain button { background:var(--soft); padding:.75rem .4rem; font-size:clamp(.85rem,1.3vw,1.02rem); line-height:1.35; font-weight:550 }
+.km-chain time { display:block; font-size:.8rem; font-weight:500; margin-bottom:.2rem }
+.km-chain button[aria-pressed=true] { color:white; background:var(--direct) }
+.km-chain button:nth-child(2)[aria-pressed=true] { background:var(--relay) }
+.km-funds { margin:1.15rem 0; font-size:.88rem }
+.km-funds div { display:flex; gap:2px; margin:.5rem 0 }
+.km-funds i { height:13px; background:var(--relay) }
+.km-funds i + i { background:var(--direct) }
+.km-funds p { display:flex; align-items:center; gap:.45rem; margin:.3em 0 }
+.km-funds p::before { content:''; background:var(--relay); width:.65rem; height:.65rem; flex:none }
+.km-funds p + p::before { background:var(--direct) }
+.km-funds b { margin-inline-start:auto; font-variant-numeric:tabular-nums }
+.km .ml-compare { line-height:1.5 }
+@media(max-width:540px) {
+  .km-chain button { padding:.65rem .15rem; font-size:.79rem }
+  .km-chain time { font-size:.72rem }
+  .km .rm-pages select { font-size:.81rem }
+}
