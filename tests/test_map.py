@@ -60,6 +60,36 @@ class MapTest(unittest.TestCase):
         self.assertIn("journeys", tags["riga", "E066"])
         self.assertNotIn("journeys", tags["lugano", "E128"])
 
+    def test_warsaw_correspondence_and_prague_instructions(self):
+        data = load("mail-1920")
+        people = {row["id"] for row in load("persons")}
+        self.assertEqual(data["date"], "1920-02-05")
+        self.assertEqual(len(data["legs"]), 6)
+        expected = {
+            ("warsaw", "prague"): ("letter", 1824, "vershinin"),
+            ("warsaw", "berlin"): ("telegram", 1826, "P024"),
+            ("warsaw", "paris"): ("telegram", 1831, "P031"),
+            ("prague", "berlin"): ("order", 1824, "representative"),
+            ("prague", "riga"): ("order", 1824, "P016"),
+            ("prague", "paris"): ("order", 1824, "P031"),
+        }
+        for leg in data["legs"]:
+            pair = leg["from"], leg["to"]
+            self.assertTrue(set(pair) <= set(self.places))
+            self.assertEqual((leg["kind"], leg["refs"][0]["doc"], leg["recipient"]), expected.pop(pair))
+            self.assertEqual(leg["sender"], "vershinin" if leg["kind"] == "order" else "P004")
+            for person in (leg["sender"], leg["recipient"]):
+                self.assertIn(person, people | {"vershinin", "representative"})
+            for field in ("title", "text", "note", "translation"):
+                if field in ("note", "translation") and field not in leg:
+                    continue
+                self.assertEqual(len(leg[field]), 2)
+                self.assertTrue(all(s.strip() for s in leg[field]))
+            for ref in leg["refs"]:
+                self.assertIn(ref["page"], (682, 683, 684))
+                self.assertTrue(ref["shelf"])
+        self.assertFalse(expected)
+
     def test_periods_and_documented_routes(self):
         for p in self.periods:
             points = {(item["city"], item["event"]) for item in self.episodes

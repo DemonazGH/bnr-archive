@@ -1,4 +1,5 @@
 import { base, date, events, esc, excerpt, name, normalize, people, referenceTerms, registry, t, eventTitle } from './archive'
+import mail from '../data/mail-1920.json'
 import prague from '../data/prague-1919.json'
 import ladnov from '../data/ladnov-1920.json'
 import odesa from '../data/odesa-1919.json'
@@ -36,6 +37,7 @@ function records() {
   for (const [id, p] of Object.entries(geography.places))
     add('map?city=' + id, t(p.be, p.ru), t('Карта', 'Карта'), p.be + ' ' + p.ru)
   const story = t('Сюжэты', 'Сюжеты')
+  add('mail-1920', t(mail.title[0], mail.title[1]), t('Карта', 'Карта') + ' · ' + mail.date, JSON.stringify(mail) + ' Варшава Прага Берлин Берлін Рыга Рига Парыж Париж')
   add('prague-1919', t(prague.title[0], prague.title[1]), story + ' · 1919–1920', JSON.stringify(prague) + ' LCVA 582/2/30 Вершынін')
   add('ladnov-1920', t(ladnov.title[0], ladnov.title[1]), story + ' · 1920', JSON.stringify(ladnov) + ' Archives privées 13')
   add('odesa-1919', t(odesa.title[0], odesa.title[1]), story + ' · 1918–1919', JSON.stringify(odesa))

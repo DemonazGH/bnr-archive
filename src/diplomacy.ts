@@ -35,6 +35,7 @@ function network() {
       </div>
       <div id="dp-detail" aria-live="polite" aria-atomic="true"></div>
     </div>
+    <p><a class="textlink" href="#mail-1920">${t('Параўнаць ліст і тэлеграмы на карце','Сравнить письмо и телеграммы на карте')} →</a></p>
     <small>${t('Схема паводле ліста ад 5 лютага', 'Схема по письму от 5 февраля')} · LCVA 582/2/30 · 22 · ${doc([1824,682])}</small>
   </section>`
 }
