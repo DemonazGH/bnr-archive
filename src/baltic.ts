@@ -10,6 +10,8 @@ const label = ([be, ru]: string[]) => esc(t(be, ru))
 const { steps } = data
 const link = (url: string, text: string) =>
   `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`
+const interview = link('https://digi.kansalliskirjasto.fi/sanomalehti/binding/1176105?page=5',
+  'Helsingin Sanomat · 1919-12-05 · № 330 · с. 5')
 const file = (id: number, ref: string) => link('https://eais.archyvai.lt/repo-ext/view/' + id, 'LCVA 582/2/' + ref)
 const book = (page: number, title: string) => link(
   'https://knihi-online.com/archivy-bielaruskaj-narodnaj-respubliki-tom-1-kniha-1.html?page=' + page, title)
@@ -64,7 +66,9 @@ export function renderBaltic(view: HTMLElement, params: URLSearchParams) {
       </div>
       <p class="od-note">${t('Лініі злучаюць пункты ў парадку паездкі. Пункцірам пазначаны студзеньскі шлях пасля напісання даклада. Даты ў рахунках паказваюць дзень запісу выдаткаў.','Линии соединяют пункты в порядке поездки. Пунктиром отмечен январский путь после написания доклада. Даты в счетах указывают на день записи расходов.')}</p>
     </section>
-    <div class="od-body"><div>${data.chapters.map(c=>`<section><h2>${label(c.title)}</h2>${c.body.map(p=>`<p>${label(p)}</p>`).join('')}<small class="od-ref">LCVA ${esc(c.ref)}</small></section>`).join('')}</div>
+    <div class="od-body"><div>${data.chapters.map(c=>`<section><h2>${label(c.title)}</h2>${c.body.map(p=>`<p>${label(p)}</p>`).join('')}
+      ${c.interview ? `<p>${interview}</p>` : ''}
+      <small class="od-ref">LCVA ${esc(c.ref)}</small></section>`).join('')}</div>
     <aside><blockquote lang="be">«Выдаў я яму мандат на право выдаваць белар. пашпарты.»<footer>К. Душэўскі · 1920-01-04<br>LCVA 582/2/32 · 54</footer></blockquote>
       <button class="bt-ticket" type="button"><small>${t('Рахунак № 8','Счёт № 8')}　/　1919-12-10</small>
         <strong>${t('Хельсінкі ⇄ Тампэрэ','Хельсинки ⇄ Тампере')}</strong>
@@ -82,6 +86,8 @@ export function renderBaltic(view: HTMLElement, params: URLSearchParams) {
     </aside></div>
     <footer class="od-sources"><h2>${t('Крыніцы','Источники')}</h2>
       <p>${file(313460544,'32')} · ${t('Даклад, арк. 51–57 (кадры 77–83). Вопіс, арк. 72 (кадр 100).','Доклад, л. 51–57 (кадры 77–83). Опись, л. 72 (кадр 100).')}</p>
+      <p>${file(313460551,'39')} · ${t('Выпіска з пратакола сходу Рады, арк. 4 (кадр 5).','Выписка из протокола собрания Рады, л. 4 (кадр 5).')}</p>
+      <p>${interview} · <span lang="fi">Tietoja Walko-Wenäjän tasawallasta. Sen hallituksen edustajan haastattelu.</span> ${t('Нацыянальная бібліятэка Фінляндыі','Национальная библиотека Финляндии')}.</p>
       <p>${file(313460552,'40')} · ${t('Фінансавая справаздача, арк.','Финансовый отчёт, л.')} 110–111, 113, 119–119v, 124, 129, 139.</p>
       <p>С. Шупа, «Архівы БНР», т. 1, кн. 1 (1998) · ${book(107,'№ 1448')}, ${book(117,'№ 1543')}, ${book(127,'№ 1660')}</p>
       <small>${t('Сучасная фізічная карта без межаў','Современная физическая карта без границ')} · ${link('https://www.naturalearthdata.com/','Natural Earth')}</small>
@@ -97,7 +103,7 @@ export function renderBaltic(view: HTMLElement, params: URLSearchParams) {
     view.querySelector('.od-count')!.textContent = `${index+1} / ${steps.length}`
     view.querySelectorAll('[data-leg]').forEach((g,i)=>g.classList.toggle('bt-active',i===index))
     view.querySelector('#bt-detail')!.innerHTML = `<div class="od-when">${esc(s.when)}</div><h3>${label(s.title)}</h3>
-      <p>${label(s.note)}</p><small class="od-ref">${s.report?file(313460544,'32 · '+s.report)+'<br>':''}${file(313460552,'40 · '+s.account)}</small>`
+      <p>${label(s.note)}</p><small class="od-ref">${s.report?file(313460544,'32 · '+s.report)+'<br>':''}${file(313460552,'40 · '+s.account)}${s.id==='helsinki'?'<br>'+interview:''}</small>`
     if (update) history.replaceState(null,'','#baltic-1919?step='+s.id)
   }
   select.onchange=()=>choose(select.value)
