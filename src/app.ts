@@ -31,7 +31,7 @@ function routeHeader(key: string) {
       ? 'persons'
       : key.startsWith('source-')
         ? 'sources'
-        : /^(r-|issue-|hymans|passport$|charters|lesson|prague-1919$|ladnov-1920$|odesa-1919$|vilnia-1920$|rada-1919$|bulletin-1919$|lurie$|centre-lithuania$|geneva-1923$|geneva-1920$|prague-1931$|hadleuski-1926$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
+        : /^(r-|issue-|hymans|passport$|charters|lesson|prague-1919$|ladnov-1920$|baltic-1919$|odesa-1919$|vilnia-1920$|rada-1919$|bulletin-1919$|lurie$|centre-lithuania$|geneva-1923$|geneva-1920$|prague-1931$|hadleuski-1926$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
           ? 'stories'
           : key === 'passport-issuance'
             ? 'passports'
@@ -74,6 +74,10 @@ async function route(keep = false) {
       const { renderDiplomacy } = await import('./diplomacy')
       if (seq !== revision) return
       renderDiplomacy(view, key, params)
+    } else if (key === 'baltic-1919') {
+      const { renderBaltic } = await import('./baltic')
+      if (seq !== revision) return
+      renderBaltic(view, params)
     } else if (key === 'odesa-1919') {
       const { renderOdesa } = await import('./odesa')
       if (seq !== revision) return
@@ -217,6 +221,7 @@ async function route(keep = false) {
   document.title = isHome || !title ? brand : title + ' — ' + brand
   const record =
     !keep && ((key === 'prague-1919' && params.has('city')) || (key === 'ladnov-1920' && params.has('source'))) ? get('#dp-choice')
+    : key === 'baltic-1919' && !keep && params.has('step') ? get('#bt-map')
     : key === 'odesa-1919' && !keep && params.has('stop') ? get('#od-map')
     : key === 'vilnia-1920' && !keep && params.has('node') ? view.querySelector<HTMLElement>('.vn-plot [aria-pressed=true]')
     : key === 'bulletin-1919' && !keep && params.has('person') ? get('.bu-focus')

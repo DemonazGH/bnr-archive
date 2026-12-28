@@ -425,6 +425,7 @@ export function profile(p: Person) {
  ${['P006','P007','P008','P016'].includes(p.id) ? `<a class="textlink" href="#mail-kaunas${p.id === 'P006' ? '' : '?person=' + p.id}">${t('Перапіска Вацлава Ластоўскага з Коўна','Переписка Вацлава Ластовского из Ковно')} · 1921–1922 →</a>` : ''}
  ${['P016','P004','P006','P041','P069'].includes(p.id) ? `<a class="textlink" href="#mail-riga${p.id === 'P016' ? '' : '?person=' + p.id}">${t('Перапіска Кастуся Езавітава', 'Переписка Константина Езовитова')} · 1919–1921 →</a>` : ''}
  ${['P069', 'P070', 'P006', 'P016'].includes(p.id) ? `<a class="textlink" href="#lurie">${t('Ісак Лур’е і беларускі лён', 'Исак Лурье и белорусский лён')} · 1920–1921 →</a>` : ''}
+ ${['P017','P061','P016','P060','P062'].includes(p.id) ? `<a class="textlink" href="#baltic-1919${p.id === 'P061' ? '?step=tampere' : ''}">${t('Балтыйская місія Дуж-Душэўскага', 'Балтийская миссия Дуж-Душевского')} · 1919–1920 →</a><br>` : ''}
  ${rigaLink(p.id)}
  ${identityDocuments(p.id) || visitingLink(p.id)}
  ${passportLinks(p.id)}
