@@ -22,9 +22,11 @@
 .tg-story p:last-child { margin-bottom:0; }
 .tg-story aside { background:var(--soft); padding:26px; border-block:4px double var(--ink); font-size:15px; }
 .tg-story aside h3 { font-size:clamp(20px,2.1vw,28px); margin-block:10px 20px; }
+.tg-story aside a { display:block; padding-top:10px; }
+.tg-story aside a + a { border-top:1px solid var(--line); margin-top:10px; }
 .tg-story aside p[lang] { font:500 18px/1.5 var(--serif); }
 .tg-story aside a,#tg-record a,.tg-refs { font-size:14px; font-weight:600; }
-.tg-tabs { grid-template-columns:repeat(3,1fr); border-bottom:3px solid var(--red); margin-bottom:22px; }
+.tg-tabs { grid-template-columns:repeat(4,1fr); border-bottom:3px solid var(--red); margin-bottom:22px; }
 #tg-compare,#tg-timeline,.tg-end { max-width:1000px; margin-inline:auto; }
 .tg-end,#tg-compare { padding-top:32px; border-top:1px solid var(--line); }
 .tg-end p,#tg-result p { max-width:78ch; }
@@ -56,6 +58,7 @@
   .tg button { padding:10px 2px; font-size:14px; }
 }
 @media (max-width:680px) {
+  .tg-tabs { grid-template-columns:repeat(2,1fr); }
   .tg-days b { font-size:20px; }
   #tg-record { display:block; padding:20px 16px; }
   #tg-record>div:last-child { border:0; padding:0; }

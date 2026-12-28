@@ -15,9 +15,12 @@ test('Telegram · timeline, source links, language and two independent selection
     for (const step of data.steps) {
       await article.locator('[data-day="'+step.day+'"]').click()
       await expect(record.locator('h3')).toHaveText(step.heading[j])
-      await expect(record.locator('a')).toHaveAttribute('href',step.url)
+      const links = record.locator('a')
+      await expect(links).toHaveCount(step.day === '17' ? 2 : 1)
+      await expect(links.first()).toHaveAttribute('href',step.url)
+      if (step.day === '17') await expect(links.last()).toHaveAttribute('href',data.evening.url)
     }
-    for (const [key,count] of [['cities',7],['censorship',4],['people',3]] as const) {
+    for (const [key,count] of [['press',4],['cities',7],['censorship',5],['people',3]] as const) {
       await article.locator('[data-compare='+key+']').click()
       await expect(article.locator('tbody tr')).toHaveCount(count)
       expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true)
@@ -38,11 +41,36 @@ test('Telegram · timeline, source links, language and two independent selection
   await article.locator('a[href="#p-P006"]').click()
   await expect(page.locator('#view h1')).toContainText('Ластовский')
 })
+test('Telegram · compare both Berlin editions, follow a name and restore the selection', async ({page}) => {
+  await page.goto('./#telegram-1919?day=17&compare=press')
+  const result = page.locator('#tg-result')
+  for (const [i,lang] of ['be','ru'].entries()) {
+    await page.locator('[data-lang='+lang+']').click()
+    await expect(page.locator('[data-compare=press]')).toHaveText(['Дзве газеты','Две газеты'][i])
+    await expect(page.locator('[data-compare=press]')).toHaveAttribute('aria-pressed','true')
+    await expect(page.locator('#tg-record')).toContainText('№ 621')
+    await expect(result.locator('tbody a')).toHaveCount(4)
+    await expect(result.locator('tbody tr').nth(2).locator('td')).toContainText(['Mamońko','Mamorka','Mamonko'])
+    await expect(result.locator('tbody tr').nth(3).locator('td')).toContainText(['Łastowski','Lastowski','Lastowsky'])
+    await expect(result.locator('.tg-refs a').nth(1)).toHaveAttribute('href',/SNP27646518-19191217-0-4-0-0\/1777,/)
+    await expect(result.locator('.tg-refs a').last()).toHaveAttribute('href',data.evening.clip)
+    await expect(page.locator('.tg-end a[href="'+data.evening.header+'"]')).toHaveCount(1)
+  }
+  await page.locator('[data-compare=press]').press('ArrowRight')
+  await expect(page.locator('[data-compare=cities]')).toHaveAttribute('aria-pressed','true')
+  await page.locator('[data-compare=cities]').press('ArrowLeft')
+  await page.reload()
+  await expect(result.locator('tbody tr')).toHaveCount(4)
+  await result.locator('a[href="#p-P006"]').click()
+  await expect(page.locator('#view h1')).toContainText('Ластовский')
+})
 test('Telegram · search and unknown parameters', async ({ page }) => {
   await page.goto('./#telegram-1919?day=oops&compare=other')
   await expect(page.locator('.tg-roster')).toBeVisible()
   await expect(page.locator('#tg-record')).toContainText('1564')
   await page.locator('#find').click()
-  await page.locator('#query').fill('Berliner Tageblatt')
-  await expect(page.locator('#results a[href="#telegram-1919"]')).toBeVisible()
+  for (const query of ['Berliner Tageblatt','Deutsche Allgemeine Zeitung','Kriozewski']) {
+    await page.locator('#query').fill(query)
+    await expect(page.locator('#results a[href="#telegram-1919"]')).toBeVisible()
+  }
 })
