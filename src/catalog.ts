@@ -417,7 +417,7 @@ export function profile(p: Person) {
  <p class="lede">${esc(name(p, lang === 'be' ? 'ru' : 'be'))} · ${badge(p.достоверность)}</p>
  ${panel ? `<div class="actions"><b>${t('Сувязі', 'Связи')}</b> ${panel}</div>` : ''}
  ${printPortrait(p)}
- ${p.id === 'P017' ? `<a class="textlink" href="#p-P074">${t('Ад’ютант у Фінляндыі · Густаў Корд', 'Адъютант в Финляндии · Густав Корд')} →</a><br>` : ''}
+ ${p.id === 'P017' ? `<a class="textlink" href="#finland-1919">${t('Фінляндыя і прызнанне ўрада БНР', 'Финляндия и признание правительства БНР')} →</a><br><a class="textlink" href="#p-P074">${t('Ад’ютант у Фінляндыі · Густаў Корд', 'Адъютант в Финляндии · Густав Корд')} →</a><br>` : ''}
  ${p.id === 'P074' ? `<div id="kord"></div><a class="textlink" href="#baltic-1919?step=helsinki">${t('Балтыйская місія · Хельсінкі', 'Балтийская миссия · Хельсинки')} →</a>` : ''}
  ${p.id === 'P031' ? `<a class="textlink" href="#ladnov-1920">${t('Выступ у Жэневе', 'Выступление в Женеве')} · 1920-12-14 →</a><br>` : ''}
  ${pragueCity[p.id] ? `<a class="textlink" href="#prague-1919?city=${pragueCity[p.id]}">${t('Перапіска з Прагай', 'Переписка с Прагой')} · 1920 →</a><br>` : ''}
