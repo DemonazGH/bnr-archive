@@ -211,7 +211,14 @@ async function route(keep = false) {
       else if (key.startsWith('source-') && Object.hasOwn(registry, key.slice(7)))
         view.innerHTML = sourcePage(key.slice(7))
       else if (key.startsWith('event-') && event) view.innerHTML = eventPage(event)
-      else if (key.startsWith('p-') && p) view.innerHTML = profile(p)
+      else if (key.startsWith('p-') && p) {
+        view.innerHTML = profile(p)
+        if (p.id === 'P074') {
+          const { mountKord } = await import('./kord')
+          if (seq !== revision) return
+          mountKord(view)
+        }
+      }
       else view.innerHTML = reading(key, params)
     } else view.innerHTML = reading(key, params)
   }
