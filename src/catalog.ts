@@ -345,6 +345,10 @@ function passportLinks(ref: string) {
     .join(' ')
 }
 const profileLinks: Record<string, Record<string, string>> = {
+  P074: {
+    'Клаўдзія Дуж-Душэўскага': 'P017', 'Клавдия Дуж-Душевского': 'P017',
+    'Вацлаву Ластоўскаму': 'P006', 'Вацлаву Ластовскому': 'P006',
+  },
   P073: {
     'Кузьме Цярэшчанку': 'P054', 'Кузьме Терещенко': 'P054',
     'Язэпу Лёсіку': 'P003', 'Язэпу Лёсику': 'P003',
@@ -413,6 +417,8 @@ export function profile(p: Person) {
  <p class="lede">${esc(name(p, lang === 'be' ? 'ru' : 'be'))} · ${badge(p.достоверность)}</p>
  ${panel ? `<div class="actions"><b>${t('Сувязі', 'Связи')}</b> ${panel}</div>` : ''}
  ${printPortrait(p)}
+ ${p.id === 'P017' ? `<a class="textlink" href="#p-P074">${t('Ад’ютант у Фінляндыі · Густаў Корд', 'Адъютант в Финляндии · Густав Корд')} →</a><br>` : ''}
+ ${p.id === 'P074' ? `<div id="kord"></div><a class="textlink" href="#baltic-1919?step=helsinki">${t('Балтыйская місія · Хельсінкі', 'Балтийская миссия · Хельсинки')} →</a>` : ''}
  ${p.id === 'P031' ? `<a class="textlink" href="#ladnov-1920">${t('Выступ у Жэневе', 'Выступление в Женеве')} · 1920-12-14 →</a><br>` : ''}
  ${pragueCity[p.id] ? `<a class="textlink" href="#prague-1919?city=${pragueCity[p.id]}">${t('Перапіска з Прагай', 'Переписка с Прагой')} · 1920 →</a><br>` : ''}
  ${['P032', 'P008'].includes(p.id) ? `<a class="textlink" href="#odesa-1919${p.id === 'P008' ? '?stop=warsaw' : ''}">${t('Консульства БНР у Адэсе', 'Консульство БНР в Одессе')} · 1918–1919 →</a>` : ''}

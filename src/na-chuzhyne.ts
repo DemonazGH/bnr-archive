@@ -3,7 +3,7 @@ import './na-chuzhyne.css'
 
 const issue = 'https://knihi.com/none/Na_cuzynie_pdf.zip.html'
 const photos = base + 'photos/na-chuzhyne/'
-const credits = (
+export const credits = (
   page: number,
 ) => `<div class="nc-credit"><cite lang="be">«На чужыне»</cite>, ${t('Рыга, сакавік', 'Рига, март')} 1920, № 1, с. ${page}.
   ${t('Фатограф не пазначаны.', 'Фотограф не указан.')}
