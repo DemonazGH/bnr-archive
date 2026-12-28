@@ -1,4 +1,5 @@
 import { t, lang, base, byYear, events, esc, prose, navTitle, inline } from './archive'
+import telegram from '../data/telegram-1919.json'
 import essays from '../data/essays.json'
 import dict from '../data/essay-links.json'
 import places from '../data/locations.json'
@@ -28,6 +29,12 @@ function stories() {
       '1919-12-14',
       t('Бюлетэнь № 1', 'Бюллетень № 1'),
       t('Хто ўвайшоў у прэзідыум Рады і ва ўрад Ластоўскага? Знайдзі кожнае імя на аркушы.', 'Кто вошёл в президиум Рады и в правительство Ластовского? Найди каждое имя на листе.'),
+    ],
+    [
+      'telegram-1919',
+      '1919-12-17',
+      t(telegram.title[0], telegram.title[1]),
+      t(telegram.teaser[0], telegram.teaser[1]),
     ],
     [
       'baltic-1919',
