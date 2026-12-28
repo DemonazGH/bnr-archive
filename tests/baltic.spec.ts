@@ -15,7 +15,15 @@ test('Baltic mission · route, sources and Chervyakov', async ({page}) => {
     for (const s of data.steps) {
       await select.selectOption(s.id)
       await expect(detail.locator('h3')).toHaveText(s.title[j])
-      await expect(detail.locator('a')).toHaveCount(s.report ? 2 : 1)
+      await expect(detail.locator('a')).toHaveCount(s.id === 'helsinki' ? 3 : s.report ? 2 : 1)
+      if (s.id === 'helsinki') {
+        const source = 'a[href="https://digi.kansalliskirjasto.fi/sanomalehti/binding/1176105?page=5"]'
+        await expect(detail.locator(source)).toHaveText(/№ 330/)
+        await expect(detail).toContainText(j ? '4 декабря' : '4 снежня')
+        await expect(page.locator('.od-body section').filter({ has: page.locator(source) }))
+          .toContainText(j ? '12 ноября 1919' : '12 лістапада 1919')
+        await expect(page.locator('.od-sources')).toContainText('Tietoja Walko-Wenäjän tasawallasta')
+      }
       await expect(page.locator('.bt-active')).toHaveAttribute('data-leg', s.id)
       await expect(page).toHaveURL(new RegExp('step='+s.id+'$'))
       expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true)
