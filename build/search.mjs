@@ -44,6 +44,7 @@ try {
   await add('mail-1920', [await read('mail-1920'), 'Варшава Прага Берлин Берлін Рыга Рига Парыж Париж'])
   await add('prague-1919', [await read('prague-1919'), 'LCVA 582/2/30 Вершынін'])
   await add('ladnov-1920', [await read('ladnov-1920'), 'Archives privées 13'])
+  await add('finland-1919', [await read('finland-1919'), 'XII 1042 Acton Donner'])
   await add('baltic-1919', [await read('baltic-1919'), 'LCVA 582/2/32 582/2/40'])
   await add('odesa-1919', await read('odesa-1919'))
   await add('vilnia-1920', await read('vilnia-1920'))
