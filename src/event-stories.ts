@@ -2,6 +2,7 @@ import { esc, t } from './archive'
 
 // Keep the map and timeline on the same passage, even for cities that share a story.
 const stories: Record<string, [href: string, be: string, ru: string]> = {
+  E037: ['#baltic-1919?step=helsinki', 'Што пісаў Душэўскі пра прызнанне БНР', 'Что писал Душевский о признании БНР'],
   E131: ['#odesa-1919', 'Консульства БНР у Адэсе', 'Консульство БНР в Одессе'],
   E132: ['#odesa-1919?stop=odesa', 'Шлях Сцяпана Некрашэвіча', 'Путь Степана Некрашевича'],
   E130: ['#prague-1919?city=prague', 'Прадстаўніцтва ў Празе', 'Представительство в Праге'],

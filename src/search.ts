@@ -4,6 +4,7 @@ import riga from '../data/mail-riga.json'
 import mail from '../data/mail-1920.json'
 import prague from '../data/prague-1919.json'
 import ladnov from '../data/ladnov-1920.json'
+import baltic from '../data/baltic-1919.json'
 import odesa from '../data/odesa-1919.json'
 import vilnia from '../data/vilnia-1920.json'
 import essays from '../data/essays.json'
@@ -44,6 +45,7 @@ function records() {
   add('mail-1920', t(mail.title[0], mail.title[1]), t('Карта', 'Карта') + ' · ' + mail.date, JSON.stringify(mail) + ' Варшава Прага Берлин Берлін Рыга Рига Парыж Париж')
   add('prague-1919', t(prague.title[0], prague.title[1]), story + ' · 1919–1920', JSON.stringify(prague) + ' LCVA 582/2/30 Вершынін')
   add('ladnov-1920', t(ladnov.title[0], ladnov.title[1]), story + ' · 1920', JSON.stringify(ladnov) + ' Archives privées 13')
+  add('baltic-1919', t(baltic.title[0], baltic.title[1]), story + ' · 1919–1920', JSON.stringify(baltic) + ' LCVA 582/2/32 582/2/40')
   add('odesa-1919', t(odesa.title[0], odesa.title[1]), story + ' · 1918–1919', JSON.stringify(odesa))
   add('vilnia-1920', t(vilnia.title[0], vilnia.title[1]), story + ' · 1920-04-30', JSON.stringify(vilnia))
   add('rada-1919', t('Дзве Рады, два ўрады', 'Две Рады, два правительства'), story + ' · 1919',
