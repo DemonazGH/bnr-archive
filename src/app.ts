@@ -198,7 +198,9 @@ async function route(keep = false) {
     } else if (key === 'passports') {
       const { renderPassports } = await import('./passports')
       if (seq !== revision) return
-      cleanup = renderPassports(view, params)
+      // Read after the lazy import so a language change keeps even the latest keystroke.
+      const query = keep && same ? view.querySelector<HTMLInputElement>('#pc-name')?.value : undefined
+      cleanup = renderPassports(view, params, query)
     } else if (key === 'passport' || key === 'hymans') {
       const stories = await import('./stories')
       if (seq !== revision) return

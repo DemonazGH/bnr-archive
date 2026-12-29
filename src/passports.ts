@@ -33,7 +33,7 @@ function linksFor(record: RecordData) {
     .join('')
 }
 
-export function renderPassports(root: HTMLElement, params: URLSearchParams) {
+export function renderPassports(root: HTMLElement, params: URLSearchParams, query = '') {
   const records = collection.records
   const record = records.find((r) => r.id === params.get('id')) || records[0]
   const number = numberLabel(record)
@@ -68,7 +68,6 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
       </div>
       <div class="pc-guides">
         <a class="textlink" href="#passport-issuance">${t('Як выдавалі пашпарты', 'Как выдавали паспорта')} →</a>
-        <a class="textlink" href="#galewski">${t('Друкарня Галеўскага', 'Типография Галевского')} →</a>
         <a class="textlink" href="#passport">${t('Агляд і геаграфія', 'Обзор и география')} →</a>
       </div>
     </div>
@@ -111,7 +110,13 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
         : ''
     }
   </section>`
-  const destroyCatalogue = mountPassportCatalogue(root.querySelector<HTMLDetailsElement>('.pc-catalogue')!, record)
+  const catalogue = root.querySelector<HTMLDetailsElement>('.pc-catalogue')!
+  const destroyCatalogue = mountPassportCatalogue(catalogue, record, query)
+  if (record.id === 'klara' || !params.has('id')) {
+    const related = record.id === 'klara' ? catalogue : catalogue.querySelector('.pc-found')!
+    related.insertAdjacentHTML('afterend',
+      `<a class="textlink" href="#galewski">${t('Друкарня Галеўскага і пашпарт Клары Заяц', 'Типография Галевского и паспорт Клары Заяц')} →</a>`)
+  }
   const gallery = pages.length ? mountGallery(root, record.id, pages, Number(params.get('page'))) : null
   const map = root.querySelector<HTMLElement>('.pc-map')
   const revealPage = (page?: number) => page && gallery ? () => gallery.reveal(page) : undefined
