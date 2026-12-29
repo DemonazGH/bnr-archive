@@ -1,4 +1,5 @@
 import { t, lang, base, byYear, events, esc, prose, navTitle, inline } from './archive'
+import belvedere from '../data/belvedere-1919.json'
 import telegram from '../data/telegram-1919.json'
 import essays from '../data/essays.json'
 import dict from '../data/essay-links.json'
@@ -23,6 +24,12 @@ function stories() {
         'Параўнай склад і паўнамоцтвы Народнай і Найвышэйшай Радаў.',
         'Сравни состав и полномочия Народной и Высшей Рад.',
       ),
+    ],
+    [
+      'belvedere-1919',
+      '1919-11-20 — 21',
+      t(belvedere.title[0], belvedere.title[1]),
+      t(belvedere.teaser[0], belvedere.teaser[1]),
     ],
     [
       'bulletin-1919',

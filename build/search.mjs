@@ -48,6 +48,7 @@ try {
   await add('baltic-1919', [await read('baltic-1919'), 'LCVA 582/2/32 582/2/40'])
   await add('odesa-1919', await read('odesa-1919'))
   await add('vilnia-1920', await read('vilnia-1920'))
+  await add('belvedere-1919', await read('belvedere-1919'))
   await add('telegram-1919', await read('telegram-1919'))
   await add('galewski', await read('galewski'))
   await add('rada-1919', ['Дзве Рады два ўрады Две Рады два правительства Раскол Найвышэйшая Высшая Народная Рада 1919 Луцкевіч Луцкевич Ластоўскі Ластовский',

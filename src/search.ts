@@ -8,6 +8,7 @@ import finland from '../data/finland-1919.json'
 import baltic from '../data/baltic-1919.json'
 import odesa from '../data/odesa-1919.json'
 import vilnia from '../data/vilnia-1920.json'
+import belvedere from '../data/belvedere-1919.json'
 import telegram from '../data/telegram-1919.json'
 import press from '../data/galewski.json'
 import essays from '../data/essays.json'
@@ -52,6 +53,7 @@ function records() {
   add('baltic-1919', t(baltic.title[0], baltic.title[1]), story + ' · 1919–1920', JSON.stringify(baltic) + ' LCVA 582/2/32 582/2/40')
   add('odesa-1919', t(odesa.title[0], odesa.title[1]), story + ' · 1918–1919', JSON.stringify(odesa))
   add('vilnia-1920', t(vilnia.title[0], vilnia.title[1]), story + ' · 1920-04-30', JSON.stringify(vilnia))
+  add('belvedere-1919', t(belvedere.title[0], belvedere.title[1]), story + ' · 1919', JSON.stringify(belvedere))
   add('telegram-1919', t(telegram.title[0], telegram.title[1]), story + ' · 1919', JSON.stringify(telegram))
   add('rada-1919', t('Дзве Рады, два ўрады', 'Две Рады, два правительства'), story + ' · 1919',
     'Раскол Найвышэйшая Рада Высшая Рада Народная Рада Серада Середа Уласаў Власов Луцкевіч Луцкевич Ластоўскі Ластовский Цвікевіч Цвикевич 1561 1563 1572 1617 1619 582/1/4 582/2/39')
