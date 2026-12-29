@@ -31,7 +31,7 @@ function routeHeader(key: string) {
       ? 'persons'
       : key.startsWith('source-')
         ? 'sources'
-        : /^(r-|issue-|hymans|passport$|charters|lesson|prague-1919$|ladnov-1920$|finland-1919$|baltic-1919$|odesa-1919$|vilnia-1920$|telegram-1919$|belvedere-1919$|rada-1919$|bulletin-1919$|lurie$|centre-lithuania$|geneva-1923$|geneva-1920$|prague-1931$|hadleuski-1926$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
+        : /^(r-|issue-|hymans|passport$|charters|lesson|prague-1919$|ladnov-1920$|finland-1919$|baltic-1919$|odesa-1919$|vilnia-1920$|telegram-1919$|belvedere-1919$|grodno-schools$|rada-1919$|bulletin-1919$|lurie$|centre-lithuania$|geneva-1923$|geneva-1920$|prague-1931$|hadleuski-1926$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
           ? 'stories'
           : key === 'passport-issuance' || key === 'galewski'
             ? 'passports'
@@ -90,6 +90,10 @@ async function route(keep = false) {
       const { renderVilnia } = await import('./vilnia-1920')
       if (seq !== revision) return
       cleanup = renderVilnia(view, params)
+    } else if (key === 'grodno-schools') {
+      const { renderGrodnoSchools } = await import('./grodno-schools')
+      if (seq !== revision) return
+      renderGrodnoSchools(view, params)
     } else if (key === 'belvedere-1919') {
       const { renderBelvedere } = await import('./belvedere')
       if (seq !== revision) return
@@ -246,6 +250,7 @@ async function route(keep = false) {
   document.title = isHome || !title ? brand : title + ' — ' + brand
   const record =
     !keep && ((key === 'prague-1919' && params.has('city')) || (key === 'ladnov-1920' && params.has('source'))) ? get('#dp-choice')
+    : key === 'grodno-schools' && !keep && params.has('place') ? get('#gs-atlas')
     : key === 'belvedere-1919' && !keep && params.has('place') ? get('#bv-schools')
     : key === 'belvedere-1919' && !keep && params.has('topic') ? get('#bv-compare')
     : key === 'telegram-1919' && !keep && params.has('compare') && params.get('part') !== 'timeline' ? get('#tg-compare')

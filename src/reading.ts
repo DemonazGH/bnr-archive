@@ -1,4 +1,5 @@
 import { t, lang, base, byYear, events, esc, prose, navTitle, inline } from './archive'
+import schools from '../data/grodno-schools.json'
 import belvedere from '../data/belvedere-1919.json'
 import telegram from '../data/telegram-1919.json'
 import essays from '../data/essays.json'
@@ -42,6 +43,12 @@ function stories() {
       '1919-12-17',
       t(telegram.title[0], telegram.title[1]),
       t(telegram.teaser[0], telegram.teaser[1]),
+    ],
+    [
+      'grodno-schools',
+      '1919–1920',
+      t(schools.title[0], schools.title[1]),
+      t(schools.teaser[0], schools.teaser[1]),
     ],
     [
       'baltic-1919',
