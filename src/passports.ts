@@ -68,6 +68,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
       </div>
       <div class="pc-guides">
         <a class="textlink" href="#passport-issuance">${t('Як выдавалі пашпарты', 'Как выдавали паспорта')} →</a>
+        <a class="textlink" href="#galewski">${t('Друкарня Галеўскага', 'Типография Галевского')} →</a>
         <a class="textlink" href="#passport">${t('Агляд і геаграфія', 'Обзор и география')} →</a>
       </div>
     </div>

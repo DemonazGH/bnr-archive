@@ -49,6 +49,7 @@ try {
   await add('odesa-1919', await read('odesa-1919'))
   await add('vilnia-1920', await read('vilnia-1920'))
   await add('telegram-1919', await read('telegram-1919'))
+  await add('galewski', await read('galewski'))
   await add('rada-1919', ['Дзве Рады два ўрады Две Рады два правительства Раскол Найвышэйшая Высшая Народная Рада 1919 Луцкевіч Луцкевич Ластоўскі Ластовский',
     (await read('documents')).records.filter(r => ['supreme-1919','cabinet-1919'].includes(r.id))])
   await add('bulletin-1919', ['Бюлетэнь Бюллетень № 1 1919-12-13 1919-12-14 akc.1754 MBC 12954',
