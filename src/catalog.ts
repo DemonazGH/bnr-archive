@@ -424,6 +424,7 @@ export function profile(p: Person) {
  ${['P032', 'P008'].includes(p.id) ? `<a class="textlink" href="#odesa-1919${p.id === 'P008' ? '?stop=warsaw' : ''}">${t('Консульства БНР у Адэсе', 'Консульство БНР в Одессе')} · 1918–1919 →</a>` : ''}
  ${p.id === 'P004' || p.id === 'P017' ? `<a class="textlink" href="#vilnia-1920?node=${p.id === 'P004' ? 'luckevic' : 'duseuski'}">${t('Вільня · дзевяць подпісаў', 'Вильня · девять подписей')} · 1920-04-30 →</a>` : ''}
  ${diplomacy.records.some(d => ['supreme-1919', 'cabinet-1919', 'bulletin-1919'].includes(d.id) && d.people.some(id => p.id === id)) ? `<a class="textlink" href="#rada-1919?day=${['P002','P040','P054','P073','P003','P007','P010','P014','P072','P055'].includes(p.id) ? '14' : '28'}">${t('Дзве Рады, два ўрады', 'Две Рады, два правительства')} · 1919 →</a>` : ''}
+ ${p.id === 'P008' ? `<a class="textlink" href="#galewski">${t('«Беларусь» і друкарня Галеўскага', '«Беларусь» и типография Галевского')} · 1919 →</a>` : ''}
  ${['P006','P010'].includes(p.id) ? `<a class="textlink" href="#telegram-1919">${t('Тэлеграма ў Берлін', 'Телеграмма в Берлин')} · 1919-12-14 →</a>` : ''}
  ${p.id === 'P069' ? `<figure class="nc-portrait">
    <a href="${base}photos/lurie/portrait.webp"><img width="600" height="868" src="${base}photos/lurie/portrait.webp" alt="${esc(name(p))}"></a>

@@ -9,6 +9,7 @@ import baltic from '../data/baltic-1919.json'
 import odesa from '../data/odesa-1919.json'
 import vilnia from '../data/vilnia-1920.json'
 import telegram from '../data/telegram-1919.json'
+import press from '../data/galewski.json'
 import essays from '../data/essays.json'
 import atlas from '../data/atlas.json'
 import geography from '../data/locations.json'
@@ -221,6 +222,7 @@ function records() {
   }
   const collection = t('Пашпарты БНР', 'Паспорта БНР')
   add('passports', collection, story, 'Пашпарты БНР Паспорта БНР passports')
+  add('galewski', t(press.title[0], press.title[1]), collection, JSON.stringify(press))
   const guide = t('Як выдавалі пашпарты БНР', 'Как выдавали паспорта БНР')
   add('passport-issuance', guide, story, 'Як выдавалі пашпарты БНР Как выдавали паспорта БНР консульства бланкі бланки тарыф тариф 1919 1920 1921 1922')
   for (const p of passportIndex) {

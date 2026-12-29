@@ -33,7 +33,7 @@ function routeHeader(key: string) {
         ? 'sources'
         : /^(r-|issue-|hymans|passport$|charters|lesson|prague-1919$|ladnov-1920$|finland-1919$|baltic-1919$|odesa-1919$|vilnia-1920$|telegram-1919$|rada-1919$|bulletin-1919$|lurie$|centre-lithuania$|geneva-1923$|geneva-1920$|prague-1931$|hadleuski-1926$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
           ? 'stories'
-          : key === 'passport-issuance'
+          : key === 'passport-issuance' || key === 'galewski'
             ? 'passports'
             : key === 'wanted'
               ? 'documents'
@@ -187,6 +187,10 @@ async function route(keep = false) {
       const { renderZacharka } = await import('./zacharka')
       if (seq !== revision) return
       renderZacharka(view)
+    } else if (key === 'galewski') {
+      const { galewski } = await import('./galewski')
+      if (seq !== revision) return
+      view.innerHTML = galewski()
     } else if (key === 'passport-issuance') {
       const { issuance } = await import('./passport-issuance')
       if (seq !== revision) return
@@ -194,7 +198,9 @@ async function route(keep = false) {
     } else if (key === 'passports') {
       const { renderPassports } = await import('./passports')
       if (seq !== revision) return
-      cleanup = renderPassports(view, params)
+      // Read after the lazy import so a language change keeps even the latest keystroke.
+      const query = keep && same ? view.querySelector<HTMLInputElement>('#pc-name')?.value : undefined
+      cleanup = renderPassports(view, params, query)
     } else if (key === 'passport' || key === 'hymans') {
       const stories = await import('./stories')
       if (seq !== revision) return

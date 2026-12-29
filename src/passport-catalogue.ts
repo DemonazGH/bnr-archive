@@ -12,7 +12,7 @@ const kinds: Record<string, [string, string]> = {
 }
 const title = (kind: string) => t(...kinds[kind])
 
-export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordData) {
+export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordData, query: string) {
   const unknown = t('Месца не ўдакладненае', 'Место не уточнено')
   const rows = collection.records.map((record) => {
     const issue = record.places.find((p) => p.role === 'issue')
@@ -54,6 +54,7 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
   <div class="pc-found" role="status"></div>
   <nav class="pc-groups" aria-label="${choose}"></nav>`
   const input = root.querySelector<HTMLInputElement>('#pc-name')!
+  input.value = query
   const select = root.querySelector<HTMLSelectElement>('#pc-city')!
   const panel = root.querySelector<HTMLElement>('#pc-locations')!
   const toggle = root.querySelector<HTMLButtonElement>('[aria-controls="pc-locations"]')!
