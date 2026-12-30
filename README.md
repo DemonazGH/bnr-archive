@@ -16,6 +16,8 @@ Astro and TypeScript turn linked JSON records into a static site with full-text 
 
 - [Аляксандр Вальковіч](https://demonazgh.github.io/bnr-archive/#passports?id=valkovich) і [Аляксандра Вальковіч](https://demonazgh.github.io/bnr-archive/#passports?id=valkovich-aleksandra) атрымалі пашпарты ў Коўне 1923-01-13. № 725 і 726 — нумары запісаў у консульскай кнізе і верагодныя нумары пашпартоў.
 
+- [Сімон Танкель, № 220](https://demonazgh.github.io/bnr-archive/#passports?id=tankel) і [Хоне Багарад](https://demonazgh.github.io/bnr-archive/#passports?id=bogorad) звярнуліся ў консульства БНР у Рызе пасля падзей 1920-06-01. Фатаграфіі копій заяў апублікаваныя з дазволу аўтаркі здымкаў. LNA LVVA, ф. 2574, воп. 2, спр. 3, арк. 81 і 80 адпаведна. У заяве Танкеля пазначана 10 лютага без года. Нумар пашпарта Багарада невядомы.
+
 - [Пашпарт Язэпа Мамонькі № 102](https://demonazgh.github.io/bnr-archive/#passports?id=mamonka) згадваецца ў рапарце Кастуся Езавітава ад 1920-07-13. У ім пазначаны нумар, але тып пашпарта застаецца невядомым.
 
 - [Пашпарт Ганны Галавінскай № 508](https://demonazgh.github.io/bnr-archive/#passports?id=halavinskaja) адкрывае раздзел «Тып пашпарта не ўстаноўлены». У консульскай кнізе пазначаны нумар пашпарта і дата падаўжэння. Дакладная дата выдачы невядомая.

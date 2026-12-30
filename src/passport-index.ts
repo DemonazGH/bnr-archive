@@ -81,6 +81,21 @@ export const passportIndex: Passport[] = [
     links: ['S151'],
   },
   {
+    id: 'tankel',
+    holder: ['Сімон Танкель', 'Симон Танкель'],
+    number: '220',
+    keywords:
+      'Сімона Танкеля Симона Танкеля Семён Семен Simon Tankel Semen Tankiel Semena Tankela Рыга Рига Riga Верманскі Верманский 1920 LVVA 2574/2/3',
+    links: ['S240'],
+  },
+  {
+    id: 'bogorad',
+    holder: ['Хоне Багарад', 'Хоне Богорад'],
+    keywords:
+      'Хонэ Багарада Богорада Богорадъ Hone Bogorad Hone Bogorod Bogorods Bogorode Рыга Рига Riga 1892 1920 LVVA 2574/2/3',
+    links: ['S240'],
+  },
+  {
     id: 'mamonka',
     holder: ['Язэп Мамонька', 'Иосиф Мамонько'],
     number: '102',

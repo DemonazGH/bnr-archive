@@ -785,7 +785,7 @@ test('Passport catalogue groups by kind and city, then orders by issue date', as
   const diplomatic = catalogue.locator('[data-kind="diplomatic"]')
   await expect(civil.locator('a')).toHaveCount(7)
   await expect(diplomatic.locator('a')).toHaveCount(10)
-  await expect(catalogue.locator('[data-kind="unknown"] a')).toHaveCount(4)
+  await expect(catalogue.locator('[data-kind="unknown"] a')).toHaveCount(6)
   await expect(diplomatic.locator('h3').last()).toContainText('не ўдакладненае')
   const berlin = civil.locator('.pc-city').filter({ hasText: 'Берлін' })
   await expect(berlin.locator('time')).toHaveText(['1920', '1920-11-04', '1923-03-15', '1923-06-22'])
@@ -880,6 +880,48 @@ test('Stanislava’s biography links to her own passport and onward to passport 
     await expect(page.locator('.dc-detail h1')).toContainText(name)
     await expect(page.locator('.dc-detail h1')).not.toContainText('№')
     await expect(page.locator('.dc-people a[href="#p-P064"]')).toBeVisible()
+  }
+})
+
+test('Riga statements link both holders and show the correct leaf in each language', async ({ page }) => {
+  const catalogue = page.locator('.pc-catalogue')
+  const gallery = page.locator('.pc-gallery')
+  for (const [language, tankel, bogorad] of [
+    ['be', 'Сімон Танкель', 'Хоне Багарад'],
+    ['ru', 'Симон Танкель', 'Хоне Богорад'],
+  ]) {
+    await page.goto('#passports')
+    await page.locator(`[data-lang="${language}"]`).click()
+    const search = catalogue.getByRole('searchbox')
+    await search.fill('Hone Bogorod')
+    await expect(catalogue.locator('nav a')).toHaveCount(1)
+    await expect(catalogue.locator('nav a')).toContainText(bogorad)
+    await search.fill('№ 220')
+    const entry = catalogue.locator('[data-kind="unknown"] a')
+    await expect(entry).toContainText(tankel + ' № 220')
+    await expect(entry.locator('.pc-undated')).toContainText('1920-06-01')
+    await entry.click()
+    for (const [id, name, leaf, fragment] of [
+      ['tankel', tankel, '81', '№ 220'],
+      ['bogorad', bogorad, '80', 'Хоне Богорадъ'],
+    ]) {
+      await expect(page.locator('.pc-record h2')).toHaveText(name)
+      await expect(page.locator('.pc-type b')).toHaveCount(id === 'tankel' ? 1 : 0)
+      await expect(page.locator('.pc-transcript')).toContainText(fragment)
+      await expect(gallery.locator('.pc-credit')).toContainText(`LNA LVVA, 2574. f., 2. apr., 3. l., ${leaf}. lp.`)
+      const photo = gallery.locator('[data-zoom] img')
+      await expect(photo).toHaveAttribute('src', `/bnr-archive/photos/${id}/lvva-2574-2-3-${leaf}.jpg`)
+      await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+      await gallery.locator('[data-zoom]').click()
+      await expect(gallery.locator('dialog img')).toHaveJSProperty('src', await photo.evaluate((img: HTMLImageElement) => img.src))
+      await gallery.locator('[data-close]').click()
+      await expect(page.locator('.pc-geo .pm-item')).toHaveAttribute('data-role', 'record')
+      await expect(page.locator('.pc-provenance a[href="#source-S240"]')).toBeVisible()
+      await checkLayout(page)
+      if (id === 'tankel') await page.locator('.pc-provenance a[href="#passports?id=bogorad"]').click()
+    }
+    await page.locator('.pc-provenance a[href="#documents?id=passport-bogorad"]').click()
+    await expect(page.locator('.dc-detail h1')).toHaveText(bogorad)
   }
 })
 
@@ -1003,7 +1045,7 @@ test('Passport issue map excludes visa and extension locations', async ({ page }
   await catalogue.getByRole('searchbox').fill('Лібіна')
   await expect(catalogue.getByRole('status')).toContainText('Нічога')
   await catalogue.locator('[data-reset]').click()
-  await expect(catalogue.locator('nav a')).toHaveCount(21)
+  await expect(catalogue.locator('nav a')).toHaveCount(23)
   await expect(catalogue.getByRole('searchbox')).toBeFocused()
   await catalogue.locator('a[href="#passports?id=duseuski-474"]').click()
   await page.locator('.pc-provenance a[href="#passports?id=duseuski-19"]').click()
