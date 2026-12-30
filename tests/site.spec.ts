@@ -848,6 +848,16 @@ test('Archivy passports connect owners, published records and the catalogue in b
   }
 })
 
+async function openPassportSearch(page: Page, language: string) {
+  await page.goto('#passports')
+  const search = page.locator('.pc-catalogue').getByRole('searchbox')
+  await expect(search).toBeVisible()
+  await page.locator(`[data-lang="${language}"]`).click()
+  // The language switch replaces the input after the asynchronous route loads.
+  await expect(search).toHaveAccessibleName(language === 'be' ? 'Імя ці нумар пашпарта' : 'Имя или номер паспорта')
+  return search
+}
+
 test('Stanislava’s biography links to her own passport and onward to passport 101', async ({ page }) => {
   const route = '#passports?id=lastouskaja'
   const links = page.locator('.pc-provenance')
@@ -855,10 +865,9 @@ test('Stanislava’s biography links to her own passport and onward to passport 
     ['be', 'Станіслава', 'Біяграфія'],
     ['ru', 'Станислава', 'Биография'],
   ]) {
-    await page.goto('#passports')
-    await page.locator(`[data-lang="${language}"]`).click()
+    const search = await openPassportSearch(page, language)
     const catalogue = page.locator('.pc-catalogue')
-    await catalogue.getByRole('searchbox').fill(name)
+    await search.fill(name)
     const entry = catalogue.locator(`[data-kind="diplomatic"] a[href="${route}"]`)
     await expect(entry).toContainText(name)
     await expect(entry).not.toContainText('№')
@@ -890,9 +899,7 @@ test('Riga statements link both holders and show the correct leaf in each langua
     ['be', 'Сімон Танкель', 'Хоне Багарад'],
     ['ru', 'Симон Танкель', 'Хоне Богорад'],
   ]) {
-    await page.goto('#passports')
-    await page.locator(`[data-lang="${language}"]`).click()
-    const search = catalogue.getByRole('searchbox')
+    const search = await openPassportSearch(page, language)
     await search.fill('Hone Bogorod')
     await expect(catalogue.locator('nav a')).toHaveCount(1)
     await expect(catalogue.locator('nav a')).toContainText(bogorad)
@@ -931,9 +938,7 @@ test('Passport 102 links the report and the holder without assigning an issue da
     ['be', 'Язэп Мамонька', '№ 102'],
     ['ru', 'Иосиф Мамонько', 'Мамонька'],
   ]) {
-    await page.goto('#passports')
-    await page.locator(`[data-lang="${language}"]`).click()
-    const search = catalogue.getByRole('searchbox')
+    const search = await openPassportSearch(page, language)
     for (const term of ['№ 212', '292', 'Wolkowitz', 'Volkovitz']) {
       await search.fill(term)
       await expect(catalogue.locator('nav a')).toHaveCount(0)
@@ -995,9 +1000,7 @@ test('Valkovich spouses keep the uncertainty label in search, both catalogues an
   const catalogue = page.locator('.pc-catalogue')
   for (const [language, label, surname] of [['be', 'Верагодны № ', 'Валковіч'], ['ru', 'Вероятный № ', 'Валкович']]) {
     for (const [id, spouse, number] of [['valkovich', 'valkovich-aleksandra', '725'], ['valkovich-aleksandra', 'valkovich', '726']]) {
-      await page.goto('#passports')
-      await page.locator(`[data-lang="${language}"]`).click()
-      const search = catalogue.getByRole('searchbox')
+      const search = await openPassportSearch(page, language)
       await search.fill(surname)
       await expect(catalogue.locator('nav a')).toHaveCount(2)
       await search.fill('№ ' + number)
@@ -1028,9 +1031,8 @@ test('Passport 508 remains unclassified in both languages and links to the regis
     ['be', 'Ганна Галавінская', 'Тып пашпарта не ўстаноўлены', 'Месца не ўдакладненае'],
     ['ru', 'Анна Головинская', 'Тип паспорта не установлен', 'Место не уточнено'],
   ]) {
-    await page.goto('#passports')
-    await page.locator(`[data-lang="${language}"]`).click()
-    await catalogue.getByRole('searchbox').fill('№ 508')
+    const search = await openPassportSearch(page, language)
+    await search.fill('№ 508')
     await expect(catalogue.locator('nav a')).toHaveCount(1)
     await expect(group.locator('h2')).toContainText(category)
     await expect(group.locator('h3')).toHaveText(city)
