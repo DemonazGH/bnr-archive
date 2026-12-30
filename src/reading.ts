@@ -1,4 +1,5 @@
 import { t, lang, base, byYear, events, esc, prose, navTitle, inline } from './archive'
+import geneva1921 from '../data/geneva-1921.json'
 import luzino from '../data/luzino-1920.json'
 import schools from '../data/grodno-schools.json'
 import belvedere from '../data/belvedere-1919.json'
@@ -80,6 +81,12 @@ function stories() {
       '1918–1919',
       t('Консульства БНР у Адэсе', 'Консульство БНР в Одессе'),
       t('Два эшалоны дадому і дарога самога консула. Прасочым шлях Сцяпана Некрашэвіча па рахунку за праезд.', 'Два эшелона домой и дорога самого консула. Проследим путь Степана Некрашевича по счёту за проезд.'),
+    ],
+    [
+      'geneva-1921',
+      '1921-06-27',
+      t(geneva1921.title[0], geneva1921.title[1]),
+      t(geneva1921.teaser[0], geneva1921.teaser[1]),
     ],
     [
       'luzino-1920',
