@@ -21,6 +21,7 @@ function linksFor(record: RecordData) {
   const event = links.find((id) => id.startsWith('E'))
   return [
     person && `<a href="#p-${person.id}">${esc(name(person))}</a> · ${local(record.role)}`,
+    record.id === 'mamonka' && `<a href="#luzino-1920">${t('Зніклыя сто тысяч марак', 'Пропавшие сто тысяч марок')}</a> · 1920-03`,
     signer && `<a href="#p-${signer.id}">${esc(name(signer))}</a> · ${t('Падпісаў пашпарт', 'Подписал паспорт')}`,
     relative &&
       record.relation &&

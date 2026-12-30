@@ -46,6 +46,7 @@ try {
   await add('ladnov-1920', [await read('ladnov-1920'), 'Archives privées 13'])
   await add('finland-1919', [await read('finland-1919'), 'XII 1042 Acton Donner'])
   await add('baltic-1919', [await read('baltic-1919'), 'LCVA 582/2/32 582/2/40'])
+  await add('luzino-1920', [await read('luzino-1920'), 'LCVA 582/2/54 Joseph Mamonko 100 000'])
   await add('odesa-1919', await read('odesa-1919'))
   await add('vilnia-1920', await read('vilnia-1920'))
   await add('grodno-schools', await read('grodno-schools'))
