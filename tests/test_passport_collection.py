@@ -160,6 +160,27 @@ class PassportCollectionTest(unittest.TestCase):
         for key in ("bio", "bioB"):
             self.assertIn("Рады БНР", owner[key]["b"])
 
+    def test_riga_statements_distinguish_incident_and_issue(self):
+        source = load("sources")["S240"]["t"]
+        for key, leaf, number, other in (("tankel", 81, "220", "bogorad"),
+                                         ("bogorad", 80, "", "tankel")):
+            with self.subTest(key=key):
+                record = self.by_id[key]
+                self.assertEqual(record["kind"], "unknown")
+                self.assertIsNone(record["issued"])
+                self.assertEqual(record["number"], number)
+                self.assertEqual(record["relative"], other)
+                self.assertIn(f"арк. {leaf}", source)
+                for lang in (0, 1):
+                    self.assertIn("1920-06-01", record["date"][lang])
+                    self.assertIn("522а", record["holding"][lang])
+                self.assertEqual([p["role"] for p in record["places"]], ["record"])
+                page, = record["pages"]
+                self.assertEqual(page["image"], f"photos/{key}/lvva-2574-2-3-{leaf}.jpg")
+                self.assertEqual(page["credit"], f"LNA LVVA, 2574. f., 2. apr., 3. l., {leaf}. lp.")
+        self.assertIn("№ 220 отъ 10.февраля", self.by_id["tankel"]["pages"][0]["transcript"])
+        self.assertIn("1892", self.by_id["bogorad"]["pages"][0]["transcript"])
+
     def test_mamonka_report_distinguishes_the_two_passports(self):
         record = self.by_id["mamonka"]
         self.assertEqual((record["person"], record["number"]), ("P055", "102"))
