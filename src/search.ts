@@ -6,6 +6,7 @@ import prague from '../data/prague-1919.json'
 import ladnov from '../data/ladnov-1920.json'
 import finland from '../data/finland-1919.json'
 import baltic from '../data/baltic-1919.json'
+import geneva1921 from '../data/geneva-1921.json'
 import luzino from '../data/luzino-1920.json'
 import odesa from '../data/odesa-1919.json'
 import vilnia from '../data/vilnia-1920.json'
@@ -53,6 +54,7 @@ function records() {
   add('ladnov-1920', t(ladnov.title[0], ladnov.title[1]), story + ' · 1920', JSON.stringify(ladnov) + ' Archives privées 13')
   add('finland-1919', t(finland.title[0], finland.title[1]), story + ' · 1919–1920', JSON.stringify(finland) + ' XII 1042 Acton Donner')
   add('baltic-1919', t(baltic.title[0], baltic.title[1]), story + ' · 1919–1920', JSON.stringify(baltic) + ' LCVA 582/2/32 582/2/40')
+  add('geneva-1921', t(geneva1921.title[0], geneva1921.title[1]), story + ' · 1921', JSON.stringify(geneva1921))
   add('luzino-1920', t(luzino.title[0], luzino.title[1]), story + ' · 1920', JSON.stringify(luzino) + ' LCVA 582/2/54 Joseph Mamonko 100 000')
   add('odesa-1919', t(odesa.title[0], odesa.title[1]), story + ' · 1918–1919', JSON.stringify(odesa))
   add('vilnia-1920', t(vilnia.title[0], vilnia.title[1]), story + ' · 1920-04-30', JSON.stringify(vilnia))

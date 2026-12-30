@@ -31,7 +31,7 @@ function routeHeader(key: string) {
       ? 'persons'
       : key.startsWith('source-')
         ? 'sources'
-        : /^(r-|issue-|hymans|passport$|charters|lesson|prague-1919$|ladnov-1920$|finland-1919$|baltic-1919$|luzino-1920$|odesa-1919$|vilnia-1920$|telegram-1919$|belvedere-1919$|grodno-schools$|rada-1919$|bulletin-1919$|lurie$|centre-lithuania$|geneva-1923$|geneva-1920$|prague-1931$|hadleuski-1926$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
+        : /^(r-|issue-|hymans|passport$|charters|lesson|prague-1919$|ladnov-1920$|finland-1919$|baltic-1919$|geneva-1921$|luzino-1920$|odesa-1919$|vilnia-1920$|telegram-1919$|belvedere-1919$|grodno-schools$|rada-1919$|bulletin-1919$|lurie$|centre-lithuania$|geneva-1923$|geneva-1920$|prague-1931$|hadleuski-1926$|memorial-1929$|vilna-1934$|prometheus-1936$|zacharka-(1928|1932)$)/.test(key)
           ? 'stories'
           : key === 'passport-issuance' || key === 'galewski'
             ? 'passports'
@@ -82,6 +82,10 @@ async function route(keep = false) {
       const { renderBaltic } = await import('./baltic')
       if (seq !== revision) return
       renderBaltic(view, params)
+    } else if (key === 'geneva-1921') {
+      const { renderGeneva1921 } = await import('./geneva-1921')
+      if (seq !== revision) return
+      renderGeneva1921(view, params)
     } else if (key === 'luzino-1920') {
       const { renderLuzino } = await import('./luzino')
       if (seq !== revision) return
@@ -261,6 +265,7 @@ async function route(keep = false) {
     : key === 'telegram-1919' && !keep && params.has('day') ? get('#tg-timeline')
     : key === 'finland-1919' && !keep && params.has('doc') ? get('#fi-docs')
     : key === 'baltic-1919' && !keep && params.has('step') ? get('#bt-map')
+    : key === 'geneva-1921' && !keep && params.has('doc') ? get('#gv-docs')
     : key === 'luzino-1920' && !keep && (params.has('stop') || params.has('doc'))
       ? get([...params.keys()].at(-1) === 'stop' ? '#lz-route' : '#lz-letters')
     : key === 'odesa-1919' && !keep && params.has('stop') ? get('#od-map')
