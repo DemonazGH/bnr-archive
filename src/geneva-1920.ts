@@ -1,5 +1,6 @@
 import data from '../data/geneva-1920.json'
 import { base, esc, t } from './archive'
+import { unScans } from './un-scans'
 import './geneva-1920.css'
 
 type Pair = string[]
@@ -239,7 +240,9 @@ export function renderGeneva1920(view: HTMLElement, params: URLSearchParams): ()
   let index = Number.isInteger(requested) && requested >= 1 && requested <= LAST ? requested - 1 : 0
   view.innerHTML = `<article class="g20">
     <a class="back" href="#league">← ${t('БНР і Ліга Нацый', 'БНР и Лига Наций')}</a>
-    ${head()}${chronology()}${meeting()}${ballot()}${trail()}${sources()}
+    ${head()}${chronology()}${meeting()}${ballot()}${trail()}
+    ${unScans('R586/11/9659/9659', 'R586/11/9682/9659')}
+    ${sources()}
     <footer class="g20-foot">
       <a class="textlink" href="#event-E060">${t('Храналогія', 'Хронология')} · E060 →</a>
       <a class="textlink" href="#league?id=mediation">${t('Ліга Нацый · 16 снежня', 'Лига Наций · 16 декабря')} →</a>

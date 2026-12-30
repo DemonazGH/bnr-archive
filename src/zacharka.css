@@ -319,7 +319,7 @@
 .z-notes h2 {
   font-size: 1.5rem;
 }
-.z-forms a,
+.z-forms a:not(:where(.un-gallery a)),
 .z-notes a,
 .z-related a {
   display: inline-flex;

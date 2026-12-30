@@ -1,5 +1,6 @@
 import { records } from '../data/league.json'
 import { esc, t } from './archive'
+import { unScans } from './un-scans'
 import './zacharka.css'
 
 // The numbers refer to the PDF viewer, counting from the front cover.
@@ -73,6 +74,7 @@ export function renderLugano(view: HTMLElement) {
         )}</p></div>
       </aside>
     </section>
+    ${unScans('R1829/1A/781/173')}
     <section class="z-chapter z-notes">
       <div><h2>${t('Да і пасля Лугана', 'До и после Лугано')}</h2>
         <p>${t(

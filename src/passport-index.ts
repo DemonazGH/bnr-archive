@@ -1,4 +1,4 @@
-import { t } from './archive'
+import { lang, t, type Language } from './archive'
 
 // Keep the full descriptions, scans and geography in the collection's lazy chunk.
 // Each backlink identifies a specific record, including officials who signed a passport.
@@ -6,6 +6,7 @@ type Passport = {
   id: string
   holder: [string, string]
   number?: string
+  probableNumber?: string
   keywords: string
   links: string[]
 }
@@ -72,6 +73,53 @@ export const passportIndex: Passport[] = [
     links: ['S134'],
   },
   {
+    id: 'halavinskaja',
+    holder: ['Ганна Галавінская', 'Анна Головинская'],
+    number: '508',
+    keywords:
+      'Ганны Галавінскай Анны Головинской Головінская Ганна Головинская Hanna Halavinskaja Anna Golovinskaya Магілёўшчына Могилёвщина 1891 1921 1924 1924-01-11 падаўжэнне продление LCVA 582/2/35 тып пашпарта не ўстаноўлены тип паспорта не установлен',
+    links: ['S151'],
+  },
+  {
+    id: 'tankel',
+    holder: ['Сімон Танкель', 'Симон Танкель'],
+    number: '220',
+    keywords:
+      'Сімона Танкеля Симона Танкеля Семён Семен Simon Tankel Semen Tankiel Semena Tankela Рыга Рига Riga Верманскі Верманский 1920 LVVA 2574/2/3',
+    links: ['S240'],
+  },
+  {
+    id: 'bogorad',
+    holder: ['Хоне Багарад', 'Хоне Богорад'],
+    keywords:
+      'Хонэ Багарада Богорада Богорадъ Hone Bogorad Hone Bogorod Bogorods Bogorode Рыга Рига Riga 1892 1920 LVVA 2574/2/3',
+    links: ['S240'],
+  },
+  {
+    id: 'mamonka',
+    holder: ['Язэп Мамонька', 'Иосиф Мамонько'],
+    number: '102',
+    keywords:
+      'Язэп Мамонько Язеп Мамонка Язэпа Мамонькі Иосиф Мамонька Осип Мамонько Мамоньки Jazep Mamońka Józef Mamońko Mamonka Mamonko 1920 Езавітаў Езовитов LCVA 582/2/54 LVVA 2574/2/3 Мажэйкі Можейки дыпламатычны дипломатический',
+    links: ['P055', 'S166', 'S241'],
+  },
+  {
+    id: 'valkovich',
+    holder: ['Аляксандр Вальковіч', 'Александр Валькович'],
+    probableNumber: '725',
+    keywords:
+      'Валкович Валковіч Вальковіча Аляксандра Вальковича Александр Иванович Aleksander Walkowicz Valkovich Коўна Ковно Kaunas Kovno Літва Литва 1923 1923-01-13 LCVA 582/2/35',
+    links: ['P057', 'S167'],
+  },
+  {
+    id: 'valkovich-aleksandra',
+    holder: ['Аляксандра Вальковіч', 'Александра Валькович'],
+    probableNumber: '726',
+    keywords:
+      'Валкович Валковіч Аляксандры Александры Aleksandra Walkowicz Alexandra Valkovich Коўна Ковно Kaunas Kovno Літва Литва 1923 1923-01-13 LCVA 582/2/35',
+    links: ['S167'],
+  },
+  {
     id: 'achramovic',
     holder: ['Васіль Ахрамовіч', 'Василий Ахрамович'],
     number: '126',
@@ -123,6 +171,13 @@ export const passportIndex: Passport[] = [
     links: ['P006', 'P007', 'P010', 'S142', 'E060'],
   },
   {
+    id: 'lastouskaja',
+    holder: ['Станіслава Кісель-Ластоўская', 'Станислава Кисель-Ластовская'],
+    keywords:
+      'Станіслава Ластоўская Станислава Ластовская Кісель-Корф Кисель-Корф Кісель-Корфф Корфф Ластоўская-Кісель Ластовская-Кисель Stase Kisiel Stasė Lastauskienė Stanislava Lastouskaja 1923 LCVA 582/1/49 582/1/43 582/2/35 дыпламатычны дипломатический',
+    links: ['P064', 'S145', 'S149'],
+  },
+  {
     id: 'vasilkouski',
     holder: ['Алег Васількоўскі', 'Олег Васильковский'],
     number: '302',
@@ -132,4 +187,21 @@ export const passportIndex: Passport[] = [
 ]
 
 export const passportRoute = (p: Passport) => 'passports?id=' + p.id
-export const passportTitle = (p: Passport) => t(...p.holder) + (p.number ? ' · № ' + p.number : '')
+
+// A passport mentioned alongside the holder's own, without an established issuer.
+// Neither reading belongs to the holder or to the Kovno register entries.
+export const passportComparison = {
+  numbers: ['292', '212'],
+  route: 'passports?id=mamonka&compare=valkovich',
+  title: ['Вальковіч · № 292 ці № 212?', 'Валкович · № 292 или № 212?'],
+  keywords: 'Валкович Валькович Вальковіч Валковіч Вальковіча Валковича Wolkowitz Volkovitz Valkovich 292/212 1920',
+} as const
+
+// The register identifies the entry. Only a separate reference confirms the passport number.
+export function numberLabel(p: Pick<Passport, 'number' | 'probableNumber'>, language: Language = lang) {
+  if (p.number) return '№ ' + p.number
+  if (p.probableNumber) return (language === 'be' ? 'Верагодны № ' : 'Вероятный № ') + p.probableNumber
+  return ''
+}
+
+export const passportTitle = (p: Passport) => [t(...p.holder), numberLabel(p)].filter(Boolean).join(' · ')

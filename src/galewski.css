@@ -1,0 +1,92 @@
+.gp {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+.gp header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 33%);
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+  padding-block: 12px 24px;
+}
+.gp h1 {
+  margin-block: 14px 20px;
+}
+.gp header > div p {
+  font: 1.12rem/1.65 var(--serif);
+  margin: 0;
+}
+.gp aside {
+  border-block: 4px double var(--red);
+  padding: 22px;
+  background: var(--soft);
+  font-size: .91rem;
+}
+.gp aside h2 {
+  margin: 6px 0;
+  font-size: 1.6rem;
+}
+.gp address {
+  font-style: normal;
+  margin-bottom: 4px;
+}
+.gp aside p {
+  margin: 15px 0 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.gp nav, .gp-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+}
+.gp ol {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gp li {
+  border-top: 1px solid var(--line);
+  padding-block: 26px 18px;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(145px, 19%) minmax(0, 74ch);
+}
+.gp time {
+  color: var(--red);
+  font: 600 1.22rem/1.6 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.gp li p {
+  margin-bottom: 10px;
+}
+.gp-note {
+  padding: 5px 0 5px 15px;
+  border-left: 3px solid var(--red);
+}
+.gp small {
+  color: var(--mute);
+}
+.gp-links a, .gp aside a {
+  color: var(--red);
+  font-weight: 550;
+  font-size: .91rem;
+}
+.gp-links a {
+  padding-block: 10px;
+}
+@media (max-width: 780px) {
+  .gp header, .gp li {
+    grid-template-columns: 1fr;
+  }
+  .gp li {
+    gap: 6px;
+  }
+  .gp aside {
+    padding: 16px;
+  }
+  .gp nav, .gp-links {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

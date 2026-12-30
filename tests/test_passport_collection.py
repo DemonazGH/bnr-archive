@@ -84,7 +84,7 @@ class PassportCollectionTest(unittest.TestCase):
     def test_catalogue_issue_dates_and_kinds(self):
         for record in self.records:
             with self.subTest(record=record["id"]):
-                self.assertIn(record["kind"], {"civil", "diplomatic"})
+                self.assertIn(record["kind"], {"civil", "diplomatic", "unknown"})
                 places = [p for p in record["places"] if p["role"] == "issue"]
                 self.assertLessEqual(len(places), 1)
                 issued = record["issued"]
@@ -137,6 +137,113 @@ class PassportCollectionTest(unittest.TestCase):
         self.assertEqual(record["noticeSource"], "more")
         self.assertIn("2608", record["moreName"][0])
         self.https(record["more"])
+
+    def test_lastouskaja_separate_diplomatic_passport(self):
+        record = self.by_id["lastouskaja"]
+        self.assertEqual(record["kind"], "diplomatic")
+        self.assertEqual(record["person"], "P064")
+        self.assertEqual(record["relative"], "lastouski")
+        self.assertEqual(self.by_id["lastouski"]["relative"], record["id"])
+        # A registry entry, the return request and the husband's booklet all have
+        # numbers of their own. None identifies Stanislava's passport.
+        self.assertEqual(record["number"], "")
+        self.assertIsNone(record["issued"])
+        self.assertEqual(record["pages"], [])
+        self.assertNotIn(record["id"], self.commons)
+        self.assertEqual(record["places"], [])
+        for source in record["sourceName"]:
+            self.assertIn("3500", source)
+        for source in record["moreName"]:
+            self.assertIn("3306", source)
+        owner = self.people[record["person"]]
+        self.assertFalse(owner["год_рождения"])
+        for key in ("bio", "bioB"):
+            self.assertIn("Рады БНР", owner[key]["b"])
+
+    def test_riga_statements_distinguish_incident_and_issue(self):
+        source = load("sources")["S240"]["t"]
+        for key, leaf, number, other in (("tankel", 81, "220", "bogorad"),
+                                         ("bogorad", 80, "", "tankel")):
+            with self.subTest(key=key):
+                record = self.by_id[key]
+                self.assertEqual(record["kind"], "unknown")
+                self.assertIsNone(record["issued"])
+                self.assertEqual(record["number"], number)
+                self.assertEqual(record["relative"], other)
+                self.assertIn(f"арк. {leaf}", source)
+                for lang in (0, 1):
+                    self.assertIn("1920-06-01", record["date"][lang])
+                    self.assertIn("522а", record["holding"][lang])
+                self.assertEqual([p["role"] for p in record["places"]], ["record"])
+                page, = record["pages"]
+                self.assertEqual(page["image"], f"photos/{key}/lvva-2574-2-3-{leaf}.jpg")
+                self.assertEqual(page["credit"], f"LNA LVVA, 2574. f., 2. apr., 3. l., {leaf}. lp.")
+        self.assertIn("№ 220 отъ 10.февраля", self.by_id["tankel"]["pages"][0]["transcript"])
+        self.assertIn("1892", self.by_id["bogorad"]["pages"][0]["transcript"])
+
+    def test_mamonka_report_distinguishes_the_two_passports(self):
+        record = self.by_id["mamonka"]
+        self.assertEqual((record["person"], record["number"]), ("P055", "102"))
+        self.assertEqual(record["kind"], "diplomatic")
+        self.assertIsNone(record["issued"])
+        self.assertFalse(record["places"])
+        self.assertIn(record["source"], load("sources")["S166"]["t"])
+        statement, border, ministry, front, back = record["pages"]
+        self.assertIn("дипломатическій паспортъ № 102", statement["transcript"])
+        for page, leaf in [(statement, 65), (border, 69), (ministry, 68)]:
+            self.assertEqual(page["credit"], f"LNA LVVA, 2574. f., 2. apr., 3. l., {leaf}. lp.")
+            self.assertIn(page["source"], load("sources")["S241"]["t"])
+        self.assertTrue(ministry["image"].endswith("lvva-68-detail.jpg"))
+        for page, frame in [(front, "00373"), (back, "00374")]:
+            self.assertIn(frame, page["credit"])
+            self.assertEqual(page["source"], record["source"])
+        self.assertIn("№ 102", front["transcript"])
+        variants = [page["variant"] for page in record["pages"] if "variant" in page]
+        self.assertEqual([(v["date"], v["name"], v["number"]) for v in variants], [
+            ("1920-06-29", "Wolkowitz", "292"), ("1920-07-06", "Volkovitz", "292"),
+            ("1920-07-13", "Вальковіча", "212")])
+        self.assertNotIn("relative", record)
+        self.assertFalse({"292", "212"} & {r["number"] for r in self.records})
+        for lang in (0, 1):
+            self.assertIn("1920-06-08", record["date"][lang])
+            self.assertIn("№ 102", record["summary"][lang])
+            self.assertIn("№ 292", record["notice"][lang])
+            self.assertIn("212", record["notice"][lang])
+            self.assertIn("№ 725", record["comparisonNote"][lang])
+            self.assertIn("00373", record["holding"][lang])
+            self.assertIn("00374", record["holding"][lang])
+
+    def test_valkovich_register_numbers_are_probable(self):
+        for key, spouse, number, person in (
+            ("valkovich", "valkovich-aleksandra", "725", "P057"),
+            ("valkovich-aleksandra", "valkovich", "726", None),
+        ):
+            record = self.by_id[key]
+            self.assertEqual((record["number"], record["probableNumber"]), ("", number))
+            self.assertEqual((record["relative"], record["person"]), (spouse, person))
+            self.assertEqual((record["kind"], record["issued"]), ("unknown", "1923-01-13"))
+            self.assertEqual(record["places"][0]["role"], "issue")
+            self.assertFalse(record["pages"])
+            self.assertIn(record["source"], load("sources")["S167"]["t"])
+            for lang in (0, 1):
+                self.assertIn("00092", record["holding"][lang])
+                self.assertIn("№ " + number, record["notice"][lang])
+                self.assertIn("12", record["moreName"][lang])
+
+    def test_halavinskaja_passport_508_from_the_consular_register(self):
+        record = self.by_id["halavinskaja"]
+        self.assertEqual(record["kind"], "unknown")
+        self.assertEqual(record["number"], "508")
+        self.assertEqual(record["name"], ["Ганна Галавінская", "Анна Головинская"])
+        # Entry 844 records a renewal. It supplies neither an issue date nor an office.
+        self.assertIsNone(record["issued"])
+        self.assertEqual(record["places"], [])
+        self.assertEqual(record["pages"], [])
+        self.assertNotIn(record["id"], self.commons)
+        # The family list names a woman with the same name but supplies no passport number.
+        self.assertIsNone(record["person"])
+        self.assertNotIn("relative", record)
+        self.assertNotEqual(self.by_id["halavinski"].get("relative"), record["id"])
 
     def test_page_sources_and_credits(self):
         for key in ("libin", "anton"):

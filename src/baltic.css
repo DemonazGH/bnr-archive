@@ -1,0 +1,28 @@
+#bt-map { margin:32px 0; scroll-margin-top:12px }
+.bt-grid { display:grid; grid-template-columns:46% minmax(0,1fr); border:1px solid var(--line); margin-bottom:12px }
+.bt-chart { overflow:hidden; display:grid; align-items:center; background:#c5dce0 }
+.bt-chart svg { display:block; width:100%; max-height:610px; fill:#24454b }
+.bt-chart text { font:650 21px var(--sans); stroke:#fffcf2; stroke-width:5; paint-order:stroke }
+.bt-chart [data-leg] { fill:none; stroke:#506b71; stroke-width:3; stroke-linejoin:round }
+.bt-chart [data-leg] circle { display:none }
+.bt-chart .bt-late polyline { stroke-dasharray:8 6 }
+.bt-chart [data-leg].bt-active { stroke:#ae2039; stroke-width:7; paint-order:stroke }
+.bt-chart .bt-active circle { display:block; stroke-width:4 }
+.bt .od-desk { min-width:0 }
+.bt label { font-size:14px; color:var(--mute) }
+#bt-select { width:100%; font:600 16px var(--sans); padding:10px 6px; min-height:46px; background:var(--bg); color:var(--ink); border:1px solid var(--line); margin:6px 0 0 }
+.bt .od-controls { margin:0 0 18px; border-top:0; border-bottom:1px solid var(--line); padding:0 }
+.bt .od-controls button { min-height:46px }
+.bt-ticket { width:100%; margin-top:28px; padding:22px; background:var(--soft); text-align:left; color:var(--ink); border-block:1px dashed var(--mute) }
+.bt-ticket strong { display:block; font:600 19px var(--serif); margin:16px 0 }
+.bt-ticket span { display:flex; justify-content:space-between; gap:4px; padding-block:6px; font-size:15px }
+.bt-ticket em { display:block; margin-top:14px; color:var(--red); text-decoration:underline; font-style:normal }
+.bt :is(button,select):focus-visible { outline:3px solid var(--red); outline-offset:3px }
+@media(max-width:760px) {
+  .bt-grid { grid-template-columns:minmax(0,1fr) }
+  .bt-chart svg { max-height:400px }
+  .bt-chart text { font-size:23px }
+  .bt .od-desk { padding:12px }
+  .bt .od-controls { margin-bottom:10px }
+  #bt-select { font-size:16px }
+}

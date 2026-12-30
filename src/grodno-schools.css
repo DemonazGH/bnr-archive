@@ -1,0 +1,152 @@
+.gs {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-bottom: 48px;
+}
+.gs header { padding: 18px 0 28px; border-bottom: 4px double var(--ink); }
+.gs header p { font: 400 clamp(17px, 1.65vw, 21px)/1.58 var(--serif); max-width: 78ch; margin-bottom: 0; }
+.gs h1 { margin: 12px 0 18px; font-size: clamp(32px, 4.65vw, 60px); }
+.gs section a { color: var(--red); }
+#gs-atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  gap: clamp(26px, 4vw, 58px);
+  align-items: start;
+  padding-block: 34px;
+  border-bottom: 1px solid var(--line);
+}
+#gs-atlas:focus { outline: none; }
+.gs-plot {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 510 / 600;
+  container-type: inline-size;
+  background: radial-gradient(ellipse at 42% 42%,#faf6e9 0%,#f3edda 74%,#eae2ca 100%);
+  border: 1px solid #aa9b79;
+  color: #242319;
+}
+.gs-plot svg { width: 100%; height: 100%; position: absolute; inset: 0; }
+.gs-river {
+  position: absolute;
+  font: italic 16px Georgia, serif;
+  font-size: max(12px, 3.7cqw);
+  color: #285d78;
+  text-shadow: 0 0 4px #faf6e9, 0 0 4px #faf6e9;
+  letter-spacing: .06em;
+}
+.gs-neman { top: 38%; left: 50%; transform: rotate(38deg); }
+.gs-svislach { top: 60%; left: 38%; transform: rotate(-55deg); }
+.gs-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font: 650 15px/1 var(--sans);
+}
+.gs-pin b {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: #fffcf2;
+  color: var(--red);
+  border: 2px solid;
+  box-shadow: 0 0 0 3px #f6f0de;
+}
+.gs-pin span {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  transform: translateY(-50%);
+  font: 600 18px/1.3 var(--serif);
+  font-size: clamp(13px, 4cqw, 21px);
+  white-space: nowrap;
+  text-shadow: 0 0 3px #f8f3e5, 0 0 4px #f8f3e5, 0 0 5px #f8f3e5;
+}
+.gs-pin[data-place=hrodna] span { left: auto; right: 100%; }
+.gs-pin[data-place=viercialishki] span { top: auto; bottom: 100%; left: 50%; transform: translateX(-50%); }
+.gs-pin[data-place=krynki] span { left: auto; right: 100%; }
+.gs-pin:hover span,.gs-pin[aria-pressed=true] span { color: var(--red); text-decoration: underline; text-underline-offset: .22em; }
+.gs-pin[aria-pressed=true] b {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px #f8f2e3,0 0 0 4px var(--red);
+}
+.gs figcaption,.gs-small { color: var(--mute); margin: 12px 0 0; font-size: 13px; line-height: 1.6; }
+.gs-file > p { margin-bottom: 12px; }
+.gs-file blockquote {
+  border-left: 3px solid var(--red);
+  margin: 18px 0 22px;
+  padding-left: 18px;
+}
+.gs-file blockquote p { margin: 0 0 6px; font: italic 20px/1.5 Georgia, serif; }
+.gs-file cite { font: 500 14px/1.5 var(--sans); }
+.gs-choices { display: flex; gap: 6px; flex-wrap: wrap; scroll-margin-top: 12px; }
+.gs-choices button {
+  flex: 1 1 auto;
+  font: 590 14px/1.25 var(--sans);
+  padding: 8px;
+  background: var(--soft);
+  border-radius: 2px;
+}
+.gs-choices span { margin-right: 4px; font-variant-numeric: tabular-nums; }
+.gs-choices button:hover { background: var(--redsoft); }
+.gs-choices [aria-pressed=true],.gs-choices [aria-pressed=true]:hover { color: white; background: var(--red); }
+#gs-notes section { padding-top: 22px; }
+.gs h3 { margin: 12px 0; font-size: clamp(22px, 2vw, 27px); }
+.gs-refs { display: flex; flex-wrap: wrap; gap: 6px 21px; font-size: 14px; }
+.gs-reading { margin: auto; max-width: 760px; }
+.gs-reading > section { margin-top: 46px; }
+.gs-reading p:not(.gs-small),.gs-reading dd { font: 400 clamp(16px,1.3vw,18px)/1.7 var(--serif); }
+.gs-reading .gs-small { margin-bottom: 18px; }
+.gs-reading table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.gs-reading caption { text-align: left; padding-top: 12px; padding-bottom: 10px; font-size: 14px; font-weight: 650; color: var(--red); }
+.gs-reading th,.gs-reading td { text-align: center; padding: 14px 8px; border-bottom: 1px solid var(--line); }
+.gs-reading th:first-child { text-align: left; }
+.gs-reading thead th { background: var(--soft); font-size: 14px; }
+.gs-reading td { font: 560 25px/1.25 var(--serif); }
+.gs-reading tbody th small,.gs-reading tbody th a { display: block; font-size: 13px; font-weight: 450; }
+.gs-reading tbody th small { color: var(--mute); }
+.gs-reading details { border-block: 1px solid var(--line); }
+.gs-reading summary { padding-block: 14px; color: var(--red); font-weight: 600; }
+.gs-reading details[open] { padding-bottom: 20px; }
+.gs-reading li { margin: 8px 0; }
+.gs-reading ul { padding-left: 1.2em; }
+.gs-reading dl { display: grid; grid-template-columns: 1fr 3.5fr; }
+.gs-reading dt,.gs-reading dd { margin: 0; padding-block: 17px; border-top: 1px solid var(--line); }
+.gs-reading dt { font-weight: 650; padding-right: 16px; }
+.gs-reading dd .gs-refs { margin-top: 6px; font-family: var(--sans); }
+.gs-note { padding: 16px 21px; background: var(--soft); border-left: 3px solid var(--red); }
+.gs-follow { padding-top: 24px; border-top: 4px double var(--ink); }
+.gs-follow h2 { margin-top: 10px; }
+.gs-follow .gs-small { margin-top: 24px; }
+@media (max-width: 800px) {
+  #gs-atlas { grid-template-columns: minmax(0,1fr); gap: 22px; padding-block: 22px; }
+  .gs-plot { max-width: 410px; margin-inline: auto; }
+  .gs figcaption { max-width: 410px; margin-inline: auto; }
+  .gs-reading > section { margin-top: 30px; }
+}
+@media (max-width: 555px) {
+  .gs-reading dl { display: block; }
+  .gs-reading dt { padding-bottom: 4px; }
+  .gs-reading dd { border: 0; padding: 0 0 14px; }
+  .gs-choices button { font-size: 13px; padding: 6px 4px; }
+  .gs-choices span { display: none; }
+  .gs-reading th,.gs-reading td { padding: 9px 3px; }
+  .gs-reading th { font-size: 14px; }
+  .gs-reading thead th { font-size: 12px; }
+  .gs-reading td { font-size: 19px; }
+  .gs-reading tbody th a,.gs-reading tbody th small { font-size: 12px; }
+}
+@media print {
+  .gs .gs-choices, .gs .back { display: none; }
+  #gs-notes section[hidden] { display: block !important; }
+  #gs-atlas { display: block; }
+  .gs figure { max-width: 320px; margin: auto; }
+  .gs figure,#gs-notes section,.gs table { break-inside: avoid; }
+}

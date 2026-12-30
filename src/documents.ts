@@ -3,7 +3,7 @@ import league from '../data/league.json'
 import passports from '../data/passport-collection.json'
 import { esc, t, normalize, name, personById, eventById, eventTitle, excerpt } from './archive'
 import { type DocumentRef, referenceTerms } from './archive'
-import { passportIndex } from './passport-index'
+import { numberLabel, passportIndex } from './passport-index'
 import './documents.css'
 
 type Section = 'diplomacy' | 'league' | 'passports' | 'press'
@@ -54,7 +54,7 @@ const requestTitle = () => t('Шукаем дакументы', 'Ищем док
 
 // The League and passport collections own their text and reference IDs.
 const items: RecordItem[] = [
-  ...archive.records.map((d): RecordItem => ({ ...d, section: d.format === 'press' ? 'press' : 'diplomacy' })),
+  ...archive.records.map((d): RecordItem => ({ ...d, section: d.format === 'press' || d.id === 'bulletin-1919' ? 'press' : 'diplomacy' })),
   ...league.records.map((d) => ({
     ...d,
     section: 'league' as const,
@@ -64,14 +64,15 @@ const items: RecordItem[] = [
   })),
   ...passports.records.map((p) => {
     const index = passportIndex.find((i) => i.id === p.id)!
-    const number = index.number ? ' № ' + index.number : ''
+    const title = [p.name[0], numberLabel(p, 'be')].filter(Boolean).join(' ')
+    const titleRu = [p.name[1], numberLabel(p, 'ru')].filter(Boolean).join(' ')
     return {
       id: 'passport-' + p.id,
       section: 'passports' as const,
       format: 'passport',
       year: Number(p.year[0].match(/\d{4}/)?.[0]),
       date: p.date,
-      title: [p.name[0] + number, p.name[1] + number],
+      title: [title, titleRu],
       actor: p.office,
       to: p.name,
       summary: p.summary,
@@ -114,7 +115,12 @@ function detail({ doc: d, request: r }: Row) {
       ?.ids.map((id) => docs.get(id)!)
       .filter((a) => a.id !== d.id && a.source && a.section !== d.section) ?? []
   const heading = show(r?.title ?? d.title)
-  const [prefix, suffix] = d.bilateral
+  const minutes = d.id === 'supreme-1919' || d.id === 'cabinet-1919'
+  const [prefix, suffix] = minutes
+    ? [t('Орган', 'Орган'), t('Пытанне', 'Вопрос')]
+    : d.id === 'bulletin-1919'
+    ? [t('Выдавец', 'Издатель'), t('Падзея', 'Событие')]
+    : d.bilateral
     ? [t('Першы бок', 'Первая сторона'), t('Другі бок', 'Вторая сторона')]
     : passport
       ? [t('Выдача', 'Выдача'), t('Уладальнік', 'Владелец')]
@@ -142,6 +148,8 @@ function detail({ doc: d, request: r }: Row) {
  <div class="dc-columns"><div>${description}
  ${r ? ' <h2>' + t('Што ўжо вядома', 'Что уже известно') + '</h2>' : ''}
  <p class="dc-summary">${show(d.summary)}</p>
+ ${minutes ? `<a class="primary" href="#rada-1919?day=${d.id === 'supreme-1919' ? '14' : '28'}">${t('Параўнаць дзве Рады і ўрады', 'Сравнить две Рады и правительства')} →</a>` : ''}
+ ${d.id === 'bulletin-1919' ? `<a class="primary" href="#bulletin-1919">${t('Адкрыць аркуш і схему', 'Открыть лист и схему')} →</a>` : ''}
  ${d.verse ? `<blockquote class="dc-verse" lang="be">${esc(d.verse)}</blockquote>` : ''}
  ${!r ? `<h2>${passport ? t('Месца захоўвання', 'Место хранения') : t('Што пацвярджаюць крыніцы', 'Что подтверждают источники')}</h2>` : ''}
  <p>${show(d.evidence)}</p>
@@ -154,6 +162,8 @@ function detail({ doc: d, request: r }: Row) {
  ${d.id === 'zacharka-1928' ? `<a class="dc-target" href="#zacharka-1928">${t('Ліст у Лугана і яго датаванне', 'Письмо в Лугано и его датировка')} →</a>` : ''}
  ${['prague-petition', 'prague-followup', 'examination'].includes(d.id) ? `<a class="dc-target" href="#prague-1931">${t('Дзве петыцыі з Прагі · чытаць гісторыю', 'Две петиции из Праги · читать историю')} →</a>` : ''}
  ${d.id === 'presidium-1932' ? `<a class="dc-target" href="#zacharka-1932">${t('Фрагменты мемарандума, карта і рэакцыя Сакратарыята', 'Фрагменты меморандума, карта и реакция Секретариата')} →</a>` : ''}
+ ${d.id === 'deputies' ? `<a class="dc-target" href="#memorial-1929">${t('Віленскі мемарыял · 8 старонак і гісторыя канфіскацыі', 'Виленский меморандум · 8 страниц и история конфискации')} →</a>` : ''}
+ ${d.id === 'prometheus-1936' ? `<a class="dc-target" href="#prometheus-1936">${t('Ян Станкевіч і «Праметэй»', 'Ян Станкевич и «Прометей»')} →</a>` : ''}
  ${d.id === 'vilna-1934' ? `<a class="dc-target" href="#vilna-1934">${t('Гісторыя пратэсту і поўны пераклад ліста', 'История протеста и полный перевод письма на белорусский')} →</a>` : ''}
  ${r ? `<a class="dc-target" href="${pathTo(d)}">${t('Запіс у каталогу', 'Запись в каталоге')} →</a>` : ''}
  ${d.source ? `<a class="dc-target" href="${d.source}">${passport ? t('Паглядзець у калекцыі пашпартоў', 'Открыть в коллекции паспортов') : t('Паглядзець у раздзеле Лігі', 'Открыть в разделе Лиги')} →</a>` : ''}

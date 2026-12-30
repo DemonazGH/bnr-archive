@@ -100,5 +100,31 @@
     "sources": [{"id": "S08", "page": 27}, {"id": "S19"}],
     "evidence": "chronology",
     "original_checked": false
+  },
+  {
+    "id": "R007",
+    "subject": "E129",
+    "type": "precedes",
+    "object": "E060",
+    "label": {
+      "be": "Праз два дні Ладноў і Ластоўскі наведалі Сакратарыят",
+      "ru": "Через два дня Ладнов и Ластовский посетили Секретариат"
+    },
+    "reverse": {
+      "be": "За два дні да сустрэчы Ладноў выступіў у Dumont",
+      "ru": "За два дня до встречи Ладнов выступил в Dumont"
+    },
+    "sources": [
+      {
+        "id": "S221",
+        "page": 52,
+        "end_page": 53
+      },
+      {
+        "id": "S103"
+      }
+    ],
+    "evidence": "chronology",
+    "original_checked": false
   }
 ]

@@ -1,4 +1,5 @@
 import { esc, t } from './archive'
+import { unScans } from './un-scans'
 import './geneva.css'
 
 const archive = 'https://archives.ungeneva.org/'
@@ -196,6 +197,7 @@ export function renderGeneva(view: HTMLElement, params: URLSearchParams) {
       <button type="button" data-gn-prev>← Назад</button>
       <span></span><button type="button" data-gn-next></button>
     </div>
+    ${unScans('R586/11/29545/9659', 'R1588/40/13669/13669', 'R586/11/57851/9659')}
     <footer>
       <a href="#league?id=hague">${t('Зварот у Гаагу', 'Обращение в Гаагу')} · 1923 →</a>
       <a href="#league?id=krechevsky-1927">${t('Ліст Пятра Крачэўскага', 'Письмо Петра Кречевского')} · 1927 →</a>

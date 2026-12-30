@@ -1,6 +1,7 @@
 import data from '../data/prague.json'
 import { records } from '../data/league.json'
 import { esc, t } from './archive'
+import { unScans } from './un-scans'
 import routeArt from './assets/prague-geneva.svg?url'
 import './prague.css'
 
@@ -36,6 +37,7 @@ function chapter(c: Chapter) {
       <details><summary>${show(c.check)}</summary><p>${show(c.note)}</p></details>
     </div>
     ${source(c)}
+    ${unScans(`R2170/4/${c.file}/14354`)}
   </section>`
 }
 

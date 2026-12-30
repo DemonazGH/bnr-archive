@@ -1,8 +1,24 @@
 import { base, date, events, esc, excerpt, name, normalize, people, referenceTerms, registry, t, eventTitle } from './archive'
+import kaunas from '../data/mail-kaunas.json'
+import riga from '../data/mail-riga.json'
+import mail from '../data/mail-1920.json'
+import prague from '../data/prague-1919.json'
+import ladnov from '../data/ladnov-1920.json'
+import finland from '../data/finland-1919.json'
+import baltic from '../data/baltic-1919.json'
+import luzino from '../data/luzino-1920.json'
+import odesa from '../data/odesa-1919.json'
+import vilnia from '../data/vilnia-1920.json'
+import schools from '../data/grodno-schools.json'
+import belvedere from '../data/belvedere-1919.json'
+import telegram from '../data/telegram-1919.json'
+import press from '../data/galewski.json'
 import essays from '../data/essays.json'
 import atlas from '../data/atlas.json'
 import geography from '../data/locations.json'
-import { passportIndex, passportRoute, passportTitle } from './passport-index'
+import { passportComparison, passportIndex, passportRoute, passportTitle } from './passport-index'
+import { cards, cardsTitle } from './cards-index'
+import { ticketsTitle } from './rada-tickets'
 
 type Index = {
   search: (query: string) => Promise<{ results: { data: () => Promise<{ meta: { hash: string } }> }[] }>
@@ -30,13 +46,75 @@ function records() {
   for (const [id, p] of Object.entries(geography.places))
     add('map?city=' + id, t(p.be, p.ru), t('Карта', 'Карта'), p.be + ' ' + p.ru)
   const story = t('Сюжэты', 'Сюжеты')
+  add('mail-kaunas', t(kaunas.title[0], kaunas.title[1]), 'Карта · 1921–1922', JSON.stringify(kaunas))
+  add('mail-riga', t(riga.title[0], riga.title[1]), 'Карта · 1919–1921', JSON.stringify(riga) + ' Варшава Рыга Рига Коўна Ковно Каўнас Каунас Капенгаген Копенгаген Луцкевич Луцкевіч Ластоўскі Ластовский Лурье Лур’е Аўсянік Овсяник МЗС Даніі МИД Дании 1919 1920 1921')
+  add('mail-1920', t(mail.title[0], mail.title[1]), t('Карта', 'Карта') + ' · ' + mail.date, JSON.stringify(mail) + ' Варшава Прага Берлин Берлін Рыга Рига Парыж Париж')
+  add('prague-1919', t(prague.title[0], prague.title[1]), story + ' · 1919–1920', JSON.stringify(prague) + ' LCVA 582/2/30 Вершынін')
+  add('ladnov-1920', t(ladnov.title[0], ladnov.title[1]), story + ' · 1920', JSON.stringify(ladnov) + ' Archives privées 13')
+  add('finland-1919', t(finland.title[0], finland.title[1]), story + ' · 1919–1920', JSON.stringify(finland) + ' XII 1042 Acton Donner')
+  add('baltic-1919', t(baltic.title[0], baltic.title[1]), story + ' · 1919–1920', JSON.stringify(baltic) + ' LCVA 582/2/32 582/2/40')
+  add('luzino-1920', t(luzino.title[0], luzino.title[1]), story + ' · 1920', JSON.stringify(luzino) + ' LCVA 582/2/54 Joseph Mamonko 100 000')
+  add('odesa-1919', t(odesa.title[0], odesa.title[1]), story + ' · 1918–1919', JSON.stringify(odesa))
+  add('vilnia-1920', t(vilnia.title[0], vilnia.title[1]), story + ' · 1920-04-30', JSON.stringify(vilnia))
+  add('grodno-schools', t(schools.title[0], schools.title[1]), story + ' · 1919–1920', JSON.stringify(schools))
+  add('belvedere-1919', t(belvedere.title[0], belvedere.title[1]), story + ' · 1919', JSON.stringify(belvedere))
+  add('telegram-1919', t(telegram.title[0], telegram.title[1]), story + ' · 1919', JSON.stringify(telegram))
+  add('rada-1919', t('Дзве Рады, два ўрады', 'Две Рады, два правительства'), story + ' · 1919',
+    'Раскол Найвышэйшая Рада Высшая Рада Народная Рада Серада Середа Уласаў Власов Луцкевіч Луцкевич Ластоўскі Ластовский Цвікевіч Цвикевич 1561 1563 1572 1617 1619 582/1/4 582/2/39')
+  add('bulletin-1919', t('Бюлетэнь № 1 · Прэзідыум і ўрад', 'Бюллетень № 1 · Президиум и правительство'), story + ' · 1919-12-14',
+    'Бюлетэнь бюллетень 1919-12-13 Рада БНР прэзідыум президиум Ластоўскі Ластовского Крачэўскі Крэчэускі Кречевский Козіч Козич akc.1754 MBC 12954')
+  add('rada-tickets', ticketsTitle(), 'LCVA 582/2/38',
+    'Білет сябра Рады БНР Билет члена Рады БНР Аўсей Трахімаў Трафімаў Овсей Трохимов Евсей Трофимов 1919-11-12 1476')
+  add('rada-tickets?kind=template', t('Макет дэпутацкага білета', 'Макет депутатского билета'), 'LCVA 582/2/36',
+    'Макет дэпутацкага білета депутатского билета 1918 Рада БНР 00017 0172')
+  add('rada-tickets?person=P001', t('Пасведчанне Язэпа Варонкі', 'Удостоверение Воронко'), 'LCVA 582/2/36',
+    'Пасведчанне Удостоверение Рада БНР Язэп Варонка Воронко Joseph Woronko Bescheinigung 1918-04-08 172 00030 0203')
+  add('cards', cardsTitle(), story, 'LCVA 582/1/71 Візітоўкі Візітныя карткі Визитки Визитные карточки')
+  for (const owner of cards.people) {
+    const groups = cards.groups.filter(g => g.owner === owner.id)
+    const backs = cards.backs.filter(b => groups.some(g => g.leaves.includes(b.leaf)))
+    add('cards?leaf=' + groups[0].leaves[0], t(owner.be, owner.ru), cardsTitle(),
+      JSON.stringify([owner, groups, backs]))
+  }
   const league = t('Ліга Нацый', 'Лига Наций')
   const leagueTerms = 'Ліга Нацый Лігі Нацый Лігу Нацый Лига Наций Лиги Наций Лигу Наций League of Nations'
   const documents = t('Дыпламатыя і ліставанне', 'Дипломатия и переписка')
   const documentTerms = 'Дыпламатыя і ліставанне Дипломатия и переписка дакументы документы'
   const wanted = t('Шукаем дакументы', 'Ищем документы')
   const wantedTerms = 'Шукаем дакументы Ищем документы'
+  add('lurie', t('Ісак Лур’е і беларускі лён', 'Исак Лурье и белорусский лён'), story + ' · 1920–1921',
+    'Ісак Лур’е Исак Лурье Исаак Лурье Генделиович Гендэліёвіч Lourié Lurie Езавітаў Езовитов Ластоўскі Ластовский Каган Жытлоўскі Житловский Капенгаген Копенгаген Коўна Ковно Данія Дания Børsen лён льна пресс-бюро прэс-бюро консульство гандлёвая палата торговая палата яўрэйства еврейство LCVA 582/2/54 582/1/58 582/2/58 P069')
+  add(
+    'centre-lithuania',
+    t('Беларускі цэнтр у Літве', 'Белорусский центр в Литве'),
+    story + ' · 1933–1940',
+    'Беларускі цэнтр у Літве Белорусский центр в Литве Gudų veikimo centras Lietuvoje Каўнас Коўна Каунас Ковно Вільня Вильна Вильнюс Kaunas Vilnius 1938 1939 ' +
+      'Клаўдзій Дуж-Душэўскі Клавдий Дуж-Душевский P017 Васіль Барысовіч Барысевіч Василий Борисович Vasil Barysevič B. Barysevič Wasyl Borysowicz ' +
+      'Адам Станкевіч Станкевич Адольф Клімовіч Климович Янка Шутовіч Шутович Антон Матач І. Сіротка Сиротка Ясінскі Ясинский ' +
+      'Adam Stankievič Adolf Klimovič J. Šutovič Anton Matač Janka Szutowicz Józef Jasiński I. Sirotka S. Głykowski S. Korol ' +
+      'Цэнтр беларускага руху ў Літве Centr Biełaruskaha Ruchu ŭ Litvie Центр белорусского движения в Литве ' +
+      'Карняк Корняк Іваноўскі Ивановский Спірыдовічава Спиридовичева Спірыдовіч Спиридович Глыкоўскі Глыковский Кароль Король ' +
+      'праўленне правление спіс сяброў список членов 50 Крыніца Krynica Беларускі Асяродак Калосьсе LCVA 401/2/385 1367/1/1989 1091/1/1 1091/1/6',
+  )
   add('league', t('Звароты ў Лігу Нацый', 'Обращения в Лигу Наций'), story, leagueTerms + ' БНР')
+  add(
+    'prometheus-1936',
+    t('Ян Станкевіч і «Праметэй»', 'Ян Станкевич и «Прометей»'),
+    story + ' · 1936',
+    leagueTerms + ' Ян Станкевіч Ян Станкевич Іван Станкевич Jan Stankiewicz P052 Праметэй Прамэтэй Прометей Prométhée Prometheus Prometeusz Варшава Жэнева Женева R3630/1/5028/2692/Jacket1 1936 Wschód Тризуб Życie Tatarskie White Ruthenia Ruthénie Blanche русіфікацыя русификация Nicolas Livitzky Лівіцкі Ливицкий',
+  )
+  add(
+    'hadleuski-1926',
+    t('Ксёндз Вінцэнт Гадлеўскі. Ад Жодзішак да Жэневы', 'Ксендз Винцент Годлевский. От Жодишек до Женевы'),
+    story + ' · 1924–1931',
+    leagueTerms + ' Вінцэнт Гадлеўскі Винцент Годлевский Wincenty Godlewski Hadleŭski Жодзішкі Жодишки «Званіца ў Жодзішках» Казімір Сваяк Крыніца Браніслаў Туронак Бронислав Туронок Turonek Turonok Piotr Rogacz Пётр Рагач Пётр Рогач Ярэміч Яремич Рагуля LCVA 129/2/1039 129/2/664 127/2/419 F318-10967 387/1926 Макотаў Мокотув канкардат конкордат',
+  )
+  add(
+    'memorial-1929',
+    t('Віленскі мемарыял і канфіскацыя накладу', 'Виленский меморандум и конфискация тиража'),
+    story + ' · 1929–1930',
+    leagueTerms + ' Мэморыял Мемарандум Мемориал Мемарыял Вільня Вильна канфіскацыя конфискация Беларускі пасольскі клуб Белорусский депутатский клуб LCVA 131/8/82 Polona 4756 R2169/4/14354/14354 1929 1930 Ярэміч Еремич Каруза Багдановіч Богданович Рагуля Стэповіч Степович Юхневіч Юхневич',
+  )
   add(
     'vilna-1934',
     t('Пратэст з Вільні', 'Протест из Вильны'),
@@ -150,13 +228,17 @@ function records() {
   }
   const collection = t('Пашпарты БНР', 'Паспорта БНР')
   add('passports', collection, story, 'Пашпарты БНР Паспорта БНР passports')
+  add('galewski', t(press.title[0], press.title[1]), collection, JSON.stringify(press))
   const guide = t('Як выдавалі пашпарты БНР', 'Как выдавали паспорта БНР')
   add('passport-issuance', guide, story, 'Як выдавалі пашпарты БНР Как выдавали паспорта БНР консульства бланкі бланки тарыф тариф 1919 1920 1921 1922')
   for (const p of passportIndex) {
     const body = ['Пашпарт Пашпарты Паспорт Паспорта passport БНР', ...p.holder, p.keywords, ...p.links]
-    if (p.number) body.push('№' + p.number)
+    const number = p.number || p.probableNumber
+    if (number) body.push('№' + number)
     add(passportRoute(p), passportTitle(p), collection, body.join(' '))
   }
+  add(passportComparison.route, t(...passportComparison.title), t('Параўнанне дакументаў', 'Сравнение документов'),
+    ['Пашпарт Паспорт', ...passportComparison.numbers.map((n) => '№' + n), passportComparison.keywords].join(' '))
   add('passport', t('Пашпарт БНР', 'Паспорт БНР'), story, 'Пашпарт Паспорт')
   add(
     'passport?document=libin',

@@ -1,23 +1,26 @@
 import { esc, lang, normalize, t } from './archive'
 import { local } from './passport-gallery'
-import { passportIndex } from './passport-index'
+import { numberLabel, passportComparison, passportIndex } from './passport-index'
 import { mountIssueMap } from './passport-map'
 import collection from '../data/passport-collection.json'
 
 type RecordData = (typeof collection.records)[number]
-const kinds = ['civil', 'diplomatic'] as const
-const title = (kind: string) => kind === 'civil'
-  ? t('Агульнаграмадзянскія', 'Общегражданские')
-  : t('Дыпламатычныя', 'Дипломатические')
+const kinds: Record<string, [string, string]> = {
+  civil: ['Агульнаграмадзянскія', 'Общегражданские'],
+  diplomatic: ['Дыпламатычныя', 'Дипломатические'],
+  unknown: ['Тып пашпарта не ўстаноўлены', 'Тип паспорта не установлен'],
+}
+const title = (kind: string) => t(...kinds[kind])
 
-export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordData) {
+export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordData, query: string) {
   const unknown = t('Месца не ўдакладненае', 'Место не уточнено')
   const rows = collection.records.map((record) => {
     const issue = record.places.find((p) => p.role === 'issue')
     const city = issue ? t(issue.label[0], issue.label[1]) : unknown
     const index = passportIndex.find((p) => p.id === record.id)
-    const terms = normalize([...record.name, record.number, ...record.office, index?.keywords].join(' '))
-    return { record, city, issue, terms }
+    const number = record.number || record.probableNumber || ''
+    const terms = normalize([...record.name, number, ...record.office, ...kinds[record.kind], index?.keywords].join(' '))
+    return { record, city, issue, terms, number }
   })
   // Keep the archival year separate from the date of issue (e.g. a signature or extension).
   const cities = [...new Set(rows.map((row) => row.city))]
@@ -32,7 +35,7 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
   const current = rows.find((row) => row.record === active)!
   root.innerHTML = `<summary>
     <span>${choose}</span>
-    <span class="pc-trail">${title(active.kind)} · ${esc(current.city)} · ${local(active.short)}${active.number ? ' № ' + esc(active.number) : ''}</span>
+    <span class="pc-trail">${title(active.kind)} · ${esc(current.city)} · ${local(active.short)}${numberLabel(active) ? ' · ' + esc(numberLabel(active)) : ''}</span>
   </summary>
   <search class="pc-filters" aria-label="${choose}">
     <div><label for="pc-name">${t('Імя ці нумар пашпарта', 'Имя или номер паспорта')}</label>
@@ -49,13 +52,17 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
       · <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a></div>
   </div>
   <div class="pc-found" role="status"></div>
+  <a hidden class="textlink pc-mention" href="#${esc(passportComparison.route)}">${t('Параўнаць запісы', 'Сравнить записи')} · ${esc(t(...passportComparison.title))}</a>
   <nav class="pc-groups" aria-label="${choose}"></nav>`
   const input = root.querySelector<HTMLInputElement>('#pc-name')!
+  input.value = query
   const select = root.querySelector<HTMLSelectElement>('#pc-city')!
   const panel = root.querySelector<HTMLElement>('#pc-locations')!
   const toggle = root.querySelector<HTMLButtonElement>('[aria-controls="pc-locations"]')!
   const list = root.querySelector<HTMLElement>('nav')!
   const status = root.querySelector<HTMLElement>('[role="status"]')!
+  const mention = root.querySelector<HTMLAnchorElement>('.pc-mention')!
+  const keywords = normalize(passportComparison.keywords).split(' ')
   const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!
   const map = mountIssueMap(panel.querySelector<HTMLElement>('.pm-map')!, points, (label) => {
     select.value = label === select.value ? '' : label
@@ -64,26 +71,32 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
   function link(r: RecordData) {
     const date = r.issued?.length === 4 ? local(r.year) : local(r.date)
     return `<li><a href="#passports?id=${r.id}" ${r === active ? 'aria-current="page"' : ''}>
-      <span>${local(r.name)}${r.number ? ` <small>№ ${esc(r.number)}</small>` : ''}</span>
+      <span>${local(r.name)}${numberLabel(r) ? ` <small>${esc(numberLabel(r))}</small>` : ''}</span>
       ${r.issued ? `<time datetime="${r.issued}">${date}</time>` : `<small class="pc-undated">${date}</small>`}
     </a></li>`
   }
   function filter() {
     const terms = normalize(input.value).replace(/№\s*/g, '№').split(/\s+/)
     const matchesTerm = (row: typeof rows[number], part: string) => {
-      if (part === '№') return Boolean(row.record.number)
-      if (part.startsWith('№')) return row.record.number === part.slice(1)
-      if (/^[\d/]+$/.test(part) && !/^19\d{2}$/.test(part)) return row.record.number.includes(part)
+      if (part === '№') return Boolean(row.number)
+      if (part.startsWith('№')) return row.number === part.slice(1)
+      if (/^[\d/]+$/.test(part) && !/^19\d{2}$/.test(part)) return row.number.includes(part)
       return row.terms.includes(part)
     }
     const matches = rows.filter((row) =>
       (!select.value || select.value === row.city) && terms.every((part) => matchesTerm(row, part)),
     )
     map.select(select.value)
+    // Keep references separate from the numbered BNR passports and the issue map.
+    mention.hidden = !!select.value || terms[0].length < 2 || !terms.every((term) =>
+      term.startsWith('№') || /^\d+$/.test(term)
+        ? passportComparison.numbers.some((n) => n === term.replace('№', ''))
+        : keywords.some((word) => word.startsWith(term)))
     status.textContent = matches.length
       ? t('Знойдзена', 'Найдено') + ' · ' + matches.length + ' / ' + rows.length
+      : !mention.hidden ? t('Згадка ў дакументах', 'Упоминание в документах')
       : t('Нічога не знойдзена. Змяні запыт або скінь фільтры.', 'Ничего не найдено. Измени запрос или сбрось фильтры.')
-    list.innerHTML = kinds.map((kind) => {
+    list.innerHTML = Object.keys(kinds).map((kind) => {
       const group = matches.filter((row) => row.record.kind === kind)
       if (!group.length) return ''
       const places = cities.map((city) => {

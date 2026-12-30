@@ -1,5 +1,5 @@
-import { esc, t, lang, name, personById } from './archive'
-import { passportIndex } from './passport-index'
+import { base, esc, t, lang, name, personById } from './archive'
+import { numberLabel, passportComparison, passportIndex } from './passport-index'
 import { mountPassportCatalogue } from './passport-catalogue'
 import { renderPassportMap } from './passport-map'
 import { external, local, mountGallery, type Page } from './passport-gallery'
@@ -17,31 +17,62 @@ function linksFor(record: RecordData) {
   const signer = record.signer && personById.get(record.signer)
   const relative = collection.records.find((r) => r.id === record.relative)
   const links = passportIndex.find((p) => p.id === record.id)?.links || []
-  const source = links.find((id) => id.startsWith('S'))
+  const sources = links.filter((id) => id.startsWith('S'))
   const event = links.find((id) => id.startsWith('E'))
   return [
     person && `<a href="#p-${person.id}">${esc(name(person))}</a> · ${local(record.role)}`,
+    record.id === 'mamonka' && `<a href="#luzino-1920">${t('Зніклыя сто тысяч марак', 'Пропавшие сто тысяч марок')}</a> · 1920-03`,
     signer && `<a href="#p-${signer.id}">${esc(name(signer))}</a> · ${t('Падпісаў пашпарт', 'Подписал паспорт')}`,
     relative &&
       record.relation &&
       `${local(record.relation)} · <a href="${route(relative.id)}">${local(relative.name)}</a>`,
     event && `<a href="#event-${event}">${t('Падзея ў храналогіі', 'Событие в хронологии')} · ${event}</a>`,
-    source && `<a href="#source-${source}">${t('Крыніца ў архіве', 'Источник в архиве')} · ${source}</a>`,
+    ...sources.map((id) => `<a href="#source-${id}">${t('Крыніца ў архіве', 'Источник в архиве')} · ${id}</a>`),
   ]
     .filter(Boolean)
     .map((item) => `<div>${item}</div>`)
     .join('')
 }
 
-export function renderPassports(root: HTMLElement, params: URLSearchParams) {
+function renderComparison(record: RecordData) {
+  if (!record.comparisonNote) return ''
+  const entries = record.pages.map((page, i) => {
+    const v = page.variant
+    if (!v) return ''
+    // The excerpts reference the gallery images. Positions are percentages of each source.
+    const [x, y, width] = v.crop ?? [0, 0, 100]
+    return `<button type="button" data-leaf="${i + 1}">
+      <span class="pc-variant-source"><time>${v.date}</time>${local(v.label)}</span>
+      <span class="pc-excerpt"><img alt="" src="${esc(base + page.image)}"
+        style="width:${10000 / width}%;transform:translate(${-x}%,${-y}%)"></span>
+      <span class="pc-reading-line"><b>№ ${esc(v.number)}</b> ${esc(v.name)}</span>
+      <small>${esc(page.credit)}</small>
+      <span class="textlink">${t('У галерэю', 'К снимку')} ↑</span>
+    </button>`
+  }).join('')
+  return `<section class="pc-comparison" aria-labelledby="pc-comparison-title" tabindex="-1">
+    <div class="eyebrow">${t('Другі пашпарт пры затрыманні Мамонькі', 'Второй паспорт при задержании Мамонько')}</div>
+    <h2 id="pc-comparison-title">${local(record.noticeTitle!)}</h2>
+    <p>${local(record.notice!)}</p>
+    <div class="pc-variants">${entries}</div>
+    <p>${local(record.comparisonNote)}</p>
+  </section>`
+}
+
+export function renderPassports(root: HTMLElement, params: URLSearchParams, query = '') {
   const records = collection.records
   const record = records.find((r) => r.id === params.get('id')) || records[0]
+  const number = numberLabel(record)
   const pages = pagesFor(record)
+  const comparison = renderComparison(record)
   const citation = external(
     lang === 'ru' && record.altSource ? record.altSource : record.source,
     local(record.sourceName),
   )
   const extra = record.more && record.moreName ? external(record.more, local(record.moreName)) : ''
+  const noticeLink = record.noticeRef
+    ? external(record.noticeRef.url, local(record.noticeRef.label))
+    : record.noticeSource === 'more' ? extra : citation
   const libin = record.id === 'libin'
   const journey = record.places.some((p) => 'stop' in p)
   // The heading follows the stop dates, so a passport used over several years says so.
@@ -59,7 +90,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
   root.innerHTML = `<section class="pc">
     <div class="pc-heading">
       <div>
-        <div class="eyebrow"><span class="rule"></span>${t('Лічбавая калекцыя', 'Цифровая коллекция')} · ${records.length} ${t('дакументаў', 'документов')}</div>
+        <div class="eyebrow"><span class="rule"></span>${t('Лічбавая калекцыя', 'Цифровая коллекция')} · ${t('Дакументы', 'Документы')} · ${records.length}</div>
         <h1>${t('Пашпарты БНР', 'Паспорта БНР')}</h1>
       </div>
       <div class="pc-guides">
@@ -70,10 +101,11 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
     <details class="pc-catalogue" ${params.has('id') ? '' : 'open'}></details>
     <article class="pc-record ${pages.length ? '' : 'pc-text'}">
       <div class="pc-details">
-        <div class="pc-type">${record.number ? `<b>№ ${esc(record.number)}</b>` : ''} ${type}</div>
+        <div class="pc-type">${number ? `<b>${esc(number)}</b>` : ''} ${type}</div>
         <h2>${local(record.name)}</h2>
         <div class="pc-meta">${local(record.date)} · ${local(record.office)}</div>
         <p>${local(record.summary)}${libin ? ` ${t('Кадры з відэа', 'Кадры из видео')} ${extra} ${t('апублікавала', 'опубликовала')} ${citation}.` : ''}</p>
+        ${comparison ? `<a class="textlink pc-journey-link" href="#${esc(passportComparison.route)}">${t('Параўнаць нумары', 'Сравнить номера')} ↓</a>` : ''}
         ${journey ? `<a class="textlink pc-journey-link" href="${route(record.id)}&stop=1">${t('Маршрут па датах', 'Маршрут по датам')} ↓</a>` : ''}
       </div>
       ${
@@ -82,13 +114,15 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
         <div class="pc-caption" aria-live="polite" aria-atomic="true"></div>`
           : `
         <aside class="pc-note"><h3>${record.noticeTitle ? local(record.noticeTitle) : t('Пра выяву', 'О снимке')}</h3>
-          <p>${local(record.notice!)}</p>${record.noticeSource === 'more' ? extra : citation}
+          <p>${local(record.notice!)}</p>${noticeLink}
         </aside>`
       }
     </article>
+    ${comparison}
     <div class="pc-provenance">
       <div><h3>${t('Захоўванне і крыніцы', 'Хранение и источники')}</h3>
         <div>${local(record.holding)}</div><div>${citation}${extra ? ' · ' + extra : ''}</div>
+        ${comparison && record.noticeRef ? `<div>${noticeLink}</div>` : ''}
       </div>
       <div><h3>${t('У лічбавым архіве', 'В цифровом архиве')}</h3>
           <a href="#documents?id=passport-${record.id}">${t('Запіс у агульным каталогу','Запись в общем каталоге')} →</a>
@@ -106,8 +140,17 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams) {
         : ''
     }
   </section>`
-  const destroyCatalogue = mountPassportCatalogue(root.querySelector<HTMLDetailsElement>('.pc-catalogue')!, record)
+  const catalogue = root.querySelector<HTMLDetailsElement>('.pc-catalogue')!
+  const destroyCatalogue = mountPassportCatalogue(catalogue, record, query)
+  if (record.id === 'klara' || !params.has('id')) {
+    const related = record.id === 'klara' ? catalogue : catalogue.querySelector('.pc-found')!
+    related.insertAdjacentHTML('afterend',
+      `<a class="textlink" href="#galewski">${t('Друкарня Галеўскага і пашпарт Клары Заяц', 'Типография Галевского и паспорт Клары Заяц')} →</a>`)
+  }
   const gallery = pages.length ? mountGallery(root, record.id, pages, Number(params.get('page'))) : null
+  root.querySelectorAll<HTMLButtonElement>('.pc-variants [data-leaf]').forEach((button) => {
+    button.onclick = () => gallery?.reveal(Number(button.dataset.leaf))
+  })
   const map = root.querySelector<HTMLElement>('.pc-map')
   const revealPage = (page?: number) => page && gallery ? () => gallery.reveal(page) : undefined
   const destroyMap =

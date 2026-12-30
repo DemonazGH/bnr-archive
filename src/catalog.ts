@@ -1,5 +1,10 @@
+import { eventStory } from './event-stories'
+import { printPortrait, rigaLink } from './na-chuzhyne'
+import { visitingLink } from './cards-index'
+import { identityDocuments, ticketsTitle } from './rada-tickets'
 import {
   t,
+  base,
   lang,
   name,
   field,
@@ -181,7 +186,7 @@ const orgNames: Record<string, [string, string]> = {
 }
 function roles(p: Person) {
   const result: string[] = []
-  if (/член (органа БНР|правительства)/.test(p.роли_в_БНР)) result.push('lead')
+  if (/член (органа БНР|правительства|Рады БНР)/i.test(p.роли_в_БНР)) result.push('lead')
   if (/исполнит/.test(p.роли_в_БНР)) result.push('exec')
   if (/союзник/.test(p.роли_в_БНР)) result.push('ally')
   return result.length ? result : ['other']
@@ -249,7 +254,8 @@ export function renderPeople(root: HTMLElement, p: URLSearchParams) {
   collection(
     root,
     'persons',
-    navTitle(t('Асобы', 'Люди'), t('Біяграфічны паказальнік', 'Биографический указатель')),
+    navTitle(t('Асобы', 'Люди'), t('Біяграфічны паказальнік', 'Биографический указатель')) + rigaLink() + visitingLink() +
+      `<a class="textlink" href="#rada-tickets">${ticketsTitle()} →</a>`,
     sbox(t('Прозвішча, пасада, горад', 'Фамилия, должность, город'), p) +
       filter(
         'role',
@@ -322,11 +328,11 @@ function documentLinks(field: 'people' | 'events', id: string) {
   if (!rows.length) return ''
   const links = rows.map(
     (r) =>
-      `<li><a href="#documents?id=${esc(r.id)}"><b>${esc(t(r.date[0], r.date[1]))}</b> ${esc(t(r.title[0], r.title[1]))}</a></li>`,
+      `<li><a href="${r.id === 'bulletin-1919' ? '#bulletin-1919' + (field === 'people' ? '?person=' + id : '') : '#documents?id=' + esc(r.id)}"><b>${esc(t(r.date[0], r.date[1]))}</b> ${esc(t(r.title[0], r.title[1]))}</a></li>`,
   )
-  const heading = rows.every((r) => r.format === 'press')
+  const heading = rows.every((r) => r.format === 'press' || r.id === 'bulletin-1919')
     ? t('Прэса', 'Пресса')
-    : t('Дыпламатыя і ліставанне', 'Дипломатия и переписка')
+    : rows.some(r => r.id === 'bulletin-1919') ? t('Дакументы і прэса', 'Документы и пресса') : t('Дыпламатыя і ліставанне', 'Дипломатия и переписка')
   return `<h2>${heading}</h2><ul class="related">${links.join('')}</ul>`
 }
 function passportLinks(ref: string) {
@@ -338,6 +344,47 @@ function passportLinks(ref: string) {
     )
     .join(' ')
 }
+const profileLinks: Record<string, Record<string, string>> = {
+  P075: {
+    'Лявон Заяц': 'P012',
+    'Антону Луцкевічу': 'P004', 'Антону Луцкевичу': 'P004',
+    'Антону Барыку': 'P026', 'Антону Борику': 'P026',
+    'Леанід Баркоў': 'P024', 'Леонид Барков': 'P024',
+  },
+  P074: {
+    'Клаўдзія Дуж-Душэўскага': 'P017', 'Клавдия Дуж-Душевского': 'P017',
+    'Вацлаву Ластоўскаму': 'P006', 'Вацлаву Ластовскому': 'P006',
+  },
+  P073: {
+    'Кузьме Цярэшчанку': 'P054', 'Кузьме Терещенко': 'P054',
+    'Язэпу Лёсіку': 'P003', 'Язэпу Лёсику': 'P003',
+    'Антон Луцкевіч': 'P004', 'Антон Луцкевич': 'P004',
+    'Яўгену Ладнову': 'P031', 'Евгению Ладнову': 'P031',
+    'Вацлаў Ластоўскі': 'P006', 'Вацлав Ластовский': 'P006',
+    'Кастусю Езавітаву': 'P016', 'Кастусю Езовитову': 'P016',
+  },
+  P072: {
+    'Язэпу Мамоньку': 'P055', 'Иосифу Мамонько': 'P055',
+    'Васіля Захаркі': 'P010', 'Василия Захарко': 'P010',
+    'Пётрам Крачэўскім': 'P007', 'Петром Кречевским': 'P007',
+    'Тамаш Грыб': 'P013', 'Тамаш Гриб': 'P013',
+  },
+  P069: { 'Л. Гендэліёвіча': 'P070', 'Л. Генделиовича': 'P070' },
+  P070: { 'Ісак Лур’е': 'P069', 'Исак Лурье': 'P069' },
+  P071: {
+    'Язэп Лёсік': 'P003', 'Язэп Лёсик': 'P003',
+    'Аркадзь Смоліч': 'P009', 'Аркадий Смолич': 'P009',
+    'Антону Луцкевічу': 'P004', 'Антону Луцкевичу': 'P004',
+    'Вацлаў Ластоўскі': 'P006', 'Вацлав Ластовский': 'P006',
+    'Кастуся Езавітава': 'P016', 'Константина Езовитова': 'P016',
+    'Язэпа Мамонькі': 'P055', 'Язэпа Мамоньки': 'P055',
+    'Палута Бадунова': 'P014', 'Полута Бодунова': 'P014',
+    'Янка Чарапук': 'P030', 'Янка Черепук': 'P030',
+  },
+}
+
+const pragueCity: Record<string, string> = { P004: 'warsaw', P024: 'berlin', P016: 'riga', P031: 'paris', P032: 'prague' }
+
 export function profile(p: Person) {
   const bio = lang === 'be' && p.bioB ? p.bioB : p.bio,
     card = lang === 'be' && p.cardB ? p.cardB : p.card
@@ -356,7 +403,7 @@ export function profile(p: Person) {
   const group = related(p.id)
   const correspondence = league.records.filter((row) => row.people.some((id) => id === p.id))
   const details = bio
-    ? prose(bio.b)
+    ? prose(bio.b, profileLinks[p.id])
     : card
       ? card
           .slice(1)
@@ -375,9 +422,36 @@ export function profile(p: Person) {
  ${navTitle(name(p), p.id + ' · ' + years(p))}
  <p class="lede">${esc(name(p, lang === 'be' ? 'ru' : 'be'))} · ${badge(p.достоверность)}</p>
  ${panel ? `<div class="actions"><b>${t('Сувязі', 'Связи')}</b> ${panel}</div>` : ''}
+ ${printPortrait(p)}
+ ${['P012', 'P004'].includes(p.id) ? `<a class="textlink" href="#p-P075">${t('Афроім Паўлоўскі і ліст № 814 з Берліна', 'Афроим Павловский и письмо № 814 из Берлина')} →</a><br>` : ''}
+ ${p.id === 'P075' ? `<a class="textlink" href="#map?period=1919&city=berlin&topic=missions">${t('Берлінская місія на карце', 'Берлинская миссия на карте')} →</a><br>
+ <a class="textlink" href="#league?id=mediation">${t('Карта БНР у справе Лігі Нацый', 'Карта БНР в деле Лиги Наций')} · PDF 45 →</a>` : ''}
+ ${p.id === 'P017' ? `<a class="textlink" href="#finland-1919">${t('Фінляндыя і прызнанне ўрада БНР', 'Финляндия и признание правительства БНР')} →</a><br><a class="textlink" href="#p-P074">${t('Ад’ютант у Фінляндыі · Густаў Корд', 'Адъютант в Финляндии · Густав Корд')} →</a><br>` : ''}
+ ${p.id === 'P074' ? `<div id="kord"></div><a class="textlink" href="#baltic-1919?step=helsinki">${t('Балтыйская місія · Хельсінкі', 'Балтийская миссия · Хельсинки')} →</a>` : ''}
+ ${p.id === 'P031' ? `<a class="textlink" href="#ladnov-1920">${t('Выступ у Жэневе', 'Выступление в Женеве')} · 1920-12-14 →</a><br>` : ''}
+ ${pragueCity[p.id] ? `<a class="textlink" href="#prague-1919?city=${pragueCity[p.id]}">${t('Перапіска з Прагай', 'Переписка с Прагой')} · 1920 →</a><br>` : ''}
+ ${['P055', 'P024'].includes(p.id) ? `<a class="textlink" href="#luzino-1920${p.id === 'P024' ? '?doc=appeal' : ''}">${t('Зніклыя сто тысяч марак', 'Пропавшие сто тысяч марок')} · 1920 →</a><br>` : ''}
+ ${['P032', 'P008'].includes(p.id) ? `<a class="textlink" href="#odesa-1919${p.id === 'P008' ? '?stop=warsaw' : ''}">${t('Консульства БНР у Адэсе', 'Консульство БНР в Одессе')} · 1918–1919 →</a>` : ''}
+ ${p.id === 'P004' || p.id === 'P017' ? `<a class="textlink" href="#vilnia-1920?node=${p.id === 'P004' ? 'luckevic' : 'duseuski'}">${t('Вільня · дзевяць подпісаў', 'Вильня · девять подписей')} · 1920-04-30 →</a>` : ''}
+ ${diplomacy.records.some(d => ['supreme-1919', 'cabinet-1919', 'bulletin-1919'].includes(d.id) && d.people.some(id => p.id === id)) ? `<a class="textlink" href="#rada-1919?day=${['P002','P040','P054','P073','P003','P007','P010','P014','P072','P055'].includes(p.id) ? '14' : '28'}">${t('Дзве Рады, два ўрады', 'Две Рады, два правительства')} · 1919 →</a>` : ''}
+ ${p.id === 'P004' ? `<a class="textlink" href="#belvedere-1919">${t('Два дні ў Бельведэры', 'Два дня в Бельведере')} · 1919-11-20 →</a>` : ''}
+ ${p.id === 'P008' ? `<a class="textlink" href="#galewski">${t('«Беларусь» і друкарня Галеўскага', '«Беларусь» и типография Галевского')} · 1919 →</a>` : ''}
+ ${['P006','P010'].includes(p.id) ? `<a class="textlink" href="#telegram-1919">${t('Тэлеграма ў Берлін', 'Телеграмма в Берлин')} · 1919-12-14 →</a>` : ''}
+ ${p.id === 'P069' ? `<figure class="nc-portrait">
+   <a href="${base}photos/lurie/portrait.webp"><img width="600" height="868" src="${base}photos/lurie/portrait.webp" alt="${esc(name(p))}"></a>
+   <figcaption>${t('Фота з асабістай анкеты. Фатограф і дата здымкі невядомыя.', 'Фото из личной анкеты. Фотограф и дата съёмки неизвестны.')}
+     <div class="nc-credit"><a href="https://eais.archyvai.lt/repo-ext/view/313420306">LCVA 582/1/62 · ${t('арк.', 'л.')} 6 · 00007 ↗</a><br>EAIS · Viešoji sritis</div></figcaption></figure>` : ''}
+ ${['P006','P007','P008','P016'].includes(p.id) ? `<a class="textlink" href="#mail-kaunas${p.id === 'P006' ? '' : '?person=' + p.id}">${t('Перапіска Вацлава Ластоўскага з Коўна','Переписка Вацлава Ластовского из Ковно')} · 1921–1922 →</a>` : ''}
+ ${['P016','P004','P006','P041','P069'].includes(p.id) ? `<a class="textlink" href="#mail-riga${p.id === 'P016' ? '' : '?person=' + p.id}">${t('Перапіска Кастуся Езавітава', 'Переписка Константина Езовитова')} · 1919–1921 →</a>` : ''}
+ ${['P069', 'P070', 'P006', 'P016'].includes(p.id) ? `<a class="textlink" href="#lurie">${t('Ісак Лур’е і беларускі лён', 'Исак Лурье и белорусский лён')} · 1920–1921 →</a>` : ''}
+ ${['P017','P061','P016','P060','P062'].includes(p.id) ? `<a class="textlink" href="#baltic-1919${p.id === 'P061' ? '?step=tampere' : ''}">${t('Балтыйская місія Дуж-Душэўскага', 'Балтийская миссия Дуж-Душевского')} · 1919–1920 →</a><br>` : ''}
+ ${rigaLink(p.id)}
+ ${identityDocuments(p.id) || visitingLink(p.id)}
  ${passportLinks(p.id)}
  ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1928">${t('Ліст у Лугана', 'Письмо в Лугано')} · 1928 →</a>` : ''}
  ${p.id === 'P010' ? `<a class="textlink" href="#zacharka-1932">${t('Мемарандум у Лігу Нацый', 'Меморандум в Лигу Наций')} · 1932 →</a>` : ''}
+ ${p.id === 'P052' ? `<a class="textlink" href="#prometheus-1936">${t('Выступ на кангрэсе «Праметэя»', 'Выступление на конгрессе «Прометея»')} · 1936 →</a>` : ''}
+ ${p.id === 'P017' ? `<a class="textlink" href="#centre-lithuania?part=kaunas">${t('Беларускі цэнтр у Літве', 'Белорусский центр в Литве')} · 1933–1940 →</a>` : ''}
  ${correspondence.length ? `<a class="textlink" href="#league?person=${p.id}">${t('Ліга Нацый · згадкі ў дакументах', 'Лига Наций · упоминания в документах')} (${correspondence.length}) →</a>` : ''}
  ${places.length ? `<ol class="route">${places.map((s) => '<li>' + esc(s) + '</li>').join('')}</ol>` : ''}
  <div class="columns"><div class="prose">${details ? `<h2>${bio ? t('Біяграфія', 'Биография') : t('Кароткая картка', 'Краткая карточка')}</h2>${details}` : ''}
@@ -431,9 +505,9 @@ export function eventPage(e: Entry) {
  ${navTitle(date(e), e.id + ' · ' + t(...topics[e.c]))}
  <div class="document">${row(e, true)}
  ${passportLinks(e.id)}
- ${e.id === 'E060' ? `<a class="textlink" href="#geneva-1920?step=6">${t('Паўтары гадзіны ў Лізе Нацый. Жэнева, 1920', 'Полтора часа в Лиге Наций. Женева, 1920')} →</a>` : ''}
- ${e.id === 'E128' ? `<a class="textlink" href="#zacharka-1928">${t('Захарка і ліст у Лугана', 'Захарка и письмо в Лугано')} →</a>` : ''}
- ${e.id === 'E127' ? `<a class="textlink" href="#zacharka-1932">${t('Мемарандум Захаркі і яго карта', 'Меморандум Захарки и его карта')} →</a>` : ''}
+ ${e.id === 'E041' ? `<a class="textlink" href="#rada-1919">${t('Параўнаць два ўрады', 'Сравнить два правительства')} →</a>` : ''}
+ ${eventStory(e.id)}
+ ${e.id === 'E044' ? `<br><a class="textlink" href="#mail-1920">${t('Карта перапіскі 5 лютага', 'Карта переписки 5 февраля')} →</a>` : ''}
  ${aid ? `<a class="textlink" href="#atlas?episode=${aid.id}">${t('Ролі ўдзельнікаў', 'Роли участников')} ↗</a>` : ''}
  ${nearby ? `<h2>${t('Сувязі падзей', 'Связанные события')}</h2>${nearby}` : ''}
  ${e.id === 'E010' ? `<a class="textlink" href="#charters">${t('Паглядзець грамату', 'Посмотреть грамоту')} →</a>` : ''}
