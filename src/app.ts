@@ -272,6 +272,7 @@ async function route(keep = false) {
     : key === 'geneva-1920' && !keep && ['meeting', 'ballot', 'trail'].includes(params.get('part') ?? '') ? get(`#g20-${params.get('part')}-title`)
     : key === 'geneva-1920' && !keep && params.has('step')
       ? get(window.matchMedia('(max-width: 900px)').matches ? '#g20-day-title' : '#g20-chrono-title')
+    : key === 'passports' && !keep && params.has('compare') ? view.querySelector<HTMLElement>('.pc-comparison')
     : key === 'passports' && params.has('stop') ? view.querySelector<HTMLElement>('.pc-geo:has(.pm-journey)')
     : key === 'passport-issuance' && params.has('id') ? view.querySelector<HTMLElement>('.pi-current')
     : null

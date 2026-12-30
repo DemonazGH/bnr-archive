@@ -184,14 +184,32 @@ class PassportCollectionTest(unittest.TestCase):
     def test_mamonka_report_distinguishes_the_two_passports(self):
         record = self.by_id["mamonka"]
         self.assertEqual((record["person"], record["number"]), ("P055", "102"))
-        self.assertEqual(record["kind"], "unknown")
+        self.assertEqual(record["kind"], "diplomatic")
         self.assertIsNone(record["issued"])
-        self.assertFalse(record["places"] or record["pages"])
+        self.assertFalse(record["places"])
         self.assertIn(record["source"], load("sources")["S166"]["t"])
+        statement, border, ministry, front, back = record["pages"]
+        self.assertIn("дипломатическій паспортъ № 102", statement["transcript"])
+        for page, leaf in [(statement, 65), (border, 69), (ministry, 68)]:
+            self.assertEqual(page["credit"], f"LNA LVVA, 2574. f., 2. apr., 3. l., {leaf}. lp.")
+            self.assertIn(page["source"], load("sources")["S241"]["t"])
+        self.assertTrue(ministry["image"].endswith("lvva-68-detail.jpg"))
+        for page, frame in [(front, "00373"), (back, "00374")]:
+            self.assertIn(frame, page["credit"])
+            self.assertEqual(page["source"], record["source"])
+        self.assertIn("№ 102", front["transcript"])
+        variants = [page["variant"] for page in record["pages"] if "variant" in page]
+        self.assertEqual([(v["date"], v["name"], v["number"]) for v in variants], [
+            ("1920-06-29", "Wolkowitz", "292"), ("1920-07-06", "Volkovitz", "292"),
+            ("1920-07-13", "Вальковіча", "212")])
+        self.assertNotIn("relative", record)
+        self.assertFalse({"292", "212"} & {r["number"] for r in self.records})
         for lang in (0, 1):
             self.assertIn("1920-06-08", record["date"][lang])
             self.assertIn("№ 102", record["summary"][lang])
-            self.assertIn("№ 212", record["notice"][lang])
+            self.assertIn("№ 292", record["notice"][lang])
+            self.assertIn("212", record["notice"][lang])
+            self.assertIn("№ 725", record["comparisonNote"][lang])
             self.assertIn("00373", record["holding"][lang])
             self.assertIn("00374", record["holding"][lang])
 

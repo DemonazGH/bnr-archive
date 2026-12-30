@@ -784,8 +784,8 @@ test('Passport catalogue groups by kind and city, then orders by issue date', as
   const civil = catalogue.locator('[data-kind="civil"]')
   const diplomatic = catalogue.locator('[data-kind="diplomatic"]')
   await expect(civil.locator('a')).toHaveCount(7)
-  await expect(diplomatic.locator('a')).toHaveCount(10)
-  await expect(catalogue.locator('[data-kind="unknown"] a')).toHaveCount(6)
+  await expect(diplomatic.locator('a')).toHaveCount(11)
+  await expect(catalogue.locator('[data-kind="unknown"] a')).toHaveCount(5)
   await expect(diplomatic.locator('h3').last()).toContainText('не ўдакладненае')
   const berlin = civil.locator('.pc-city').filter({ hasText: 'Берлін' })
   await expect(berlin.locator('time')).toHaveText(['1920', '1920-11-04', '1923-03-15', '1923-06-22'])
@@ -848,6 +848,16 @@ test('Archivy passports connect owners, published records and the catalogue in b
   }
 })
 
+async function openPassportSearch(page: Page, language: string) {
+  await page.goto('#passports')
+  const search = page.locator('.pc-catalogue').getByRole('searchbox')
+  await expect(search).toBeVisible()
+  await page.locator(`[data-lang="${language}"]`).click()
+  // The language switch replaces the input after the asynchronous route loads.
+  await expect(search).toHaveAccessibleName(language === 'be' ? 'Імя ці нумар пашпарта' : 'Имя или номер паспорта')
+  return search
+}
+
 test('Stanislava’s biography links to her own passport and onward to passport 101', async ({ page }) => {
   const route = '#passports?id=lastouskaja'
   const links = page.locator('.pc-provenance')
@@ -855,10 +865,9 @@ test('Stanislava’s biography links to her own passport and onward to passport 
     ['be', 'Станіслава', 'Біяграфія'],
     ['ru', 'Станислава', 'Биография'],
   ]) {
-    await page.goto('#passports')
-    await page.locator(`[data-lang="${language}"]`).click()
+    const search = await openPassportSearch(page, language)
     const catalogue = page.locator('.pc-catalogue')
-    await catalogue.getByRole('searchbox').fill(name)
+    await search.fill(name)
     const entry = catalogue.locator(`[data-kind="diplomatic"] a[href="${route}"]`)
     await expect(entry).toContainText(name)
     await expect(entry).not.toContainText('№')
@@ -890,9 +899,7 @@ test('Riga statements link both holders and show the correct leaf in each langua
     ['be', 'Сімон Танкель', 'Хоне Багарад'],
     ['ru', 'Симон Танкель', 'Хоне Богорад'],
   ]) {
-    await page.goto('#passports')
-    await page.locator(`[data-lang="${language}"]`).click()
-    const search = catalogue.getByRole('searchbox')
+    const search = await openPassportSearch(page, language)
     await search.fill('Hone Bogorod')
     await expect(catalogue.locator('nav a')).toHaveCount(1)
     await expect(catalogue.locator('nav a')).toContainText(bogorad)
@@ -931,21 +938,24 @@ test('Passport 102 links the report and the holder without assigning an issue da
     ['be', 'Язэп Мамонька', '№ 102'],
     ['ru', 'Иосиф Мамонько', 'Мамонька'],
   ]) {
-    await page.goto('#passports')
-    await page.locator(`[data-lang="${language}"]`).click()
-    const search = catalogue.getByRole('searchbox')
-    await search.fill('№ 212')
-    await expect(catalogue.locator('a[href="#passports?id=mamonka"]')).toHaveCount(0)
+    const search = await openPassportSearch(page, language)
+    for (const term of ['№ 212', '292', 'Wolkowitz', 'Volkovitz']) {
+      await search.fill(term)
+      await expect(catalogue.locator('nav a')).toHaveCount(0)
+      await expect(catalogue.locator('.pc-mention')).toBeVisible()
+    }
     await search.fill(query)
-    const result = catalogue.locator('[data-kind="unknown"] a[href="#passports?id=mamonka"]')
+    const result = catalogue.locator('[data-kind="diplomatic"] a[href="#passports?id=mamonka"]')
     await expect(result.locator('.pc-undated')).toContainText('1920-06-08')
     await result.click()
     await expect(page.locator('.pc-record h2')).toHaveText(name)
     await expect(page.locator('.pc-type b')).toHaveText('№ 102')
-    await expect(page.locator('.pc-note')).toContainText('№ 212')
-    await expect(page.locator('.pc-gallery, .pc-geo')).toHaveCount(0)
+    await expect(page.locator('.pc-transcript')).toContainText('дипломатическій паспортъ № 102')
+    await expect(page.locator('.pc-previews button')).toHaveCount(5)
+    await expect(page.locator('.pc-geo')).toHaveCount(0)
     const links = page.locator('.pc-provenance')
     await expect(links.locator('a[href="#source-S166"]')).toBeVisible()
+    await expect(links.locator('a[href="#source-S241"]')).toBeVisible()
     await expect(links.locator('a[href="#p-P055"]')).toBeVisible()
     await expect(links.locator('a[href="#p-P057"]')).toHaveCount(0)
     await checkLayout(page)
@@ -955,13 +965,42 @@ test('Passport 102 links the report and the holder without assigning an issue da
   }
 })
 
+test('Wolkowitz comparison keeps the two readings distinct and opens each source', async ({ page }) => {
+  const route = '#passports?id=mamonka&compare=valkovich'
+  await page.goto('#passports')
+  await page.locator('#pc-name').fill('№ 292')
+  await page.locator('.pc-mention').click()
+  await expect(page).toHaveURL(url => url.hash === route)
+  const panel = page.locator('.pc-comparison')
+  await expect(panel.locator('h2')).toBeInViewport()
+  await expect(panel.locator('.pc-reading-line')).toHaveText(['№ 292 Wolkowitz', '№ 292 Volkovitz', '№ 212 Вальковіча'])
+  for (const [n, file, credit] of [
+    ['2', 'lvva-69.jpg', '69. lp.'],
+    ['3', 'lvva-68-detail.jpg', '68. lp.'],
+    ['5', 'lcva-269v.png', '00374'],
+  ]) {
+    await panel.locator(`[data-leaf="${n}"]`).click()
+    const img = page.locator('.pc-gallery [data-zoom] img')
+    await expect(img).toHaveAttribute('src', '/bnr-archive/photos/mamonka/' + file)
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0)
+    await expect(page.locator('.pc-credit')).toContainText(credit)
+    await expect(page).toHaveURL(url => url.hash.endsWith('&page=' + n))
+  }
+  await page.locator('[data-lang="ru"]').click()
+  await expect(page.locator('.pc-transcript')).toContainText('№ 212')
+  await page.locator('#find').click()
+  await page.locator('#query').fill('Валкович 212')
+  await page.locator(`#results a[href="${route}"]`).click()
+  await expect(panel.locator('h2')).toHaveText('Валкович · № 292 или № 212?')
+  await expect(panel.locator('h2')).toBeInViewport()
+  await checkLayout(page)
+})
+
 test('Valkovich spouses keep the uncertainty label in search, both catalogues and family links', async ({ page }) => {
   const catalogue = page.locator('.pc-catalogue')
   for (const [language, label, surname] of [['be', 'Верагодны № ', 'Валковіч'], ['ru', 'Вероятный № ', 'Валкович']]) {
     for (const [id, spouse, number] of [['valkovich', 'valkovich-aleksandra', '725'], ['valkovich-aleksandra', 'valkovich', '726']]) {
-      await page.goto('#passports')
-      await page.locator(`[data-lang="${language}"]`).click()
-      const search = catalogue.getByRole('searchbox')
+      const search = await openPassportSearch(page, language)
       await search.fill(surname)
       await expect(catalogue.locator('nav a')).toHaveCount(2)
       await search.fill('№ ' + number)
@@ -992,9 +1031,8 @@ test('Passport 508 remains unclassified in both languages and links to the regis
     ['be', 'Ганна Галавінская', 'Тып пашпарта не ўстаноўлены', 'Месца не ўдакладненае'],
     ['ru', 'Анна Головинская', 'Тип паспорта не установлен', 'Место не уточнено'],
   ]) {
-    await page.goto('#passports')
-    await page.locator(`[data-lang="${language}"]`).click()
-    await catalogue.getByRole('searchbox').fill('№ 508')
+    const search = await openPassportSearch(page, language)
+    await search.fill('№ 508')
     await expect(catalogue.locator('nav a')).toHaveCount(1)
     await expect(group.locator('h2')).toContainText(category)
     await expect(group.locator('h3')).toHaveText(city)

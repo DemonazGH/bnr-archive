@@ -15,7 +15,7 @@ import press from '../data/galewski.json'
 import essays from '../data/essays.json'
 import atlas from '../data/atlas.json'
 import geography from '../data/locations.json'
-import { passportIndex, passportRoute, passportTitle } from './passport-index'
+import { passportComparison, passportIndex, passportRoute, passportTitle } from './passport-index'
 import { cards, cardsTitle } from './cards-index'
 import { ticketsTitle } from './rada-tickets'
 
@@ -235,6 +235,8 @@ function records() {
     if (number) body.push('№' + number)
     add(passportRoute(p), passportTitle(p), collection, body.join(' '))
   }
+  add(passportComparison.route, t(...passportComparison.title), t('Параўнанне дакументаў', 'Сравнение документов'),
+    ['Пашпарт Паспорт', ...passportComparison.numbers.map((n) => '№' + n), passportComparison.keywords].join(' '))
   add('passport', t('Пашпарт БНР', 'Паспорт БНР'), story, 'Пашпарт Паспорт')
   add(
     'passport?document=libin',

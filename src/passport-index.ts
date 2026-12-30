@@ -100,8 +100,8 @@ export const passportIndex: Passport[] = [
     holder: ['Язэп Мамонька', 'Иосиф Мамонько'],
     number: '102',
     keywords:
-      'Язэп Мамонько Язеп Мамонка Язэпа Мамонькі Иосиф Мамонька Осип Мамонько Мамоньки Jazep Mamońka Józef Mamońko Mamonka Mamonko 1920 Езавітаў Езовитов LCVA 582/2/54',
-    links: ['P055', 'S166'],
+      'Язэп Мамонько Язеп Мамонка Язэпа Мамонькі Иосиф Мамонька Осип Мамонько Мамоньки Jazep Mamońka Józef Mamońko Mamonka Mamonko 1920 Езавітаў Езовитов LCVA 582/2/54 LVVA 2574/2/3 Мажэйкі Можейки дыпламатычны дипломатический',
+    links: ['P055', 'S166', 'S241'],
   },
   {
     id: 'valkovich',
@@ -186,6 +186,16 @@ export const passportIndex: Passport[] = [
 ]
 
 export const passportRoute = (p: Passport) => 'passports?id=' + p.id
+
+// A passport mentioned alongside the holder's own, without an established issuer.
+// Neither reading belongs to the holder or to the Kovno register entries.
+export const passportComparison = {
+  numbers: ['292', '212'],
+  route: 'passports?id=mamonka&compare=valkovich',
+  title: ['Вальковіч · № 292 ці № 212?', 'Валкович · № 292 или № 212?'],
+  keywords: 'Валкович Валькович Вальковіч Валковіч Вальковіча Валковича Wolkowitz Volkovitz Valkovich 292/212 1920',
+} as const
+
 // The register identifies the entry. Only a separate reference confirms the passport number.
 export function numberLabel(p: Pick<Passport, 'number' | 'probableNumber'>, language: Language = lang) {
   if (p.number) return '№ ' + p.number
