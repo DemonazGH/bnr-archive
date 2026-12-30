@@ -430,6 +430,7 @@ export function profile(p: Person) {
  ${p.id === 'P074' ? `<div id="kord"></div><a class="textlink" href="#baltic-1919?step=helsinki">${t('Балтыйская місія · Хельсінкі', 'Балтийская миссия · Хельсинки')} →</a>` : ''}
  ${p.id === 'P031' ? `<a class="textlink" href="#ladnov-1920">${t('Выступ у Жэневе', 'Выступление в Женеве')} · 1920-12-14 →</a><br>` : ''}
  ${pragueCity[p.id] ? `<a class="textlink" href="#prague-1919?city=${pragueCity[p.id]}">${t('Перапіска з Прагай', 'Переписка с Прагой')} · 1920 →</a><br>` : ''}
+ ${['P055', 'P024'].includes(p.id) ? `<a class="textlink" href="#luzino-1920${p.id === 'P024' ? '?doc=appeal' : ''}">${t('Зніклыя сто тысяч марак', 'Пропавшие сто тысяч марок')} · 1920 →</a><br>` : ''}
  ${['P032', 'P008'].includes(p.id) ? `<a class="textlink" href="#odesa-1919${p.id === 'P008' ? '?stop=warsaw' : ''}">${t('Консульства БНР у Адэсе', 'Консульство БНР в Одессе')} · 1918–1919 →</a>` : ''}
  ${p.id === 'P004' || p.id === 'P017' ? `<a class="textlink" href="#vilnia-1920?node=${p.id === 'P004' ? 'luckevic' : 'duseuski'}">${t('Вільня · дзевяць подпісаў', 'Вильня · девять подписей')} · 1920-04-30 →</a>` : ''}
  ${diplomacy.records.some(d => ['supreme-1919', 'cabinet-1919', 'bulletin-1919'].includes(d.id) && d.people.some(id => p.id === id)) ? `<a class="textlink" href="#rada-1919?day=${['P002','P040','P054','P073','P003','P007','P010','P014','P072','P055'].includes(p.id) ? '14' : '28'}">${t('Дзве Рады, два ўрады', 'Две Рады, два правительства')} · 1919 →</a>` : ''}

@@ -1,4 +1,5 @@
 import { t, lang, base, byYear, events, esc, prose, navTitle, inline } from './archive'
+import luzino from '../data/luzino-1920.json'
 import schools from '../data/grodno-schools.json'
 import belvedere from '../data/belvedere-1919.json'
 import telegram from '../data/telegram-1919.json'
@@ -79,6 +80,12 @@ function stories() {
       '1918–1919',
       t('Консульства БНР у Адэсе', 'Консульство БНР в Одессе'),
       t('Два эшалоны дадому і дарога самога консула. Прасочым шлях Сцяпана Некрашэвіча па рахунку за праезд.', 'Два эшелона домой и дорога самого консула. Проследим путь Степана Некрашевича по счёту за проезд.'),
+    ],
+    [
+      'luzino-1920',
+      '1920',
+      t(luzino.title[0], luzino.title[1]),
+      t(luzino.teaser[0], luzino.teaser[1]),
     ],
     [
       'vilnia-1920',
