@@ -122,6 +122,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams, quer
     <div class="pc-provenance">
       <div><h3>${t('Захоўванне і крыніцы', 'Хранение и источники')}</h3>
         <div>${local(record.holding)}</div><div>${citation}${extra ? ' · ' + extra : ''}</div>
+        ${record.viewer ? `<div>${external(record.viewer.url, local(record.viewer.label))}</div>` : ''}
         ${comparison && record.noticeRef ? `<div>${noticeLink}</div>` : ''}
       </div>
       <div><h3>${t('У лічбавым архіве', 'В цифровом архиве')}</h3>

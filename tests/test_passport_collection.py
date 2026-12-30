@@ -446,7 +446,13 @@ class PassportCollectionTest(unittest.TestCase):
         book = "https://knihi-online.com/archivy-bielaruskaj-narodnaj-respubliki-tom-1-kniha-1.html?page="
         eais = "https://eais.archyvai.lt/repo-ext/view/313460606"
         self.assertEqual((record["number"], record["source"], record["more"]), ("52", book + "92", eais))
-        self.assertIn("582.2.46:057&r–058&r", record["holding"][0])
+        self.assertEqual(self.https(record["viewer"]["url"]), "eais.archyvai.lt")
+        self.assertIn("/313460606/340865361/", record["viewer"]["url"])
+        for i, attribution in enumerate(("шыфр у выданні С. Шупы", "шифр в издании С. Шупы")):
+            self.assertIn(f"582.2.46:057–058 — {attribution} (№ 1313", record["holding"][i])
+            self.assertIn("582.2.46:057&r–058&r", record["holding"][i])
+            for frame in ("00086", "00087"):
+                self.assertIn(frame, record["viewer"]["label"][i])
         # The passport is known from the edition only. The current digitisation shows receipts
         # on leaves 57-58, so no scan may stand in for it, and the card must say which is which.
         self.assertEqual(record["pages"], [])
