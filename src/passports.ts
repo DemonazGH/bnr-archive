@@ -61,39 +61,71 @@ function renderComparison(record: RecordData) {
 }
 
 // Leaves used to check a reference must not be counted or displayed as passport pages.
-function mountArchiveLeaves(root: HTMLElement, record: RecordData) {
+function mountArchiveLeaves(root: HTMLElement, record: RecordData, selected?: string) {
   const viewer = record.viewer
   if (!viewer || !record.more) return
-  const credit = external(record.more, esc(viewer.credit)) + ' · ' + external(viewer.rights, local(viewer.rightsLabel))
-  const scans = viewer.leaves.map((leaf) => ({
-    number: t(leaf.label[0], leaf.label[1]),
-    caption: t(leaf.caption[0], leaf.caption[1]),
-    src: base + leaf.image,
-    width: leaf.width,
-    height: leaf.height,
-    credit,
-  }))
+  const { leaves, microfilm } = viewer
+  const rights = external(viewer.rights, local(viewer.rightsLabel))
+  const sources = [external(record.more, esc(viewer.credit)), external(microfilm.catalogue, esc(microfilm.credit))]
   const section = root.querySelector<HTMLElement>('.pc-leaves')!
   section.innerHTML = `
     <h2 id="pc-leaves-title">${local(viewer.title)}</h2>
     <p>${local(viewer.intro)}</p>
-    <div class="pc-variants">${scans.map((scan) => `
-      <button type="button" aria-haspopup="dialog">
-        <strong>${esc(scan.number)}</strong>
-        <img src="${esc(scan.src)}" width="${scan.width}" height="${scan.height}" alt="" loading="lazy">
-        ${esc(scan.caption)}
-        <span class="textlink">${t('Павялічыць', 'Увеличить')} ↗</span>
-      </button>`).join('')}
+    <div class="pc-receipts" role="group" aria-label="${t('Выбраць распіску', 'Выбрать расписку')}">
+      ${leaves.map(leaf => `<button type="button" value="${leaf.number}" aria-controls="pc-pair" aria-label="${t('Распіска', 'Расписка')} № ${leaf.number}">№ ${leaf.number}</button>`).join('')}
     </div>
-    <div class="pc-leaves-credit">${credit}</div>`
-  section.querySelectorAll('button').forEach((button, index) => {
-    button.onclick = () => openViewer(scans, index)
-  })
+    <div id="pc-pair" aria-live="polite" aria-atomic="true"></div>
+    <p>${local(viewer.context)}</p>
+    <p>${local(viewer.note)}</p>
+    <div class="pc-leaves-credit">
+      ${external(viewer.postcard, t('Паштоўка Ладнова', 'Открытка Ладнова') + ' · № 1356')} ·
+      ${external(viewer.report, t('Справаздача Душэўскага', 'Отчёт Душевского') + ' · № 1726')} · ${rights}
+    </div>`
+  const buttons = section.querySelectorAll<HTMLButtonElement>('.pc-receipts button')
+  const pair = section.querySelector<HTMLElement>('#pc-pair')!
+  const show = (leaf: typeof leaves[number]) => {
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(leaves[i] === leaf)))
+    const { frame, folio, half } = leaf.pair
+    const film = microfilm.frames[frame as keyof typeof microfilm.frames]
+    // Both halves of 00182 open the same intact frame in the zoom viewer.
+    const scans = [leaf, film].map((scan, i) => ({
+      number: t(scan.label[0], scan.label[1]),
+      caption: t(scan.caption[0], scan.caption[1]),
+      src: base + scan.image,
+      width: scan.width,
+      height: scan.height,
+      credit: sources[i] + ' · ' + rights,
+    }))
+    const position = half === 'top' ? t('уверсе', 'вверху') : t('унізе', 'внизу')
+    const filmLabel = `${t('арк.', 'л.')} ${folio} · EAIS ${frame}${half ? ' · ' + position : ''}`
+    pair.innerHTML = `
+      <p><strong>№ ${leaf.number}</strong> · ${local(leaf.caption)}</p>
+      <div class="pc-variants">${scans.map((scan, i) => `
+        <div>
+          <button type="button" aria-haspopup="dialog">
+            <strong>${t('Справа', 'Дело')} ${i ? 40 : 46} · ${i ? filmLabel : esc(scan.number)}</strong>
+            <span class="pc-proof${i && half ? ' pc-proof-' + half : ''}">
+              <img src="${esc(scan.src)}" width="${scan.width}" height="${scan.height}" alt="" loading="lazy">
+            </span>
+            <span class="textlink">${i && half ? t('Адкрыць увесь кадр', 'Открыть весь кадр') : t('Павялічыць', 'Увеличить')} ↗</span>
+          </button>
+          <div class="pc-leaves-credit">${sources[i]}</div>
+        </div>`).join('')}
+      </div>
+      <p class="pc-detail">${local(leaf.detail)}</p>`
+    pair.querySelectorAll('button').forEach((button, i) => {
+      button.onclick = () => openViewer(scans, i)
+    })
+  }
+  buttons.forEach((button, i) => { button.onclick = () => show(leaves[i]) })
+  show(leaves.find(leaf => leaf.number === Number(selected ?? 16)) ?? leaves[0])
 }
 
 export function renderPassports(root: HTMLElement, params: URLSearchParams, query = '') {
   const records = collection.records
   const record = records.find((r) => r.id === params.get('id')) || records[0]
+  // Keep the same pair when the language or the map stop changes.
+  const selected = root.querySelector<HTMLButtonElement>('.pc-receipts [aria-pressed="true"]')?.value
   const number = numberLabel(record)
   const pages = pagesFor(record)
   const comparison = renderComparison(record)
@@ -156,6 +188,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams, quer
       <div><h3>${t('Захоўванне і крыніцы', 'Хранение и источники')}</h3>
         <div>${local(record.holding)}</div><div>${citation}${extra ? ' · ' + extra : ''}</div>
         ${record.viewer ? `<div>${external(record.viewer.url, local(record.viewer.label))}</div>` : ''}
+        ${record.viewer ? `<div>${external(record.viewer.microfilm.url, local(record.viewer.microfilm.label))}</div>` : ''}
         ${comparison && record.noticeRef ? `<div>${noticeLink}</div>` : ''}
       </div>
       <div><h3>${t('У лічбавым архіве', 'В цифровом архиве')}</h3>
@@ -174,7 +207,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams, quer
         : ''
     }
   </section>`
-  mountArchiveLeaves(root, record)
+  mountArchiveLeaves(root, record, selected)
   const catalogue = root.querySelector<HTMLDetailsElement>('.pc-catalogue')!
   const destroyCatalogue = mountPassportCatalogue(catalogue, record, query)
   if (record.id === 'klara' || !params.has('id')) {
