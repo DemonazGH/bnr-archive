@@ -441,6 +441,94 @@ class PassportCollectionTest(unittest.TestCase):
         self.assertIn("archives.ungeneva.org", geneva["stop"]["refs"][1]["url"])
         self.assertIn("не паказвае", places[6]["detail"][0])
 
+    def test_jakubiecki_receipts_are_reference_leaves_only(self):
+        record = self.by_id["jakubiecki"]
+        self.assertEqual(record["pages"], [])
+        viewer = record["viewer"]
+        self.assertEqual(self.https(viewer["rights"]), "lnb.lt")
+        for key in ("title", "intro", "rightsLabel", "label"):
+            self.bilingual(viewer[key])
+        self.assertIn("LCVA 582/2/46", viewer["credit"])
+        images = DATA.parent / "public" / "photos" / "lcva-582-2-46"
+        self.assertEqual({f.name for f in images.iterdir()}, {"eais-00086.png", "eais-00087.png"})
+        self.assertEqual(len(viewer["leaves"]), 2)
+        for scan, number, leaf, frame in zip(viewer["leaves"], (16, 17), (57, 58), ("00086", "00087")):
+            self.bilingual(scan["label"])
+            self.bilingual(scan["caption"])
+            for label in scan["label"]:
+                self.assertIn(f"№ {number}", label)
+                self.assertIn(f"{leaf} · EAIS {frame}", label)
+            self.assertEqual(scan["image"], f"photos/lcva-582-2-46/eais-{frame}.png")
+            with (DATA.parent / "public" / scan["image"]).open("rb") as image:
+                header = image.read(24)
+            self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(int.from_bytes(header[16:20], "big"), scan["width"])
+            self.assertEqual(int.from_bytes(header[20:24], "big"), scan["height"])
+
+    def test_jakubiecki_passport_52_and_route(self):
+        record = self.by_id["jakubiecki"]
+        book = "https://knihi-online.com/archivy-bielaruskaj-narodnaj-respubliki-tom-1-kniha-1.html?page="
+        eais = "https://eais.archyvai.lt/repo-ext/view/313460606"
+        self.assertEqual((record["number"], record["source"], record["more"]), ("52", book + "92", eais))
+        self.assertEqual(self.https(record["viewer"]["url"]), "eais.archyvai.lt")
+        self.assertIn("/313460606/340865361/", record["viewer"]["url"])
+        for i, attribution in enumerate(("шыфр у выданні С. Шупы", "шифр в издании С. Шупы")):
+            self.assertIn(f"582.2.46:057–058 — {attribution} (№ 1313", record["holding"][i])
+            self.assertIn("582.2.46:057&r–058&r", record["holding"][i])
+            for frame in ("00086", "00087"):
+                self.assertIn(frame, record["viewer"]["label"][i])
+        # The passport is known from the edition only. The current digitisation shows receipts
+        # on leaves 57-58, so no scan may stand in for it, and the card must say which is which.
+        self.assertEqual(record["pages"], [])
+        for text in record["notice"] + record["holding"]:
+            self.assertIn("№ 16", text)
+            self.assertIn("1919-12-17", text)
+        self.assertIn("апісання", record["notice"][0])
+        self.assertIn("описания", record["notice"][1])
+        self.assertIn("00086", record["holding"][0])
+        self.assertIn("паказальніка", record["summary"][0])
+        self.assertIn("указателю", record["summary"][1])
+
+        # Passport marks, permitted routes and presence in the minutes stay apart.
+        route = [
+            ("1919-08-20", "Вильня", "issue", False, ["92"]),
+            ("1919-08-29", "Берлин", "record", True, ["93"]),
+            ("1919-08-31", "Берлин", "record", True, ["93"]),
+            ("1919-09-01", "Берлин", "record", True, ["94", "96"]),
+            ("1919-09-09", "Ковно", "visa", False, ["92"]),
+            ("1919-09-10", "Троки", "visa", False, ["92"]),
+            ("1919-09-13", "Варшава", "record", True, ["92"]),
+        ]
+        places = record["places"]
+        self.assertEqual(len(places), len(route))
+        days = [p["stop"]["date"] for p in places]
+        self.assertEqual(days, sorted(days))
+        self.assertEqual(len(days), len(set(days)), "Do not invent an order for stops on one day")
+        points = {}
+        for place, (day, city, role, trace, pages) in zip(places, route):
+            with self.subTest(day=day, city=city):
+                stop = place["stop"]
+                self.assertEqual((stop["date"], place["label"][1], place["role"], stop["trace"]),
+                                 (day, city, role, trace))
+                self.assertNotIn("page", place)
+                self.assertEqual([r["url"] for r in stop["refs"]], [book + n for n in pages])
+                self.bilingual(stop["evidence"])
+                for ref in stop["refs"]:
+                    self.bilingual(ref["label"])
+                for link in stop.get("links", []):
+                    self.assertRegex(link["href"], r"^#p-P\d{3}$")
+                    self.bilingual(link["label"])
+                self.assertEqual(points.setdefault(place["label"][0], place["point"]), place["point"])
+                kind = stop["evidence"][0].split(" · ")[0]
+                self.assertEqual(kind, "Пратакол" if city == "Берлин" else ("Выдача" if role == "issue" else "Апісанне"))
+        self.assertEqual(len(points), 5)
+        for place in places[1:4]:
+            self.assertIn("№ 13", place["stop"]["refs"][0]["label"][0])
+            self.assertEqual([l["href"] for l in place["stop"]["links"]], ["#p-P010", "#p-P054", "#p-P012", "#p-P007"])
+        for place in places[4:6]:
+            self.assertIn("не паказвае", place["detail"][0])
+        self.assertIn("невядома", places[6]["detail"][0])
+
     def test_places(self):
         for record in self.records:
             self.assertIsInstance(record["places"], list)

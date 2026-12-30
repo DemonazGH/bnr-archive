@@ -158,7 +158,8 @@ export const passportIndex: Passport[] = [
     id: 'jakubiecki',
     holder: ['Андрэй Якубецкі', 'Андрей Якубецкий'],
     number: '52',
-    keywords: 'Андрэя Якубецкага Андрея Якубецкого Andrzej Jakubiecki Andrei Yakubetski Вільня Вильня Вільнюс Вильнюс Vilnius 1919',
+    keywords:
+      'Андрэя Якубецкага Андрея Якубецкого Andrzej Jakubiecki Andrei Yakubetski Вільня Вильня Вільнюс Вильнюс Vilnius 1919 кур’ер курьер Гродзеншчына Гродненщина Берлін Берлин Berlin пратакол протокол Рада народных міністраў Коўна Ковно Kaunas Кашадары Кошедары Kaišiadorys Трокі Троки Тракай Trakai Варшава Warszawa прапіска регистрация маршрут LCVA 582/2/46 дыпламатычны дипломатический',
     links: ['P037', 'S141'],
   },
   {
