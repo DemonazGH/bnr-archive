@@ -1,6 +1,6 @@
 import { esc, lang, normalize, t } from './archive'
 import { local } from './passport-gallery'
-import { numberLabel, passportIndex } from './passport-index'
+import { numberLabel, passportComparison, passportIndex } from './passport-index'
 import { mountIssueMap } from './passport-map'
 import collection from '../data/passport-collection.json'
 
@@ -52,6 +52,7 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
       · <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a></div>
   </div>
   <div class="pc-found" role="status"></div>
+  <a hidden class="textlink pc-mention" href="#${esc(passportComparison.route)}">${t('Параўнаць запісы', 'Сравнить записи')} · ${esc(t(...passportComparison.title))}</a>
   <nav class="pc-groups" aria-label="${choose}"></nav>`
   const input = root.querySelector<HTMLInputElement>('#pc-name')!
   input.value = query
@@ -60,6 +61,8 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
   const toggle = root.querySelector<HTMLButtonElement>('[aria-controls="pc-locations"]')!
   const list = root.querySelector<HTMLElement>('nav')!
   const status = root.querySelector<HTMLElement>('[role="status"]')!
+  const mention = root.querySelector<HTMLAnchorElement>('.pc-mention')!
+  const keywords = normalize(passportComparison.keywords).split(' ')
   const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!
   const map = mountIssueMap(panel.querySelector<HTMLElement>('.pm-map')!, points, (label) => {
     select.value = label === select.value ? '' : label
@@ -84,8 +87,14 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
       (!select.value || select.value === row.city) && terms.every((part) => matchesTerm(row, part)),
     )
     map.select(select.value)
+    // Keep references separate from the numbered BNR passports and the issue map.
+    mention.hidden = !!select.value || terms[0].length < 2 || !terms.every((term) =>
+      term.startsWith('№') || /^\d+$/.test(term)
+        ? passportComparison.numbers.some((n) => n === term.replace('№', ''))
+        : keywords.some((word) => word.startsWith(term)))
     status.textContent = matches.length
       ? t('Знойдзена', 'Найдено') + ' · ' + matches.length + ' / ' + rows.length
+      : !mention.hidden ? t('Згадка ў дакументах', 'Упоминание в документах')
       : t('Нічога не знойдзена. Змяні запыт або скінь фільтры.', 'Ничего не найдено. Измени запрос или сбрось фильтры.')
     list.innerHTML = Object.keys(kinds).map((kind) => {
       const group = matches.filter((row) => row.record.kind === kind)

@@ -18,7 +18,9 @@ Astro and TypeScript turn linked JSON records into a static site with full-text 
 
 - [Сімон Танкель, № 220](https://demonazgh.github.io/bnr-archive/#passports?id=tankel) і [Хоне Багарад](https://demonazgh.github.io/bnr-archive/#passports?id=bogorad) звярнуліся ў консульства БНР у Рызе пасля падзей 1920-06-01. Фатаграфіі копій заяў апублікаваныя з дазволу аўтаркі здымкаў. LNA LVVA, ф. 2574, воп. 2, спр. 3, арк. 81 і 80 адпаведна. У заяве Танкеля пазначана 10 лютага без года. Нумар пашпарта Багарада невядомы.
 
-- [Пашпарт Язэпа Мамонькі № 102](https://demonazgh.github.io/bnr-archive/#passports?id=mamonka) згадваецца ў рапарце Кастуся Езавітава ад 1920-07-13. У ім пазначаны нумар, але тып пашпарта застаецца невядомым.
+- [Язэп Мамонька назваў пашпарт № 102 дыпламатычным](https://demonazgh.github.io/bnr-archive/#passports?id=mamonka) у заяве ад 1920-06-15. У данясенні латвійскіх памежнікаў другі пашпарт на імя Вальковіча мае № 292, у рапарце Езавітава — № 212. [Параўнаць запісы](https://demonazgh.github.io/bnr-archive/#passports?id=mamonka&compare=valkovich). Хто выдаў другі пашпарт, невядома.
+
+  LNA LVVA 2574/2/3, арк. 65, 69 і фрагмент арк. 68. Фатаграфіі апублікаваныя з дазволу аўтаркі. [LCVA 582/2/54](https://eais.archyvai.lt/repo-ext/view/313463980), арк. 269 і адв., кадры 00373 і 00374. У картцы EAIS на 2026-12-30 стаіць пазнака [Viešoji sritis](https://www.lnb.lt/istekliai/skaitmeninio-turinio-zenklinimo-zinynas/pd/).
 
 - [Пашпарт Ганны Галавінскай № 508](https://demonazgh.github.io/bnr-archive/#passports?id=halavinskaja) адкрывае раздзел «Тып пашпарта не ўстаноўлены». У консульскай кнізе пазначаны нумар пашпарта і дата падаўжэння. Дакладная дата выдачы невядомая.
 

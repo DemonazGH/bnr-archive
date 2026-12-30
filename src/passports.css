@@ -427,6 +427,62 @@ body:has(.pc-gallery dialog[open]) {
   background: var(--soft);
   padding: 24px;
 }
+.pc-comparison {
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding-top: 26px;
+  scroll-margin-top: 5rem;
+}
+.pc-comparison h2 {
+  margin: 8px 0 12px;
+}
+.pc-comparison p {
+  max-width: 80ch;
+  font: 16px/1.65 var(--sans);
+}
+.pc-variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.pc-variants button {
+  padding: 14px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  text-align: left;
+  font: 500 15px/1.4 var(--sans);
+}
+.pc-variants button:is(:hover, :focus-visible) {
+  border-color: var(--red);
+}
+.pc-variant-source, .pc-variants small, .pc-variant-source time {
+  display: block;
+}
+.pc-variant-source time, .pc-variants small {
+  color: var(--mute);
+  font: 13px/1.5 var(--sans);
+}
+.pc-excerpt {
+  display: block;
+  position: relative;
+  aspect-ratio: 7;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.pc-excerpt img {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  height: auto;
+}
+.pc-reading-line {
+  font: 500 20px/1.4 var(--serif);
+}
+.pc-reading-line b {
+  color: var(--red);
+  margin-right: 8px;
+}
 .pc-provenance {
   border-block: 1px solid var(--line);
   margin: 32px 0;
