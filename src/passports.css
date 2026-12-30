@@ -427,16 +427,19 @@ body:has(.pc-gallery dialog[open]) {
   background: var(--soft);
   padding: 24px;
 }
-.pc-comparison {
+.pc-comparison,
+.pc-leaves {
   border-top: 1px solid var(--line);
   margin-top: 32px;
   padding-top: 26px;
   scroll-margin-top: 5rem;
 }
-.pc-comparison h2 {
+.pc-comparison h2,
+.pc-leaves h2 {
   margin: 8px 0 12px;
 }
-.pc-comparison p {
+.pc-comparison p,
+.pc-leaves p {
   max-width: 80ch;
   font: 16px/1.65 var(--sans);
 }
@@ -455,6 +458,23 @@ body:has(.pc-gallery dialog[open]) {
 }
 .pc-variants button:is(:hover, :focus-visible) {
   border-color: var(--red);
+}
+.pc-leaves button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: zoom-in;
+}
+.pc-leaves img {
+  width: 100%;
+  height: auto;
+}
+.pc-leaves .textlink {
+  margin-top: auto;
+}
+.pc-leaves-credit {
+  font: 14px/1.6 var(--sans);
 }
 .pc-variant-source, .pc-variants small, .pc-variant-source time {
   display: block;

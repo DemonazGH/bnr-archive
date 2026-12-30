@@ -3,6 +3,7 @@ import { numberLabel, passportComparison, passportIndex } from './passport-index
 import { mountPassportCatalogue } from './passport-catalogue'
 import { renderPassportMap } from './passport-map'
 import { external, local, mountGallery, type Page } from './passport-gallery'
+import { openViewer } from './scan-viewer'
 import collection from '../data/passport-collection.json'
 import commons from '../data/passport-commons.json'
 import './passports.css'
@@ -57,6 +58,37 @@ function renderComparison(record: RecordData) {
     <div class="pc-variants">${entries}</div>
     <p>${local(record.comparisonNote)}</p>
   </section>`
+}
+
+// Leaves used to check a reference must not be counted or displayed as passport pages.
+function mountArchiveLeaves(root: HTMLElement, record: RecordData) {
+  const viewer = record.viewer
+  if (!viewer || !record.more) return
+  const credit = external(record.more, esc(viewer.credit)) + ' · ' + external(viewer.rights, local(viewer.rightsLabel))
+  const scans = viewer.leaves.map((leaf) => ({
+    number: t(leaf.label[0], leaf.label[1]),
+    caption: t(leaf.caption[0], leaf.caption[1]),
+    src: base + leaf.image,
+    width: leaf.width,
+    height: leaf.height,
+    credit,
+  }))
+  const section = root.querySelector<HTMLElement>('.pc-leaves')!
+  section.innerHTML = `
+    <h2 id="pc-leaves-title">${local(viewer.title)}</h2>
+    <p>${local(viewer.intro)}</p>
+    <div class="pc-variants">${scans.map((scan) => `
+      <button type="button" aria-haspopup="dialog">
+        <strong>${esc(scan.number)}</strong>
+        <img src="${esc(scan.src)}" width="${scan.width}" height="${scan.height}" alt="" loading="lazy">
+        ${esc(scan.caption)}
+        <span class="textlink">${t('Павялічыць', 'Увеличить')} ↗</span>
+      </button>`).join('')}
+    </div>
+    <div class="pc-leaves-credit">${credit}</div>`
+  section.querySelectorAll('button').forEach((button, index) => {
+    button.onclick = () => openViewer(scans, index)
+  })
 }
 
 export function renderPassports(root: HTMLElement, params: URLSearchParams, query = '') {
@@ -119,6 +151,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams, quer
       }
     </article>
     ${comparison}
+    ${record.viewer ? '<section class="pc-leaves" aria-labelledby="pc-leaves-title"></section>' : ''}
     <div class="pc-provenance">
       <div><h3>${t('Захоўванне і крыніцы', 'Хранение и источники')}</h3>
         <div>${local(record.holding)}</div><div>${citation}${extra ? ' · ' + extra : ''}</div>
@@ -141,6 +174,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams, quer
         : ''
     }
   </section>`
+  mountArchiveLeaves(root, record)
   const catalogue = root.querySelector<HTMLDetailsElement>('.pc-catalogue')!
   const destroyCatalogue = mountPassportCatalogue(catalogue, record, query)
   if (record.id === 'klara' || !params.has('id')) {

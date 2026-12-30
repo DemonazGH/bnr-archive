@@ -11,7 +11,7 @@ test('Find passport 52 and tell the description from the scans', async ({ page }
   await expect(page.locator('.pc-record h2')).toHaveText('Андрэй Якубецкі')
   await expect(page.locator('.pc-type b')).toHaveText('№ 52')
   await expect(page.locator('.pc-type')).toContainText('Апісанне')
-  // No image may stand in for the archive leaves that were not copied.
+  // The reference scans belong in their own section, outside the passport gallery.
   await expect(page.locator('.pc-gallery, .pc-record img')).toHaveCount(0)
   await expect(page.locator('.pc-note h3')).toHaveText('Апісанне і сканы')
   await expect(page.locator('.pc-note')).toContainText('распіскі № 16 і 17')
@@ -30,6 +30,34 @@ test('Find passport 52 and tell the description from the scans', async ({ page }
   await expect(page.locator('.pc-provenance')).toContainText('582.2.46:057–058 — шифр в издании С. Шупы (№ 1313')
   await expect(viewer).toContainText('00086 и 00087')
   await expect(page.locator('.pc-record p').first()).toContainText('по именному указателю издания')
+})
+
+test('Read the two receipts separately from passport 52 in both languages', async ({ page }) => {
+  await page.goto(passport)
+  const section = page.locator('.pc-leaves')
+  const scans = section.getByRole('button')
+  const viewer = page.getByRole('dialog')
+  for (const language of ['be', 'ru']) {
+    const be = language === 'be'
+    await page.locator(`[data-lang="${language}"]`).click()
+    await expect(section.getByRole('heading')).toHaveText(be ? 'Распіскі на аркушах 57–58' : 'Расписки на листах 57–58')
+    await expect(section).toContainText(be ? 'не належаць да пашпарта' : 'не относятся к паспорту')
+    await expect(section).toContainText(be ? 'грамадскі набытак' : 'общественное достояние')
+    await expect(scans).toHaveCount(2)
+    await expect(scans.first()).toContainText(be ? '500 эстонскіх марак' : '500 эстонских марок')
+    await expect(scans.last()).toContainText(be ? '400 нямецкіх марак' : '400 немецких марок')
+    await scans.first().click()
+    await expect(viewer).toContainText(be ? 'Распіска № 16 · арк. 57' : 'Расписка № 16 · л. 57')
+    await expect(viewer.locator('img')).toHaveJSProperty('naturalWidth', 1121)
+    await viewer.locator('.un-next').click()
+    await expect(viewer).toContainText(be ? 'Распіска № 17 · арк. 58' : 'Расписка № 17 · л. 58')
+    await expect(viewer.locator('img')).toHaveJSProperty('naturalWidth', 1118)
+    await viewer.locator('.un-zoom').click()
+    await expect(viewer.locator('.un-stage')).toHaveClass(/un-large/)
+    await viewer.locator('.un-close').click()
+    await expect(viewer).toHaveCount(0)
+    await expect(page.locator('.pc-gallery, .pc-record img')).toHaveCount(0)
+  }
 })
 
 test('Tell the minutes in Berlin from the passport marks', async ({ page }) => {

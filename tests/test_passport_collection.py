@@ -441,6 +441,30 @@ class PassportCollectionTest(unittest.TestCase):
         self.assertIn("archives.ungeneva.org", geneva["stop"]["refs"][1]["url"])
         self.assertIn("не паказвае", places[6]["detail"][0])
 
+    def test_jakubiecki_receipts_are_reference_leaves_only(self):
+        record = self.by_id["jakubiecki"]
+        self.assertEqual(record["pages"], [])
+        viewer = record["viewer"]
+        self.assertEqual(self.https(viewer["rights"]), "lnb.lt")
+        for key in ("title", "intro", "rightsLabel", "label"):
+            self.bilingual(viewer[key])
+        self.assertIn("LCVA 582/2/46", viewer["credit"])
+        images = DATA.parent / "public" / "photos" / "lcva-582-2-46"
+        self.assertEqual({f.name for f in images.iterdir()}, {"eais-00086.png", "eais-00087.png"})
+        self.assertEqual(len(viewer["leaves"]), 2)
+        for scan, number, leaf, frame in zip(viewer["leaves"], (16, 17), (57, 58), ("00086", "00087")):
+            self.bilingual(scan["label"])
+            self.bilingual(scan["caption"])
+            for label in scan["label"]:
+                self.assertIn(f"№ {number}", label)
+                self.assertIn(f"{leaf} · EAIS {frame}", label)
+            self.assertEqual(scan["image"], f"photos/lcva-582-2-46/eais-{frame}.png")
+            with (DATA.parent / "public" / scan["image"]).open("rb") as image:
+                header = image.read(24)
+            self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(int.from_bytes(header[16:20], "big"), scan["width"])
+            self.assertEqual(int.from_bytes(header[20:24], "big"), scan["height"])
+
     def test_jakubiecki_passport_52_and_route(self):
         record = self.by_id["jakubiecki"]
         book = "https://knihi-online.com/archivy-bielaruskaj-narodnaj-respubliki-tom-1-kniha-1.html?page="
