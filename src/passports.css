@@ -459,21 +459,66 @@ body:has(.pc-gallery dialog[open]) {
 .pc-variants button:is(:hover, :focus-visible) {
   border-color: var(--red);
 }
-.pc-leaves button {
+.pc-receipts {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 12px;
+}
+.pc-receipts button {
+  padding: 10px 20px;
+  min-height: 44px;
+  background: var(--bg);
+  color: var(--red);
+  border: 1px solid var(--line);
+  font: 600 16px var(--sans);
+}
+.pc-receipts button:hover {
+  border-color: var(--red);
+}
+.pc-receipts button[aria-pressed="true"] {
+  background: var(--red);
+  border-color: var(--red);
+  color: white;
+}
+.pc-leaves .pc-variants > div {
+  display: flex;
+  flex-direction: column;
+}
+.pc-leaves .pc-variants button {
+  display: flex;
+  flex: 1;
+  width: 100%;
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
   cursor: zoom-in;
 }
-.pc-leaves img {
+.pc-proof {
+  display: block;
   width: 100%;
-  height: auto;
+  overflow: hidden;
 }
 .pc-leaves .textlink {
   margin-top: auto;
 }
+.pc-proof img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pc-proof-top, .pc-proof-bottom {
+  aspect-ratio: 1128 / 702;
+}
+.pc-proof-bottom img {
+  transform: translateY(-50%);
+}
+.pc-leaves .pc-detail {
+  border-left: 2px solid var(--red);
+  padding-left: 16px;
+}
 .pc-leaves-credit {
+  margin-top: 8px;
   font: 14px/1.6 var(--sans);
 }
 .pc-variant-source, .pc-variants small, .pc-variant-source time {

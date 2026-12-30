@@ -446,19 +446,40 @@ class PassportCollectionTest(unittest.TestCase):
         self.assertEqual(record["pages"], [])
         viewer = record["viewer"]
         self.assertEqual(self.https(viewer["rights"]), "lnb.lt")
-        for key in ("title", "intro", "rightsLabel", "label"):
+        for key in ("title", "intro", "rightsLabel", "label", "context", "note"):
             self.bilingual(viewer[key])
         self.assertIn("LCVA 582/2/46", viewer["credit"])
+        film = viewer["microfilm"]
+        self.bilingual(film["label"])
+        self.assertIn("LCVA 582/2/40", film["credit"])
+        self.assertEqual(film["catalogue"], "https://eais.archyvai.lt/repo-ext/view/313460552")
+        self.assertEqual(self.https(film["url"]), "eais.archyvai.lt")
+        self.assertIn("/313460552/340865360/", film["url"])
+        self.assertTrue(viewer["postcard"].endswith("?page=97"))
+        self.assertTrue(viewer["report"].endswith("?page=136"))
+        for text in viewer["note"]:
+            self.assertIn("00193", text)
+            self.assertIn("2014-02-11", text)
         images = DATA.parent / "public" / "photos" / "lcva-582-2-46"
-        self.assertEqual({f.name for f in images.iterdir()}, {"eais-00086.png", "eais-00087.png"})
-        self.assertEqual(len(viewer["leaves"]), 2)
-        for scan, number, leaf, frame in zip(viewer["leaves"], (16, 17), (57, 58), ("00086", "00087")):
-            self.bilingual(scan["label"])
-            self.bilingual(scan["caption"])
+        self.assertEqual({f.name for f in images.iterdir()}, {"eais-00085.png", "eais-00086.png", "eais-00087.png"})
+        self.assertEqual({f.name for f in (images.parent / "lcva-582-2-40").iterdir()}, {"eais-00181.png", "eais-00182.png"})
+        self.assertEqual(set(film["frames"]), {"00181", "00182"})
+        self.assertEqual([s["number"] for s in viewer["leaves"]], [15, 16, 17])
+        for scan, leaf, frame, pair, half in zip(viewer["leaves"], (56, 57, 58), ("00085", "00086", "00087"),
+                                                 ("00181", "00182", "00182"), (None, "top", "bottom")):
+            self.bilingual(scan["detail"])
+            self.assertEqual(scan["pair"]["frame"], pair)
+            self.assertEqual(scan["pair"]["folio"], leaf + 70)
+            self.assertEqual(scan["pair"].get("half"), half)
             for label in scan["label"]:
-                self.assertIn(f"№ {number}", label)
+                self.assertIn(f"№ {scan['number']}", label)
                 self.assertIn(f"{leaf} · EAIS {frame}", label)
             self.assertEqual(scan["image"], f"photos/lcva-582-2-46/eais-{frame}.png")
+        for frame, scan in film["frames"].items():
+            self.assertEqual(scan["image"], f"photos/lcva-582-2-40/eais-{frame}.png")
+        for scan in [*viewer["leaves"], *film["frames"].values()]:
+            self.bilingual(scan["label"])
+            self.bilingual(scan["caption"])
             with (DATA.parent / "public" / scan["image"]).open("rb") as image:
                 header = image.read(24)
             self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")

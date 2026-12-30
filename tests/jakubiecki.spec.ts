@@ -18,7 +18,8 @@ test('Find passport 52 and tell the description from the scans', async ({ page }
   await expect(page.locator('.pc-note')).toContainText('пашпарт не распазналі')
   await expect(page.locator('.pc-record p').first()).toContainText('паводле імяннога паказальніка выдання')
   await expect(page.locator('.pc-provenance')).toContainText('582.2.46:057–058 — шыфр у выданні С. Шупы (№ 1313')
-  const viewer = page.locator('.pc-provenance a[href*="/repo-ext-viewer/"]')
+  const viewer = page.locator('.pc-provenance a[href*="/313460606/"]')
+  await expect(page.locator('.pc-provenance a[href*="/313460552/"]')).toContainText('00193')
   await expect(viewer).toContainText('00086 і 00087')
   await expect(page.locator('.pc-note a')).toContainText('№ 1313')
   await expect(page.locator('.pc-provenance')).toContainText('582.2.46:057&r–058&r')
@@ -32,31 +33,51 @@ test('Find passport 52 and tell the description from the scans', async ({ page }
   await expect(page.locator('.pc-record p').first()).toContainText('по именному указателю издания')
 })
 
-test('Read the two receipts separately from passport 52 in both languages', async ({ page }) => {
+test('Compare each receipt with its microfilm frame without adding a passport scan', async ({ page }) => {
   await page.goto(passport)
   const section = page.locator('.pc-leaves')
-  const scans = section.getByRole('button')
-  const viewer = page.getByRole('dialog')
+  const scans = section.locator('.pc-variants button')
+  const dialog = page.getByRole('dialog')
   for (const language of ['be', 'ru']) {
     const be = language === 'be'
     await page.locator(`[data-lang="${language}"]`).click()
-    await expect(section.getByRole('heading')).toHaveText(be ? 'Распіскі на аркушах 57–58' : 'Расписки на листах 57–58')
+    await expect(section.getByRole('heading')).toHaveText(be ? 'Тры распіскі ў дзвюх справах' : 'Три расписки в двух делах')
     await expect(section).toContainText(be ? 'не належаць да пашпарта' : 'не относятся к паспорту')
     await expect(section).toContainText(be ? 'грамадскі набытак' : 'общественное достояние')
+    await expect(section.locator('[aria-pressed=true]')).toHaveText(be ? '№ 16' : '№ 15')
+    await expect(section.locator('a[href$="page=97"]')).toContainText('1356')
+    await expect(section.locator('a[href$="page=136"]')).toContainText('1726')
+    await expect(section).toContainText('00193')
     await expect(scans).toHaveCount(2)
-    await expect(scans.first()).toContainText(be ? '500 эстонскіх марак' : '500 эстонских марок')
-    await expect(scans.last()).toContainText(be ? '400 нямецкіх марак' : '400 немецких марок')
-    await scans.first().click()
-    await expect(viewer).toContainText(be ? 'Распіска № 16 · арк. 57' : 'Расписка № 16 · л. 57')
-    await expect(viewer.locator('img')).toHaveJSProperty('naturalWidth', 1121)
-    await viewer.locator('.un-next').click()
-    await expect(viewer).toContainText(be ? 'Распіска № 17 · арк. 58' : 'Расписка № 17 · л. 58')
-    await expect(viewer.locator('img')).toHaveJSProperty('naturalWidth', 1118)
-    await viewer.locator('.un-zoom').click()
-    await expect(viewer.locator('.un-stage')).toHaveClass(/un-large/)
-    await viewer.locator('.un-close').click()
-    await expect(viewer).toHaveCount(0)
+    for (const [number, left, right, width, amount, part] of [
+      [16, '00086', '00182', 1121, be ? '500 эстонскіх марак' : '500 эстонских марок', 'top'],
+      [17, '00087', '00182', 1118, be ? '400 нямецкіх марак' : '400 немецких марок', 'bottom'],
+      [15, '00085', '00181', 1287, be ? '250 фінскіх марак' : '250 финских марок', ''],
+    ] as const) {
+      const choice = section.getByRole('button', { name: (be ? 'Распіска' : 'Расписка') + ' № ' + number, exact: true })
+      await choice.press('Enter')
+      await expect(choice).toHaveAttribute('aria-pressed', 'true')
+      await expect(section).toContainText(amount)
+      await expect(scans.first()).toContainText(`${number + 41} · EAIS ${left}`)
+      await expect(scans.last()).toContainText(`${number + 111} · EAIS ${right}`)
+      await expect(scans.last().locator('.pc-proof')).toHaveClass(part ? 'pc-proof pc-proof-' + part : 'pc-proof')
+      await scans.first().click()
+      await expect(dialog.locator('img')).toHaveJSProperty('naturalWidth', width)
+      await expect(dialog.locator('a[href$="/313460606"]')).toContainText('582/2/46')
+      await dialog.locator('.un-next').click()
+      await expect(dialog).toContainText(right)
+      await expect(dialog.locator('a[href$="/313460552"]')).toContainText('582/2/40')
+      await expect(dialog.locator('img')).toHaveJSProperty('naturalHeight', part ? 1404 : 689)
+      await dialog.locator('.un-zoom').click()
+      await expect(dialog.locator('.un-stage')).toHaveClass(/un-large/)
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+    }
+    await scans.last().click()
+    await expect(dialog).toContainText('00181')
+    await dialog.locator('.un-close').click()
     await expect(page.locator('.pc-gallery, .pc-record img')).toHaveCount(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
 })
 
