@@ -784,7 +784,7 @@ test('Passport catalogue groups by kind and city, then orders by issue date', as
   const civil = catalogue.locator('[data-kind="civil"]')
   const diplomatic = catalogue.locator('[data-kind="diplomatic"]')
   await expect(civil.locator('a')).toHaveCount(7)
-  await expect(diplomatic.locator('a')).toHaveCount(11)
+  await expect(diplomatic.locator('a')).toHaveCount(12)
   await expect(catalogue.locator('[data-kind="unknown"] a')).toHaveCount(5)
   await expect(diplomatic.locator('h3').last()).toContainText('не ўдакладненае')
   const berlin = civil.locator('.pc-city').filter({ hasText: 'Берлін' })
@@ -952,7 +952,9 @@ test('Passport 102 links the report and the holder without assigning an issue da
     await expect(page.locator('.pc-type b')).toHaveText('№ 102')
     await expect(page.locator('.pc-transcript')).toContainText('дипломатическій паспортъ № 102')
     await expect(page.locator('.pc-previews button')).toHaveCount(5)
-    await expect(page.locator('.pc-geo')).toHaveCount(0)
+    await expect(page.locator('.pc-geo .pm-item[data-role="issue"]')).toHaveCount(0)
+    await page.locator('.pc-geo .pm-item[data-role="visa"]').click()
+    await expect(page.locator('.pc-geo .pm-info')).toContainText('№ 261')
     const links = page.locator('.pc-provenance')
     await expect(links.locator('a[href="#source-S166"]')).toBeVisible()
     await expect(links.locator('a[href="#source-S241"]')).toBeVisible()
@@ -962,6 +964,40 @@ test('Passport 102 links the report and the holder without assigning an issue da
     await links.locator('a[href="#documents?id=passport-mamonka"]').click()
     await expect(page.locator('.dc-detail h1')).toHaveText(name + ' № 102')
     await expect(page.locator('.dc-detail .dc-people a[href="#p-P055"]')).toBeVisible()
+  }
+})
+
+test('Prague register preserves the readings, visa numbers and links between the Mamonkas', async ({ page }) => {
+  const wife = '#passports?id=mamonka-aleksandra'
+  const husband = '#passports?id=mamonka'
+  for (const [language, name, probable] of [
+    ['be', 'Аляксандра Мамонька', 'Верагодны № 10/168'],
+    ['ru', 'Александра Мамонько', 'Вероятный № 10/168'],
+  ]) {
+    const search = await openPassportSearch(page, language)
+    const result = page.locator('.pc-catalogue nav a')
+    for (const term of ['№ 10./168.', '10/168', 'Александра Мамонька', 'Mamonko’ienė']) {
+      await search.fill(term)
+      await expect(result).toHaveCount(1)
+      await expect(result).toHaveAttribute('href', wife)
+      await expect(result).toContainText(probable)
+    }
+    await expect(result.locator('time')).toHaveCount(0)
+    await result.click()
+    await expect(page.locator('.pc-record h2')).toHaveText(name)
+    await expect(page.locator('.pc-type b')).toHaveText(probable)
+    const register = page.locator('.pc-register')
+    await expect(register.locator('tbody tr')).toHaveCount(2)
+    await expect(register.locator('.pc-current td')).toHaveText(['6', '10./168.', '262'])
+    await expect(register.locator('a[href*="/iiif/"]')).toHaveCount(3)
+    await expect(page.locator('.pc-provenance a[href="#source-S246"]')).toBeVisible()
+    await expect(page.locator('.pc-provenance a[href="#p-P055"]')).toHaveCount(0)
+    await checkLayout(page)
+    await page.locator(`.pc-provenance a[href="${husband}"]`).click()
+    await expect(register.locator('.pc-current td')).toHaveText(['5', '102.', '261'])
+    await register.locator(`a[href="${wife}"]`).click()
+    await page.locator('.pc-provenance a[href="#documents?id=passport-mamonka-aleksandra"]').click()
+    await expect(page.locator('.dc-detail h1')).toContainText(probable)
   }
 })
 
@@ -1070,7 +1106,9 @@ test('Passport issue map excludes visa and extension locations', async ({ page }
   await kaunas.click()
   await expect(kaunas).toHaveAttribute('aria-pressed', 'true')
   await expect(catalogue.locator('#pc-city')).toHaveValue('Коўна')
-  await expect(catalogue.locator('nav a')).toHaveCount(4)
+  await expect(catalogue.locator('nav a')).toHaveCount(5)
+  await expect(catalogue.locator('nav a[href="#passports?id=mamonka-aleksandra"]')).toBeVisible()
+  await expect(catalogue.locator('nav a[href="#passports?id=mamonka"]')).toHaveCount(0)
   await expect(catalogue.locator('nav')).not.toContainText('Клара')
   await checkLayout(page)
   await catalogue.locator('#pc-city').selectOption({ label: 'Вільня' })
@@ -1083,7 +1121,7 @@ test('Passport issue map excludes visa and extension locations', async ({ page }
   await catalogue.getByRole('searchbox').fill('Лібіна')
   await expect(catalogue.getByRole('status')).toContainText('Нічога')
   await catalogue.locator('[data-reset]').click()
-  await expect(catalogue.locator('nav a')).toHaveCount(23)
+  await expect(catalogue.locator('nav a')).toHaveCount(24)
   await expect(catalogue.getByRole('searchbox')).toBeFocused()
   await catalogue.locator('a[href="#passports?id=duseuski-474"]').click()
   await page.locator('.pc-provenance a[href="#passports?id=duseuski-19"]').click()

@@ -100,8 +100,16 @@ export const passportIndex: Passport[] = [
     holder: ['Язэп Мамонька', 'Иосиф Мамонько'],
     number: '102',
     keywords:
-      'Язэп Мамонько Язеп Мамонка Язэпа Мамонькі Иосиф Мамонька Осип Мамонько Мамоньки Jazep Mamońka Józef Mamońko Mamonka Mamonko 1920 Езавітаў Езовитов LCVA 582/2/54 LVVA 2574/2/3 Мажэйкі Можейки дыпламатычны дипломатический',
-    links: ['P055', 'S166', 'S241'],
+      'Язэп Мамонько Язеп Мамонка Язэпа Мамонькі Иосиф Мамонька Осип Мамонько Мамоньки Jazep Mamońka Józef Mamońko Mamonka Mamonko Juozas 1920 Езавітаў Езовитов LCVA 582/2/54 LVVA 2574/2/3 Мажэйкі Можейки дыпламатычны дипломатический Прага Praha Коўна Ковно Kaunas 1922 383/8/847',
+    links: ['P055', 'S166', 'S241', 'S246'],
+  },
+  {
+    id: 'mamonka-aleksandra',
+    holder: ['Аляксандра Мамонька', 'Александра Мамонько'],
+    probableNumber: '10/168',
+    keywords:
+      'Александра Мамонька Аляксандра Мамонка Александры Мамоньки Аляксандры Мамонькі Aleksandra Mamonko’ienė Mamonkienė Mamonka Mamonko Mamońko Прага Praha Коўна Ковно Каўнас Каунас Kaunas 1922 LCVA 383/8/847 10./168.',
+    links: ['S246'],
   },
   {
     id: 'valkovich',

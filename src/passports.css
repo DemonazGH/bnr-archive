@@ -427,6 +427,38 @@ body:has(.pc-gallery dialog[open]) {
   background: var(--soft);
   padding: 24px;
 }
+.pc-register table {
+  width: min(100%, 48rem);
+  margin-bottom: 16px;
+  font: clamp(13px, 2vw, 16px)/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+.pc-register :is(th, td) {
+  padding: 10px clamp(3px, 1vw, 14px);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.pc-register th[scope="row"] {
+  overflow-wrap: anywhere;
+}
+.pc-register td {
+  white-space: nowrap;
+}
+.pc-register .eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.pc-register .pc-leaves-credit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.pc-register .pc-current {
+  background: var(--soft);
+}
+.pc-register,
 .pc-comparison,
 .pc-leaves {
   border-top: 1px solid var(--line);
@@ -434,10 +466,12 @@ body:has(.pc-gallery dialog[open]) {
   padding-top: 26px;
   scroll-margin-top: 5rem;
 }
+.pc-register h2,
 .pc-comparison h2,
 .pc-leaves h2 {
   margin: 8px 0 12px;
 }
+.pc-register p,
 .pc-comparison p,
 .pc-leaves p {
   max-width: 80ch;

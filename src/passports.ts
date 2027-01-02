@@ -35,6 +35,43 @@ function linksFor(record: RecordData) {
     .join('')
 }
 
+// The passport readings come from the register. The letter supplies the visa
+// numbers, including the last digit obscured by a punched hole in row six.
+function pragueRegister(record: RecordData) {
+  if (!record.pragueVisa) return ''
+  const rows = collection.records.filter(r => r.pragueVisa).sort((a, b) => a.pragueVisa!.row - b.pragueVisa!.row)
+  const frame = (n: string, width: number, label: string) => external(
+    'https://eais.archyvai.lt/iiif/2/100%2F263324%2F346025%2F340754970%2F452680782%2FPREVIEW_COPY%2F2%2FLCVA_383_8_847_'
+      + n + '.jp2/full/' + width + ',/0/default.jpg',
+    label,
+  )
+  return `<section class="pc-register" aria-labelledby="pc-register-title">
+    <div class="eyebrow"><span>${t('Прага · Ведамасць № 16', 'Прага · Ведомость № 16')}</span><span>1922-12-01 — 1922-12-15</span></div>
+    <h2 id="pc-register-title">${t('Дзве візы на Каляды', 'Две визы на Рождество')}</h2>
+    <p>${t('Язэп вучыўся ў Празе. Каб правесці Каляды ў Коўне, сужэнцы атрымалі літоўскія дыпламатычныя візы для паездкі туды і назад. Прадстаўніцтва выдала іх 1922-12-11 на месяц, да 1923-01-11.',
+      'Иосиф учился в Праге. Чтобы провести Рождество в Ковно, супруги получили литовские дипломатические визы для поездки туда и обратно. Представительство выдало их 1922-12-11 на месяц, до 1923-01-11.')}</p>
+    <table aria-labelledby="pc-register-title">
+      <thead><tr><th scope="col">${t('Радок', 'Строка')}</th><th scope="col">${t('Імя ў ведамасці', 'Имя в ведомости')}</th>
+        <th scope="col">${t('Пашпарт', 'Паспорт')}</th><th scope="col">${t('Віза', 'Виза')}</th></tr></thead>
+      <tbody>${rows.map(r => {
+        const v = r.pragueVisa!
+        const holder = `<span lang="lt">${esc(v.holder)}</span>`
+        return `<tr${r === record ? ' class="pc-current"' : ''}><td>${v.row}</td>
+          <th scope="row">${r === record ? holder : `<a href="${route(r.id)}">${holder}</a>`}</th>
+          <td>${esc(v.reading)}</td><td>${esc(v.visa)}</td></tr>`
+      }).join('')}</tbody>
+    </table>
+    <p>${t('Нумары пашпартоў перададзены з кропкамі, як на арк. 82. Адтуліна ў паперы закрывае частку нумара візы Аляксандры. У лісце № 270 нумар 262 чытаецца цалкам.',
+      'Номера паспортов переданы с точками, как на л. 82. Отверстие в бумаге закрывает часть номера визы Александры. В письме № 270 номер 262 читается полностью.')}</p>
+    <p>${t('У адказе ад 1922-12-30 МЗС Літвы прасіла прадстаўніцтва ў Празе надалей узгадняць з міністэрствам выдачу віз уладальнікам дыпламатычных пашпартоў беларускага ўрада. Ці паехалі сужэнцы ў Коўна, з гэтых дакументаў невядома.',
+      'В ответе от 1922-12-30 МИД Литвы попросил представительство в Праге впредь согласовывать с министерством выдачу виз владельцам дипломатических паспортов белорусского правительства. Состоялась ли поездка супругов в Ковно, из этих документов неизвестно.')}</p>
+    <div class="pc-leaves-credit">${external('https://eais.archyvai.lt/repo-ext/view/340754970', 'LCVA 383/8/847')}
+      ${frame('00087', 1800, t('Ведамасць, арк. 82', 'Ведомость, л. 82'))}
+      ${frame('00072', 900, t('Ліст № 270, арк. 71', 'Письмо № 270, л. 71'))}
+      ${frame('00071', 960, t('Адказ МЗС, арк. 70', 'Ответ МИД, л. 70'))}</div>
+  </section>`
+}
+
 function renderComparison(record: RecordData) {
   if (!record.comparisonNote) return ''
   const entries = record.pages.map((page, i) => {
@@ -182,6 +219,7 @@ export function renderPassports(root: HTMLElement, params: URLSearchParams, quer
         </aside>`
       }
     </article>
+    ${pragueRegister(record)}
     ${comparison}
     ${record.viewer ? '<section class="pc-leaves" aria-labelledby="pc-leaves-title"></section>' : ''}
     <div class="pc-provenance">

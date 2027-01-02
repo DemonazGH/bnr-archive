@@ -186,7 +186,7 @@ class PassportCollectionTest(unittest.TestCase):
         self.assertEqual((record["person"], record["number"]), ("P055", "102"))
         self.assertEqual(record["kind"], "diplomatic")
         self.assertIsNone(record["issued"])
-        self.assertFalse(record["places"])
+        self.assertEqual([p["role"] for p in record["places"]], ["visa", "record"])
         self.assertIn(record["source"], load("sources")["S166"]["t"])
         statement, border, ministry, front, back = record["pages"]
         self.assertIn("дипломатическій паспортъ № 102", statement["transcript"])
@@ -202,7 +202,7 @@ class PassportCollectionTest(unittest.TestCase):
         self.assertEqual([(v["date"], v["name"], v["number"]) for v in variants], [
             ("1920-06-29", "Wolkowitz", "292"), ("1920-07-06", "Volkovitz", "292"),
             ("1920-07-13", "Вальковіча", "212")])
-        self.assertNotIn("relative", record)
+        self.assertEqual(record["relative"], "mamonka-aleksandra")
         self.assertFalse({"292", "212"} & {r["number"] for r in self.records})
         for lang in (0, 1):
             self.assertIn("1920-06-08", record["date"][lang])
@@ -212,6 +212,33 @@ class PassportCollectionTest(unittest.TestCase):
             self.assertIn("№ 725", record["comparisonNote"][lang])
             self.assertIn("00373", record["holding"][lang])
             self.assertIn("00374", record["holding"][lang])
+
+    def test_mamonka_prague_visas_are_not_passport_numbers_or_issue_dates(self):
+        source = load("sources")["S246"]["t"]
+        for key, spouse, row, reading, visa in (
+            ("mamonka", "mamonka-aleksandra", 5, "102.", "261"),
+            ("mamonka-aleksandra", "mamonka", 6, "10./168.", "262"),
+        ):
+            record = self.by_id[key]
+            self.assertEqual(record["relative"], spouse)
+            self.assertIsNone(record["issued"])
+            self.assertEqual(record["kind"], "diplomatic")
+            entry = record["pragueVisa"]
+            self.assertEqual((entry["row"], entry["reading"], entry["visa"]), (row, reading, visa))
+            self.assertEqual(reading.replace(".", ""), record["number"] or record["probableNumber"])
+            place, = (p for p in record["places"] if p["role"] == "visa")
+            self.assertEqual(place["label"], ["Прага", "Прага"])
+            self.assertIn(place["url"], source)
+            for text in place["detail"]:
+                for value in (visa, "1922-12-11", "1923-01-11"):
+                    self.assertIn(value, text)
+        wife = self.by_id["mamonka-aleksandra"]
+        self.assertEqual((wife["number"], wife["probableNumber"]), ("", "10/168"))
+        self.assertIsNone(wife["person"])
+        self.assertFalse(wife["pages"])
+        self.assertIn(wife["source"], source)
+        for text in wife["summary"]:
+            self.assertIn("10./168.", text)
 
     def test_valkovich_register_numbers_are_probable(self):
         for key, spouse, number, person in (
@@ -575,7 +602,7 @@ class PassportCollectionTest(unittest.TestCase):
         expected = {"libin": "berlin", "anton": "tallinn", "klara": "berlin",
                     "leonard": "minsk", "bialik": "istanbul", "halavinski": "hrodna",
                     "bernstein": "berlin", "achramovic": "berlin", "janka": "kaunas",
-                    "kreceuskaja": "kaunas", "duseuski-474": "riga",
+                    "kreceuskaja": "kaunas", "mamonka-aleksandra": "kaunas", "duseuski-474": "riga",
                     "jakubiecki": "vilnius", "lastouski": "minsk", "luckevic": "hrodna"}
         for key, city in expected.items():
             with self.subTest(record=key, city=city):
