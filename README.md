@@ -22,6 +22,8 @@ Astro and TypeScript turn linked JSON records into a static site with full-text 
 
   LNA LVVA 2574/2/3, арк. 65, 69 і фрагмент арк. 68. Фатаграфіі апублікаваныя з дазволу аўтаркі. [LCVA 582/2/54](https://eais.archyvai.lt/repo-ext/view/313463980), арк. 269 і адв., кадры 00373 і 00374. У картцы EAIS на 2026-12-30 стаіць пазнака [Viešoji sritis](https://www.lnb.lt/istekliai/skaitmeninio-turinio-zenklinimo-zinynas/pd/).
 
+  У Празе 1922-12-11 Язэп і [Аляксандра Мамонька](https://demonazgh.github.io/bnr-archive/#passports?id=mamonka-aleksandra) атрымалі літоўскія візы № 261 і 262. У графе нумара пашпарта стаяць «102.» і «10./168.». Для Аляксандры падаём верагодны № 10/168. Даты выдачы пашпартоў невядомыя. [LCVA 383/8/847](https://eais.archyvai.lt/repo-ext/view/340754970), арк. 70–71, 81–82, радкі 5–6 на арк. 82.
+
 - [Пашпарт Ганны Галавінскай № 508](https://demonazgh.github.io/bnr-archive/#passports?id=halavinskaja) адкрывае раздзел «Тып пашпарта не ўстаноўлены». У консульскай кнізе пазначаны нумар пашпарта і дата падаўжэння. Дакладная дата выдачы невядомая.
 
 - [Як выдавалі пашпарты БНР](https://demonazgh.github.io/bnr-archive/#passport-issuance) аб’ядноўвае дзевяць дакументаў за 1919–1922 гады. [Часовы тарыф](https://demonazgh.github.io/bnr-archive/#passport-issuance?id=fees) і [справаздача з Канстанцінопаля](https://demonazgh.github.io/bnr-archive/#passport-issuance?id=receipts) паказваюць, як адрозніваліся ўстаноўленыя і фактычныя зборы.

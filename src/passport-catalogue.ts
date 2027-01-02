@@ -76,7 +76,9 @@ export function mountPassportCatalogue(root: HTMLDetailsElement, active: RecordD
     </a></li>`
   }
   function filter() {
-    const terms = normalize(input.value).replace(/№\s*/g, '№').split(/\s+/)
+    // The Prague register punctuates both parts of the passport number, e.g. 10./168.
+    const terms = normalize(input.value).replace(/№\s*/g, '№')
+      .replace(/(\d+)\.?\/(\d+)\.?/g, '$1/$2').split(/\s+/)
     const matchesTerm = (row: typeof rows[number], part: string) => {
       if (part === '№') return Boolean(row.number)
       if (part.startsWith('№')) return row.number === part.slice(1)
